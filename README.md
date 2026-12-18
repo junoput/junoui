@@ -26,6 +26,8 @@ Set all three attributes on `html`. Change them in place to preserve state. The 
 
 For an existing fixed app shell, [bind the visual viewport](./docs/mobile.md#existing-shells-and-dialog-portals) without changing the HTML. For a new app, the [starter](https://junoput.github.io/junoui/themes/showcase/starter.html) includes the complete layout, styles, accessible controls and gestures.
 
+Use the optional [`/rail-edge` module](./docs/mobile.md#use-the-same-physical-edge-in-a-custom-shell) to move navigation as a phone rotates, even if you keep your own design.
+
 ## Goals
 
 - **Look modern.** A futuristic, cohesive aesthetic — dark-first, high-contrast OKLCH

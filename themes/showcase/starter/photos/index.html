@@ -24,29 +24,29 @@
   <script defer src="../rail.js"></script>
   <script defer src="./app.js"></script>
 </head>
-<body class="juno-frame juno-frame--screen juno-frame--bleed juno-frame--side-rail" data-juno-tab-viewer data-juno-auto-rail>
-  <header class="juno-frame__header">
+<body class="juno-frame juno-frame--screen juno-frame--bleed juno-frame--side-rail" data-juno-tab-viewer data-juno-auto-rail data-juno-instant-layout>
+  <header class="juno-frame__header" data-juno-instant-layout>
     <button class="tool" type="button" id="library" aria-label="Open library" title="Open library" aria-expanded="false" aria-controls="grid"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-squares-four"/></svg></button>
     <h1 aria-live="polite" aria-atomic="true"><span id="title">Photos</span><small id="number"></small></h1>
     <button class="tool" type="button" id="add" aria-label="Open photos from this device" title="Open photos from this device"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-plus"/></svg></button>
     <input id="files" type="file" accept="image/*" aria-label="Choose local images" multiple hidden>
   </header>
-  <main class="juno-frame__main" aria-label="Photos">
-    <div class="juno-pager" id="viewer" role="group" aria-roledescription="carousel" aria-label="Photo viewer"></div>
-    <div id="grid" hidden></div>
+  <main class="juno-frame__main" aria-label="Photos" data-juno-instant-layout>
+    <div class="juno-pager" id="viewer" role="group" aria-roledescription="carousel" aria-label="Photo viewer" data-juno-instant-layout></div>
+    <div id="grid" hidden data-juno-instant-layout></div>
     <p id="empty" hidden>No favorites yet. Tap the heart on a photo to add it here.</p>
     <noscript><img src="./images/matterhorn.jpg" alt="The Matterhorn emerging through clouds at sunset"></noscript>
   </main>
-  <footer class="juno-frame__footer">
-    <nav id="strip" aria-label="Thumbnails"></nav>
-    <div class="controls" role="group" aria-label="Photo actions">
+  <footer class="juno-frame__footer" data-juno-instant-layout>
+    <nav id="strip" aria-label="Thumbnails" data-juno-instant-layout></nav>
+    <div class="controls" role="group" aria-label="Photo actions" data-juno-instant-layout>
       <button class="tool" type="button" id="prev" aria-label="Previous photo" title="Previous photo"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-caret-left"/></svg></button>
       <button class="tool" type="button" id="heart" aria-label="Favorite" title="Favorite" aria-pressed="false"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-heart"/></svg></button>
       <button class="tool" type="button" id="fit" aria-label="Fit whole photo" title="Fit whole photo" aria-pressed="false"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-bounding-box"/></svg></button>
       <button class="tool" type="button" id="info" aria-label="Photo details" title="Photo details" aria-haspopup="dialog"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-info"/></svg></button>
       <button class="tool" type="button" id="next" aria-label="Next photo" title="Next photo"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></button>
     </div>
-    <div class="filters" role="group" aria-label="Filter library" hidden>
+    <div class="filters" role="group" aria-label="Filter library" hidden data-juno-instant-layout>
       <button type="button" id="all" aria-pressed="true"><svg class="juno-icon" width="18" height="18" aria-hidden="true"><use href="#juno-i-images"/></svg> All</button>
       <button type="button" id="favorites" aria-pressed="false"><svg class="juno-icon" width="18" height="18" aria-hidden="true"><use href="#juno-i-heart"/></svg> Favorites</button>
     </div>

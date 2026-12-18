@@ -19,12 +19,12 @@
   <script defer src="../../../dist/js/viewport.js"></script>
   <script defer src="./fit.js"></script>
 </head>
-<body class="juno-frame juno-frame--screen" data-juno-viewport>
-  <header class="juno-frame__header juno-line">
+<body class="juno-frame juno-frame--screen" data-juno-viewport data-juno-instant-layout>
+  <header class="juno-frame__header juno-line" data-juno-instant-layout>
     <h1><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 8V3H8M16 3H21V8M21 16V21H16M8 21H3V16"/><circle cx="12" cy="12" r="4"/></svg>junoui Fit</h1>
     <span id="mode">Measuring…</span>
   </header>
-  <main class="juno-frame__main" tabindex="0" aria-label="Viewport checks">
+  <main class="juno-frame__main" tabindex="0" aria-label="Viewport checks" data-juno-instant-layout>
     <section class="summary" aria-label="Visible area">
       <span class="caption">Visible area</span>
       <p><strong id="visual">—</strong> CSS px</p>
@@ -121,7 +121,7 @@
       <button type="button" class="juno-btn" id="save">Save measurements</button>
     </section>
   </main>
-  <footer class="juno-frame__footer">
+  <footer class="juno-frame__footer" data-juno-instant-layout>
     <form id="keyboard">
       <input class="juno-input" aria-label="Test keyboard" id="field" placeholder="Test the keyboard" autocomplete="off" enterkeyhint="done" maxlength="48">
       <button type="submit" class="juno-btn juno-btn--ghost">Done</button>

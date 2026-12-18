@@ -3,6 +3,7 @@ offlineFiles([
   './index.html',
   './layout.css',
   '../rail.js',
+  '../../../dist/js/rail-edge.js',
   './theme.css',
   './app.js',
   './style.js',

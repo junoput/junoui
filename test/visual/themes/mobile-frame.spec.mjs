@@ -3,7 +3,11 @@ import { readFile } from 'node:fs/promises';
 
 const fit = '/themes/showcase/device/fit/';
 const mobile = '/themes/showcase/starter/mobile/';
-test.use({ viewport: { width: 375, height: 670 }, hasTouch: true, reducedMotion: 'reduce' });
+test.use({
+  viewport: { width: 375, height: 670 },
+  hasTouch: true,
+  contextOptions: { reducedMotion: 'reduce' },
+});
 
 async function geometry(page) {
   return page.evaluate(() => {

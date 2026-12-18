@@ -75,6 +75,11 @@
     "./component-contract.json": "./dist/json/component-contract.json",
     "./component-contract-rust": "./dist/rust/juno_component_contract.rs",
     "./scaffold": "./dist/css/juno-scaffold.css",
+    "./rail-edge": {
+      "types": "./dist/js/rail-edge.d.ts",
+      "import": "./dist/js/rail-edge.js",
+      "default": "./dist/js/rail-edge.js"
+    },
     "./visual-viewport": {
       "types": "./dist/js/visual-viewport.d.ts",
       "import": "./dist/js/visual-viewport.js",

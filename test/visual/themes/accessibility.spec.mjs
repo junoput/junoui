@@ -25,7 +25,7 @@ for (const { width, mobile } of [
     test.use({
       viewport: { width, height: 900 },
       hasTouch: mobile,
-      reducedMotion: 'reduce',
+      contextOptions: { reducedMotion: 'reduce' },
       colorScheme: mobile ? 'dark' : 'light',
     });
     for (const example of examples) {

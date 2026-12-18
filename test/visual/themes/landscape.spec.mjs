@@ -13,7 +13,7 @@ const flight = '/themes/showcase/starter/mobile/';
 test.use({
   viewport: { width: 375, height: 812 },
   hasTouch: true,
-  reducedMotion: 'reduce',
+  contextOptions: { reducedMotion: 'reduce' },
   serviceWorkers: 'block',
 });
 
@@ -330,6 +330,62 @@ test('a browser tab keeps physical safe areas when the reported angle is stale',
     screen.orientation.dispatchEvent(new Event('change'));
   });
   await safety();
+});
+
+test('tab placement follows a turn through portrait and pageshow without tightening either edge', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const orientation = Object.assign(new EventTarget(), { angle: 90, type: 'landscape-primary' });
+    Object.defineProperty(screen, 'orientation', { value: orientation });
+    Object.defineProperty(window, 'orientation', { value: 90, writable: true });
+  });
+  await page.route('**/starter/**/index.html*', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      'data-juno-auto-rail',
+      'data-juno-auto-rail="placement"',
+    );
+    await route.fulfill({ response, body });
+  });
+  for (const [url, rail, buttons] of [
+    [
+      photos + 'index.html?actions=bottom',
+      '#strip',
+      '#library,#add,.controls button,#strip [aria-current]',
+    ],
+    [flight + 'index.html', 'footer nav', 'nav a'],
+  ]) {
+    await page.goto(url);
+    const frame = page.locator('body');
+    await frame.evaluate((el) => el.style.setProperty('--juno-rail-inset', '16px'));
+    async function check(edge) {
+      await expect(frame).toHaveAttribute('data-juno-rail-edge', edge);
+      await expect(frame).toHaveAttribute('data-juno-rail-source', 'tab');
+      const box = await page.locator(rail).boundingBox();
+      const distance = edge === 'right' ? island.visible[0] - box.x - box.width : box.x;
+      expect(distance).toBeGreaterThanOrEqual(62);
+      expect(distance).toBeLessThan(110);
+      await targets(page, buttons, island);
+    }
+    await turn(page, island);
+    await check('right');
+    await turn(page, upright);
+    await expect(frame).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+    await expect(frame).not.toHaveAttribute('data-juno-rail-source', /.+/);
+    await flipTo(page, landscapeCamera.turns[1]);
+    await turn(page, island);
+    await check('left');
+    await page.evaluate(() => {
+      screen.orientation.angle = window.orientation = 90;
+      window.dispatchEvent(new Event('pageshow'));
+    });
+    await check('right');
+    // Safari may leave the old angle after the hardware has moved. The
+    // opposite side may now be obstructed, so both insets still apply.
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await check('right');
+  }
 });
 
 test('conflicting installed angles restore the safe fallback until the readings agree', async ({

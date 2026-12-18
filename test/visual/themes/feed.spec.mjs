@@ -15,7 +15,7 @@ test.use({
   viewport: { width: safari.visible[0], height: safari.visible[1] },
   isMobile: true,
   hasTouch: true,
-  reducedMotion: 'reduce',
+  contextOptions: { reducedMotion: 'reduce' },
   serviceWorkers: 'block',
 });
 

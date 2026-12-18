@@ -36,6 +36,8 @@ for (const name of [
 }
 for (const name of [
   'js/viewport.js',
+  'js/rail-edge.js',
+  'js/rail-edge.d.ts',
   'js/visual-viewport.js',
   'js/visual-viewport.d.ts',
   'css/juno-scaffold.css',

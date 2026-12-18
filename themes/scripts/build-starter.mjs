@@ -86,6 +86,8 @@ await writeFile(
 await include('viewport.js', 'dist/js/viewport.js');
 await include('visual-viewport.js', 'dist/js/visual-viewport.js');
 await include('visual-viewport.d.ts', 'dist/js/visual-viewport.d.ts');
+await include('rail-edge.js', 'dist/js/rail-edge.js');
+await include('rail-edge.d.ts', 'dist/js/rail-edge.d.ts');
 await include('scaffold.css', 'dist/css/juno-scaffold.css');
 await include('theme/Phosphor-LICENSE.txt', 'dist/icons/LICENSE.txt');
 await include('theme/icons/inline-classic.js', 'dist/icons/inline-classic.js');
@@ -102,7 +104,7 @@ for (const license of ['LICENSE', 'Inter-LICENSE'])
 function assets(source) {
   return source
     .replaceAll('../../dist/css/juno-scaffold.css', 'scaffold.css')
-    .replaceAll('../../dist/js/viewport.js', 'viewport.js')
+    .replaceAll('../../dist/js/', '')
     .replaceAll('../../dist/css/', 'theme/css/')
     .replaceAll('../../dist/fonts/', 'theme/fonts/')
     .replaceAll('../../dist/icons/', 'theme/icons/');
@@ -132,6 +134,8 @@ async function build(style, output) {
     let data = bytes;
     if (name.endsWith('.html')) data = Buffer.from(htmlFor(bytes.toString(), style));
     if (name.endsWith('/sw.js')) data = Buffer.from(assets(bytes.toString()));
+    if (name === 'rail.js')
+      data = Buffer.from(bytes.toString().replace('../../dist/js/rail-edge.js', './rail-edge.js'));
     await archive.add(name, new Uint8ArrayReader(data), {
       lastModDate: new Date('2020-01-01T00:00:00Z'),
     });

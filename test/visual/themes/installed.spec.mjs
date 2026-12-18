@@ -44,7 +44,7 @@ async function checkHeader(page, y) {
   await button.click({ trial: true });
 }
 
-test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
+test.use({ serviceWorkers: 'block', contextOptions: { reducedMotion: 'reduce' } });
 
 test.beforeEach(({ browserName }) => {
   test.skip(browserName !== 'chromium', 'Requires Chromium safe area overrides');

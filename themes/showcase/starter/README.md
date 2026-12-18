@@ -16,6 +16,10 @@ Turn the phone sideways. The `.juno-frame--side-rail` modifier moves the Flight 
 
 In Photos, open **Photo details** and enable **Bottom actions in landscape** to keep a horizontal action row above the home indicator. Turn it off to restore the side buttons. Use `photos/index.html?actions=bottom` to try the layout in a browser. In an installed app, the optional [rail helper](./rail.js) uses the two landscape angles observed on the iPhone 17 Pro simulator. A half turn can change the camera side without resizing the window. In Safari tabs and when the readings disagree, the helper leaves the layout at its default. Verify your own devices. Omit `data-juno-auto-rail` to rely on text direction or set `data-juno-rail-edge="left"` or `"right"` yourself.
 
+For a custom navigation rail, import `{ resolveRailEdge, subscribeRailEdge }` from [`./rail-edge.js`](./rail-edge.js) on a served page. `resolveRailEdge()` returns `'left'`, `'right'` or `null` for the normal layout. `const stop = subscribeRailEdge(onEdge)` calls your function immediately and on changes. Remove `data-juno-rail-edge` when the reading is `null` and call `stop()` on unmount. The examples already bind this for you. From disk the starter uses the safe default.
+
+Set `data-juno-auto-rail="placement"` to let the starter follow reported tab angles too. A direct half turn in Safari may leave the old angle in place. The standard styles keep both full safe areas for a tab hint. For a custom shell, `resolveRailPlacement()` and `subscribeRailPlacement(onChange)` supply `{ edge, source }`. Apply both `data-juno-rail-edge` and `data-juno-rail-source` to the frame and remove both on a null reading. The source is `'installed'` or `'tab'` when a side is available. Never tighten the margins for a tab hint.
+
 Leave `--juno-rail-inset` unset to respect the full safe area. On a verified landscape profile a host can set a distance for the centred rail, such as `20px`. Confirm that the whole rail clears the hardware and rounded corners, and test edge swipes on the phone. Keep the normal insets for corner actions and the home indicator.
 
 Keep the directory structure intact. The examples use relative links and can run from disk. To install one on an iPhone, serve the unzipped directory, open the individual example in Safari, then choose Share → Add to Home Screen with **Open as Web App** enabled. Open the new icon. If you change the status-bar meta tag, test a fresh installation.
@@ -54,7 +58,7 @@ For a small button in a photo tile, use `data-juno-hit-corner="top-end"` or `"bo
 Load the scaffold and put `data-juno-status-inset` on the toolbar. The attribute only defines `--juno-frame-top`. The example assumes a positioned viewer. Keep the photo and the controls as siblings so zoom affects only the photo.
 
 ```html
-<header class="photo-tools" data-juno-status-inset>
+<header class="photo-tools" data-juno-status-inset data-juno-instant-layout>
   <button type="button">Done</button>
 </header>
 ```
@@ -82,7 +86,19 @@ Load the scaffold and put `data-juno-status-inset` on the toolbar. The attribute
 
 Leave the toolbar and its pseudo-elements transparent so the gaps show the photo and pass gestures through. Put contrast behind each button or label. To share the value with a dialog portal, move `data-juno-status-inset` to `html`. A screen frame already defines this value.
 
-`--juno-frame-top` includes the top safe area. Only portrait, standalone, `black-translucent` windows get extra clearance, capped at the reported inset. Set `--juno-status-clearance` on the same element to adjust the default of `1.5rem`. Apply the inset once, and let the shell handle the keyboard offset.
+`--juno-frame-top` includes the safe area. Apply it once and let the shell handle the keyboard offset. An installed portrait window with `black-translucent` adds up to `1.5rem` by default. A system-bar launch adds nothing by default.
+
+An old Home Screen icon can keep a positive top inset after you remove the translucent meta tag. To keep a small gap below that clock, mark the element that defines the inset and set the amount there. For a shared root and its portals, use the following rule with `<html data-juno-status-inset>`.
+
+```css
+html[data-juno-status-inset] {
+  --juno-status-clearance: 12px;
+}
+```
+
+On the older 17 Pro profile, 62px plus 12px gives a 74px inset. A fresh system-bar icon reports zero and keeps zero. The extra space is bounded by the reported top inset and applies only to portrait Home Screen windows. It moves controls without changing the system effect.
+
+For controls that must follow a moving safe area, add `data-juno-instant-layout` to the element whose padding, position, height or clipping changes. Under reduced motion, Juno's base styles disable transitions on that element and its two pseudo-elements. Mark the shell and toolbar separately if both change. Leave the attribute off elements that wait for `transitionend`. Buttons and dialogs inside the marked element keep their own transitions. With normal motion the attribute has no effect.
 
 ## Make it your own
 

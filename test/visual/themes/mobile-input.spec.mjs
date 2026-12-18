@@ -1,6 +1,10 @@
 import { test, expect } from '@playwright/test';
 
-test.use({ hasTouch: true, viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
+test.use({
+  hasTouch: true,
+  viewport: { width: 320, height: 568 },
+  contextOptions: { reducedMotion: 'reduce' },
+});
 
 const frame = (page) =>
   page.evaluate(

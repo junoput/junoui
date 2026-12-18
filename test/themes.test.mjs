@@ -210,7 +210,13 @@ test('the starter contains local assets, permissions and the shipping viewport c
     ]) {
       assert.ok(files.get(name)?.uncompressedSize > 0, name);
     }
-    for (const name of ['viewport.js', 'visual-viewport.js', 'visual-viewport.d.ts']) {
+    for (const name of [
+      'viewport.js',
+      'visual-viewport.js',
+      'visual-viewport.d.ts',
+      'rail-edge.js',
+      'rail-edge.d.ts',
+    ]) {
       assert.equal(await read(name), readFileSync('dist/js/' + name, 'utf8'));
     }
     assert.equal(await read('scaffold.css'), readFileSync('dist/css/juno-scaffold.css', 'utf8'));
@@ -218,13 +224,16 @@ test('the starter contains local assets, permissions and the shipping viewport c
       'photos/app.js',
       'photos/layout.css',
       'photos/rail.css',
-      'rail.js',
       'photos/theme.css',
       'photos/library-layout.css',
       'photos/library-theme.css',
       'photos/library.js',
     ]) {
       assert.equal(await read(name), readFileSync('themes/showcase/starter/' + name, 'utf8'));
+    }
+    assert.match(await read('rail.js'), /import\('\.\/rail-edge\.js'\)/);
+    for (const app of ['mobile', 'photos']) {
+      assert.ok((await read(app + '/sw.js')).includes("'../rail-edge.js'"));
     }
     for (const name of files.keys()) {
       assert.ok(!name.startsWith('/') && !name.split('/').includes('..'), name);

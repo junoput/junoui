@@ -459,7 +459,7 @@
       "controlsSharp": true,
       "retainedLaunchColor": true
     },
-    "previousIcon": { "safeTop": 62 }
+    "previousIcon": { "safeTop": 62, "configuredClearance": 12, "controlTopInPage": 78 }
   },
   "statusColorTrial": {
     "device": "simulator",

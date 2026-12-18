@@ -63,6 +63,7 @@
       // The simulated device owns this edge. Do not read the outer
       // computer or phone's angle from the embedded preview.
       body.removeAttribute('data-juno-auto-rail');
+      body.removeAttribute('data-juno-rail-source');
       if (portrait) body.removeAttribute('data-juno-rail-edge');
       else body.dataset.junoRailEdge = cameraRight ? 'left' : 'right';
       if (measured && inset.value !== 'safe')

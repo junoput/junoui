@@ -74,6 +74,8 @@ The simulator revealed a launch timing problem. Sampling the image after decode 
 
 A separate photo app confirmed this on the iPhone 17 Pro simulator with iOS 26.3. A fresh system-bar icon opened a 402 × 812 CSS pixel window on the 402 × 874 screen. The reported insets were 0 at the top and 34 at the bottom. Its controls were sharp 4px into the page, or 66px from the top of the screen. Juno Clear uses 8px inside the page, so its equivalent button starts at 70px. The earlier icon still reported a 62px top inset after the HTML changed.
 
+To replay the older icon, put `data-juno-status-inset` on the host and set `--juno-status-clearance: 12px`. In the separate photo client the older icon placed controls at y = 78 (62px safe area, 12px clearance, 4px inside the toolbar). The browser test replays the same math with the translucent meta tag absent. A new icon with a zero top inset adds no clearance. This optional allowance changes layout only.
+
 The system strip kept its launch colour when the app changed both the page background and `theme-color` during that session. Pick a launch colour that works with the opening screen. Changing the page colour can still help Safari, but it cannot guarantee a matching system strip as the photo changes. Keep the raw top inset on existing installs and retest with a new icon. See `systemInstall` in [the measurements](./iphone.json).
 
 **Choose the translucent option for an image behind the clock.** The revised viewer drops the full-width dark gradient and gives the text and each button a small contrast background. In portrait with a translucent status bar the scaffold adds up to 1.5rem of clearance. At the default font size this moves the top of the controls from y = 52 to 76 on the measured 11 Pro geometry. The user confirmed that the controls looked sharp after this change. A final Inspector check measured the top-left button at (16, 76), 44 × 44, and the title at y = 76. It confirmed that the header gradient, button blur and text shadow were absent. Only the clock area still looked soft. The clearance is an adjustable design choice. **Fill** keeps the image edge to edge. **Fit whole photo** moves the entire composition inside the unobscured region. Tap the photo once to hide the bars.
@@ -118,11 +120,15 @@ landscape half turn in an 874 × 296 tab left both `screen.orientation.angle`
 and `window.orientation` at 90°. No `orientationchange`, `screen.orientation`
 change, window resize or visual viewport resize fired. See `safariCamera` in
 the readings. The installed window changed from 90° to 270°.
-In a tab the starter keeps normal logical placement and
-the full hardware insets. Automatic side selection is for installed windows
-only. If the two angle readings disagree, the helper clears the physical
+In a tab the starter defaults to logical placement and the full hardware
+insets. Opting into `data-juno-auto-rail="placement"` uses a tab reading for
+placement only. A direct flip can leave it stale. The starter marks tab
+readings with `data-juno-rail-source="tab"` so both full insets still apply
+even if the frame requests a smaller rail margin. If the two angle readings disagree, the helper clears the physical
 edge until they agree. The interactive preview supplies its own edge to
 replay both directions.
+
+The [optional rail module](../mobile.md#use-the-same-physical-edge-in-a-custom-shell) applies the same fallback in an existing app. `subscribeRailEdge` reads both APIs again when returning to the page and handles a delayed orientation media query. Clearing a stale result is important when a tab resumes or the readings disagree.
 
 Watch for the orientation change itself. A half turn can leave the viewport
 size and both safe insets unchanged. Move the navigation rail without swapping

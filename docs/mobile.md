@@ -133,7 +133,7 @@ For a small button in a photo tile, use `data-juno-hit-corner="top-end"` or `"bo
 Load the scaffold and put `data-juno-status-inset` on the toolbar. The attribute only defines `--juno-frame-top`. The example assumes a positioned viewer. Keep the photo and the controls as siblings so zoom affects only the photo.
 
 ```html
-<header class="photo-tools" data-juno-status-inset>
+<header class="photo-tools" data-juno-status-inset data-juno-instant-layout>
   <button type="button">Done</button>
 </header>
 ```
@@ -161,7 +161,19 @@ Load the scaffold and put `data-juno-status-inset` on the toolbar. The attribute
 
 Leave the toolbar and its pseudo-elements transparent so the gaps show the photo and pass gestures through. Put contrast behind each button or label. To share the value with a dialog portal, move `data-juno-status-inset` to `html`. A screen frame already defines this value.
 
-`--juno-frame-top` includes the top safe area. Only portrait, standalone, `black-translucent` windows get extra clearance, capped at the reported inset. Set `--juno-status-clearance` on the same element to adjust the default of `1.5rem`. Apply the inset once, and let the shell handle the keyboard offset.
+`--juno-frame-top` includes the safe area. Apply it once and let the shell handle the keyboard offset. An installed portrait window with `black-translucent` adds up to `1.5rem` by default. A system-bar launch adds nothing by default.
+
+An old Home Screen icon can keep a positive top inset after you remove the translucent meta tag. To keep a small gap below that clock, mark the element that defines the inset and set the amount there. For a shared root and its portals, use the following rule with `<html data-juno-status-inset>`.
+
+```css
+html[data-juno-status-inset] {
+  --juno-status-clearance: 12px;
+}
+```
+
+On the older 17 Pro profile, 62px plus 12px gives a 74px inset. A fresh system-bar icon reports zero and keeps zero. The extra space is bounded by the reported top inset and applies only to portrait Home Screen windows. It moves controls without changing the system effect.
+
+For controls that must follow a moving safe area, add `data-juno-instant-layout` to the element whose padding, position, height or clipping changes. Under reduced motion, Juno's base styles disable transitions on that element and its two pseudo-elements. Mark the shell and toolbar separately if both change. Leave the attribute off elements that wait for `transitionend`. Buttons and dialogs inside the marked element keep their own transitions. With normal motion the attribute has no effect.
 
 ## 3. Put a photo behind its controls
 
@@ -256,6 +268,47 @@ Add `.juno-frame--side-rail` to the screen frame in section 2. Keep the existing
 **Compare both photo layouts.** In the preview choose **Bottom actions** and use **Flip**. Navigation and the filmstrip move across the photo. The action row stays above the home indicator. Choose **Side actions** to restore the two vertical groups. In the viewer itself use **Photo details → Bottom actions in landscape**. The viewer remembers this setting locally when storage is available. The query `?actions=bottom` or `?actions=side` opens a particular view.
 
 **Use physical edges when needed.** Set `data-juno-rail-edge="left"` or `"right"` on the frame to position the navigation column or the scrolling library’s tools. Without this attribute, document direction sets the default. In an installed window the starter’s optional `rail.js` watches orientation on a frame marked `data-juno-auto-rail`. Browser tabs and conflicting angles keep the normal layout. A direct half turn left Safari’s reported angle unchanged on the test simulator. It uses the [measured phone mapping](./research/iphone.md#landscape-camera-placement), so confirm the camera position on other devices or supply the edge yourself. Always keep both side insets.
+
+### Use the same physical edge in a custom shell
+
+Use the optional `/rail-edge` entry when your app owns its markup. The module has no CSS or DOM side effects on import. It assumes a portrait-native phone with a camera at the portrait top. Keep both physical insets. Verify that orientation on the devices you support before choosing a smaller edge margin.
+
+```js
+import { subscribeRailEdge } from '@junoput01/junoui/rail-edge';
+
+const shell = document.querySelector('.app-shell');
+const stop = subscribeRailEdge((edge) => {
+  if (edge) shell.dataset.junoRailEdge = edge;
+  else shell.removeAttribute('data-juno-rail-edge');
+});
+// Call stop() when the shell unmounts.
+```
+
+The callback runs immediately and again only when the result changes. It receives `'right'` at 90°, `'left'` at 270° or −90°, and `null` in portrait, browser tabs, conflicting or unknown orientations, and server rendering. Clear the attribute on `null` so the CSS default takes over. A half turn can keep the same width and height. The helper listens to orientation and media changes, resize and `pageshow`.
+
+Use `resolveRailEdge()` for a single reading. Both functions accept an optional window as their last argument, for example `subscribeRailEdge(onEdge, frame.contentWindow)` for a same-origin frame. TypeScript consumers can import `type RailEdge`. The starter also ships `rail-edge.js` and its declarations for a served page. Use one subscriber to drive each rail.
+
+**To follow reported angles in Safari too**, set `data-juno-auto-rail="placement"` on the starter frame. A custom shell can use the placement API instead. Pass both values through so the scaffold and gallery can distinguish a browser hint from an installed reading.
+
+```js
+import { subscribeRailPlacement } from '@junoput01/junoui/rail-edge';
+
+const shell = document.querySelector('.app-shell');
+const stop = subscribeRailPlacement(({ edge, source }) => {
+  if (edge) {
+    shell.dataset.junoRailSource = source;
+    shell.dataset.junoRailEdge = edge;
+  } else {
+    delete shell.dataset.junoRailEdge;
+    delete shell.dataset.junoRailSource;
+  }
+});
+// Call stop() when the shell unmounts.
+```
+
+`resolveRailPlacement()` returns the same `RailPlacement` object for a single reading. The `source` is `'installed'`, `'tab'`, or `null` when the side is unknown. A source change triggers the subscriber even if the side stays the same. With `data-juno-rail-source="tab"`, the scaffold and photo rail ignore compact spacing. Custom CSS should likewise keep both full hardware insets. Safari can report the previous angle after a direct half turn. A turn through portrait or a fresh `pageshow` can update the hint.
+
+### Keep actions near the home indicator
 
 ```html
 <!-- Inside the full-bleed screen frame, in the same footer as the rail -->

@@ -37,7 +37,7 @@ for (const [dir, names] of [
     'inter-latin.woff2 inter-latin-ext.woff2 b612-mono-400.woff2 b612-mono-700.woff2 b612-400.woff2 b612-700.woff2',
   ],
   ['dist/icons', 'inline-classic.js'],
-  ['dist/js', 'viewport.js'],
+  ['dist/js', 'viewport.js rail-edge.js'],
 ])
   for (const name of names.split(' ')) files.add(dir + '/' + name);
 

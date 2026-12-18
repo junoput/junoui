@@ -318,6 +318,13 @@ code, kbd, samp, pre { font-family: var(--juno-font-family-mono); }
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* The tiny duration above preserves transitionend, but can also start
+     transitions on untouched layout properties. Opt in only on geometry
+     owners. Descendants keep their own transitions and lifecycle events. */
+  [data-juno-instant-layout], [data-juno-instant-layout]::before, [data-juno-instant-layout]::after {
+    transition-property: none !important;
+  }
 }
 
 /* Higher-contrast preference: hairline seams step up to the strong border

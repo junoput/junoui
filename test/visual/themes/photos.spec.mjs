@@ -2,7 +2,11 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 const route = '/themes/showcase/starter/photos/';
-test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, reducedMotion: 'reduce' });
+test.use({
+  viewport: { width: 375, height: 812 },
+  hasTouch: true,
+  contextOptions: { reducedMotion: 'reduce' },
+});
 
 async function edges(page, insets) {
   return page.evaluate(({ top, right, bottom, left }) => {

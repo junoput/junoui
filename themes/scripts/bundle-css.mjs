@@ -32,7 +32,13 @@ if (!existsSync(TOKENS)) {
 // Structure is its own entry point. Keep it loaded when swapping visual themes.
 copyFileSync(join(SRC, 'scaffold.css'), 'dist/css/juno-scaffold.css');
 mkdirSync('dist/js', { recursive: true });
-for (const name of ['viewport.js', 'visual-viewport.js', 'visual-viewport.d.ts']) {
+for (const name of [
+  'viewport.js',
+  'visual-viewport.js',
+  'visual-viewport.d.ts',
+  'rail-edge.js',
+  'rail-edge.d.ts',
+]) {
   copyFileSync(join('../src/js', name), join('dist/js', name));
 }
 const read = (p) => readFileSync(p, 'utf8').trim();
