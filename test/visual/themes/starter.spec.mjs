@@ -215,6 +215,12 @@ test('the downloaded mobile examples still work directly from disk', async ({
   await page.getByLabel('New note').fill('Meeting point');
   await page.getByLabel('New note').press('Enter');
   await expect(page.locator('#notes')).toContainText('Meeting point');
+  await page.goto(url('photos/library.html'));
+  await expect(page.locator('html')).toHaveAttribute('data-juno-style', 'orbit');
+  await page.getByRole('link', { name: 'Tide line' }).click();
+  await expect(page.locator('#title')).toHaveText('Tide line');
+  await page.getByRole('button', { name: 'Back to Landscapes' }).click();
+  await expect(page.getByRole('link', { name: 'Tide line' })).toBeVisible();
   await page.goto(url('photos/index.html'));
   await expect(page.locator('html')).toHaveAttribute('data-juno-style', 'orbit');
   await expect(page.locator('#viewer')).toHaveCSS('scroll-snap-type', 'x mandatory');

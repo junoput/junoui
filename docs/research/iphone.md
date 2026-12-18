@@ -74,11 +74,27 @@ The simulator revealed a launch timing problem. Sampling the image after decode 
 
 To compare clearance without changing any other styling, open Fit in portrait from its Home Screen icon. In **Safe area**, adjust **Extra space below the clock**. At zero, the title sits close to the inset. Compare the icon and text at the default and record the smallest clear setting alongside the device and OS. This test changes placement only. The compositor effect cannot be measured from page CSS. The exported `extraTop` reports the spacing applied to the header.
 
+### Photos under Safari’s bars
+
+On 18 December 2026 a separate photo client was tested on an iPhone 17 Pro simulator, iOS 26.3, in dark Safari. A capture at rest showed parts of the photo grid behind the clock and Dynamic Island and behind the bottom address bar. The visible window still measured 714 CSS pixels high on an 874px screen. Top and bottom safe insets were both zero. Seeing media behind browser controls does not add usable space for buttons.
+
+| Initial layout                                                                                                                            | Observation                                                                                |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Fixed shell with a scrolling pane                                                                                                         | Separate browser bands remained visible.                                                   |
+| Remove the blur, change the shell to absolute positioning or extend its height                                                            | Each change alone left the bands in place.                                                 |
+| Scroll the document from first paint, with a relative shell, visible overflow through the grid and narrow sticky controls inset about 8px | The grid continued behind both bars. Changing to this layout after startup was unreliable. |
+
+This is one successful combination. The experiment did not establish which individual properties Safari requires. Browser settings, toolbar position and OS version may change the result. A Home Screen icon has a separate compositor and needs its own check.
+
+**Reproduce in the starter.** Open `photos/library.html` as a fresh top-level navigation, with the browser bars expanded. Look for a boundary between two photographs continuing behind the bottom bar. Scroll, return to the start, rotate and open a photo. Use Back to return to the same row. Compare a fresh load of `photos/index.html`, where the viewer stays fixed and supplies a matching tint. A colour match alone does not prove media is being drawn behind a bar.
+
+**Automated coverage.** `test/visual/themes/feed.spec.mjs` delays every script and photo, checks the initial document height, then checks scrolling, rotation, safe insets, history and deep links. In the starter’s 402 × 714 browser replay, eight photos reserved 1,462 CSS pixels of document height. The normal-size controls began 8px from each end of the visible page. Browser automation checks page geometry. The Safari capture above came from the separate client.
+
 ### Distinguish the page from the system overlay
 
 A dark strip in a Safari tab and a soft edge above a Home Screen app can have different causes. Start with the same bright, bundled photo and capture three states.
 
-1. **Safari**. Check the colour around the camera on a fresh load and after changing photos. The page supplies a colour immediately, then updates the document, the fixed viewer and `theme-color` from the upper crop of each bundled image. [Safari’s tinting behaviour](https://bugs.webkit.org/show_bug.cgi?id=319479) can vary. A page has no control over pixels outside its viewport.
+1. **Safari, fixed viewer**. Check the colour around the camera on a fresh load and after changing photos. The page supplies a colour immediately, then updates the document, the fixed viewer and `theme-color` from the upper crop of each bundled image. [Safari’s tinting behaviour](https://bugs.webkit.org/show_bug.cgi?id=319479) can vary. A page has no control over pixels outside its viewport.
 2. **Juno Photos**. Tap the image to hide the controls. If the clock area still looks soft, compare the translucent install with Juno Clear. Check that the image remains visible between buttons and that a swipe starting over the title reaches the photo.
 3. **Juno Clear**. Look for the transition from the reserved status area to the photo. There should be no second strip inside the viewer. A reserved area can stay visible even with a matching colour.
 
@@ -91,12 +107,25 @@ In the revised sample the existing fixed page provides the background. The old 1
 - **Scrolling.** In the corrected 11 Pro window the main pane moved 869px and returned. Page offsets and measured header and footer drift stayed at zero. A direct attempt to scroll the page by 80px in each direction left both offsets at zero.
 - **Keyboard.** A plain tall page could pan 382px with a visual offset of 303px. In Fit the helper kept the page at zero. The installed input occupied y = 391–435 with 443px visible. The frame returned to 812 after dismissal. In Safari the visible height went from 670 to 367 and back. The same value of `100dvh` persisted while typing, so CSS viewport height alone would have missed the change. [Visual Viewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) distinguishes visible geometry from layout geometry.
 - **Rotation.** The 11 Pro actually rotated. Neither Safari nor the installed app exposed `screen.orientation.lock` or `unlock` during the test. Fit can request a lock where supported, otherwise it demonstrates a reversible orientation prompt. Keep portrait and landscape usable wherever the task allows. See [WCAG 1.3.4](https://www.w3.org/WAI/WCAG22/Understanding/orientation.html).
+- **Fractional overlap.** In a 320 × 568 test with a 280px visual viewport at y = 35, a 44px field starting at 271.28125 ended at 315.28125. Chromium and WebKit both rounded the old scroll request to zero. Opt-in focus reveal rounds a positive correction up and a negative correction down. An exactly visible edge produces no scroll. The stored viewport height and offset retain their original precision.
 - **Gestures.** On the real phone the Info button stayed at y = 713 with a 44 × 44 target through normal, enlarged and restored samples. The image viewport stayed 375 × 812, page zoom 1 and page offsets zero. In the landscape simulator the rendered image box grew from 874px to 2569px wide and back. The toolbar's lower edge stayed at y = 374. Repeating a tap on a control must never scale the UI.
 - **Limits.** The measurements are settled samples. A system share sheet, dismissal animation or cold launch can report intermediate values. One early Safari blur event reported a 303px gap before the keyboard finished retracting. The helper now waits for the viewport to expand. Keyboard versions, other iPhones, iPad multitasking, other browsers, system display zoom and screen readers need independent checks. The simulator alone cannot certify Dynamic Island hardware.
 
 ## Reproduce and extend
 
 Use [the phone procedure](../mobile.md#5-test-the-actual-icon) and the Fit export. For the initial session we also used Web Inspector over USB to inspect geometry and XCUITest to install and rotate the simulator app. The viewer was tested with its bundled samples. A separate test icon named **Juno Lens** isolated the new status-bar setting from the earlier **Juno Photos** install. No app-store release or public hosting is involved.
+
+### Launch an installed simulator icon
+
+Use the UDID of the intended test simulator and the top-level URL, served over HTTP on localhost or HTTPS. We used XCUITest to interact with Safari and SpringBoard. Xcode 26.3’s `simctl` has commands to open a URL, install an app bundle and launch by bundle identifier. It does not list a Web Clip installer.
+
+1. Use `xcrun simctl openurl "$UDID" "$URL"` to open Safari. If you are testing the library behind the browser bars, stop here.
+2. For the standalone test, choose [Share → Add to Home Screen](https://support.apple.com/guide/iphone/iphea86e5236/ios), enable **Open as Web App**, then tap **Add**. Use a fresh icon when changing the status-bar meta tag.
+3. Go Home and tap that icon. In a UI test, press `XCUIDevice.shared.press(.home)`, find the icon by its installation title in `XCUIApplication(bundleIdentifier: "com.apple.springboard").icons`, and tap it. The icon may be on the next page.
+4. Verify `navigator.standalone === true` or `matchMedia('(display-mode: standalone)').matches` in the launched page. Fit displays **Home Screen**. Opening the URL again can put Safari back in front.
+5. Capture the test screen with `xcrun simctl io "$UDID" screenshot home.png`. Record the OS version, display mode, visual viewport, insets and control positions. Compare an upright launch with a return from landscape.
+
+### Saved data and checks
 
 `iphone.json` keeps a small set of readings. `fit.units` is ordered small, dynamic, large and traditional height. `fit.safe` is top, right, bottom, left. `barGaps` is header then footer. `heightTrial` records the before, root-height and removal checks. `headers` compares both installed headers. Its button rect is x, y, width, height in the page. `photos` records the system-bar comparison, `viewer` the phone gesture exercise and `pinch` the simulator exercise. `infoButton` is top, width, height. Review additions for personal data and omit URLs, device identifiers, input, photos and location. Never use this file as a production device lookup table.
 

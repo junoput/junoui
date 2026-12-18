@@ -1,6 +1,10 @@
 importScripts('../offline.js');
 offlineFiles([
   './index.html',
+  './library.html',
+  './library-layout.css',
+  './library-theme.css',
+  './library.js',
   './system.html',
   './system.webmanifest',
   './layout.css',

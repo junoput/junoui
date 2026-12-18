@@ -182,6 +182,11 @@ test('the offline viewer caches the supplied gallery and no personal files', asy
         .evaluate((image) => image.naturalWidth),
     )
     .toBeGreaterThan(500);
+  await page.goto(route + 'library.html');
+  await page.getByRole('link', { name: 'Tide line' }).click();
+  await expect(page.locator('#title')).toHaveText('Tide line');
+  await page.getByRole('button', { name: 'Back to Landscapes' }).click();
+  await expect(page.getByRole('link', { name: 'Tide line' })).toBeVisible();
   await page.goto('/themes/showcase/starter/photos/system.html');
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
     'content',

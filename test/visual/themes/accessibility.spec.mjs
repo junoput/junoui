@@ -10,6 +10,7 @@ const examples = [
   'starter/blank',
   'device/fit/index',
   'starter/mobile/index',
+  'starter/photos/library',
   'starter/photos/index',
   'starter/photos/system',
 ];

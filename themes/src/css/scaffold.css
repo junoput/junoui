@@ -236,6 +236,61 @@ html:has(> body.juno-frame--screen) {
   }
 }
 
+/* Let the document scroll from the first paint. The three grid items
+ * share one cell. Only the media determines the height of a long page.
+ * Keep both sticky boxes narrow so the page is visible around the tools. */
+.juno-frame--feed:not(.juno-frame--screen) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  overflow: visible;
+  padding: 0;
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > :is(.juno-frame__header, .juno-frame__main, .juno-frame__footer) {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0;
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > .juno-frame__main {
+  position: relative;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > :is(.juno-frame__header, .juno-frame__footer) {
+  position: sticky;
+  z-index: 1;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding-left: calc(0.75rem + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
+  padding-right: calc(0.75rem + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
+  pointer-events: none;
+}
+
+.juno-frame--feed > :is(.juno-frame__header, .juno-frame__footer) :is(a, button, input, select, label, summary) {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > .juno-frame__header {
+  place-self: start;
+  inset-block-start: calc(0.5rem + var(--juno-frame-top, var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > .juno-frame__footer {
+  place-self: end center;
+  inset-block-end: calc(0.5rem + var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+@media (orientation: landscape) and (width >= 480px) and ((height <= 560px) or (pointer: coarse)) {
+  .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen) > .juno-frame__footer {
+    place-self: start end;
+    inset-block: calc(0.5rem + var(--juno-frame-top, var(--juno-safe-top, env(safe-area-inset-top, 0px)))) auto;
+  }
+}
+
 /* Each item occupies one page. Only this track accepts horizontal
  * scrolling. Keep native touch, keyboard scrolling and pinch zoom. */
 .juno-pager {

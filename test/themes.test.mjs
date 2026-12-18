@@ -121,6 +121,8 @@ test('the temporary phone preview is limited to the explicit demo files under on
   const path = 'showcase/starter/photos/';
   assert.equal(file(prefix + path), path + 'index.html');
   assert.equal(file(prefix + path + 'system.html?checked=true'), path + 'system.html');
+  for (const name of ['library.html', 'library.js', 'library-layout.css', 'library-theme.css'])
+    assert.equal(file(prefix + path + name), path + name);
   for (const invalid of [
     '/' + path,
     '/another/' + path,
@@ -198,6 +200,7 @@ test('the starter contains local assets, permissions and the shipping viewport c
       'blank.html',
       'photos/index.html',
       'photos/system.html',
+      'photos/library.html',
       'mobile/index.html',
       'photos/CREDITS.md',
       'theme/Phosphor-LICENSE.txt',
@@ -210,7 +213,14 @@ test('the starter contains local assets, permissions and the shipping viewport c
       assert.equal(await read(name), readFileSync('dist/js/' + name, 'utf8'));
     }
     assert.equal(await read('scaffold.css'), readFileSync('dist/css/juno-scaffold.css', 'utf8'));
-    for (const name of ['photos/app.js', 'photos/layout.css', 'photos/theme.css']) {
+    for (const name of [
+      'photos/app.js',
+      'photos/layout.css',
+      'photos/theme.css',
+      'photos/library-layout.css',
+      'photos/library-theme.css',
+      'photos/library.js',
+    ]) {
       assert.equal(await read(name), readFileSync('themes/showcase/starter/' + name, 'utf8'));
     }
     for (const name of files.keys()) {

@@ -1,0 +1,42 @@
+/* Keep the browser as the only scroll owner. No height lock or overflow
+   clipping on the path from the document to the photographs. */
+html, body { margin:0; overflow:visible; }
+main {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:2px;
+}
+main a {
+  position:relative;
+  display:block;
+  inline-size:100%;
+  aspect-ratio:4/5;
+  scroll-margin-block:calc(4rem + var(--juno-frame-top,0px)) calc(4.5rem + var(--juno-safe-bottom,env(safe-area-inset-bottom,0px)));
+  touch-action:manipulation;
+}
+main a:is(:first-child,:nth-child(6)) { grid-column:1/-1; aspect-ratio:8/7; }
+main img { position:absolute; inset:0; display:block; inline-size:100%; block-size:100%; object-fit:cover; }
+#matterhorn img { object-position:39% center; }
+#horizon img { object-position:center 60%; }
+@media (orientation:landscape) and (width >= 480px) {
+  main:not(.large) { grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:max(24vw, 38svh); }
+  main:not(.large) a { aspect-ratio:auto; }
+  main:not(.large) a:is(:first-child,:nth-child(6)) { grid-column:span 2; }
+  main:not(.large) a:first-child { grid-row:span 2; }
+}
+main.large { grid-template-columns:1fr; }
+main.large a { grid-column:1; aspect-ratio:4/5; max-block-size:100svh; }
+h1, nav, nav div, nav button { display:flex; align-items:center; }
+h1, nav, nav button { gap:min(0.5rem, 8px); }
+h1 { margin:0; min-block-size:44px; padding-inline:min(3vw, 14px); }
+nav div { padding:3px; align-items:stretch; }
+nav button { min-inline-size:44px; min-block-size:44px; justify-content:center; padding-inline:min(3vw, 14px); }
+nav div button { flex-wrap:wrap; align-content:center; }
+nav div button span { white-space:nowrap; }
+#style { min-block-size:50px; min-inline-size:50px; padding:0; }
+#style span { position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%); overflow:hidden; }
+@media (orientation:landscape) and (width >= 480px) and ((height <= 560px) or (pointer:coarse)) {
+  nav, nav div { flex-direction:column; }
+  nav button { padding:0; }
+  nav button span { position:absolute; inline-size:1px; block-size:1px; clip-path:inset(50%); overflow:hidden; }
+}

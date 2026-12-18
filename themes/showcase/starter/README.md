@@ -7,6 +7,7 @@ to see native controls. Your inputs, artwork and download still work.
 ## Start with a phone layout
 
 - **`mobile/index.html`** runs a flight log. Scroll the main pane, check tasks and type a note. The bars stay in place. `viewport.js` is an optional keyboard helper for a screen marked `data-juno-viewport`.
+- **[`photos/library.html`](./photos/library.html)** is a scrolling gallery for browser tabs. Change the photo size, open a picture and use Back to return. With scripts off, the links open the original photos.
 - **[`photos/system.html`](./photos/system.html)** opens the photo viewer with a separate system status bar. Install it as Juno Clear to keep the buttons high and the image just below the clock.
 - **[`photos/index.html`](./photos/index.html)** opens the same viewer with a full-bleed image. Swipe or use the arrows. Pinch or double-tap a photo to enlarge it, drag to pan and double-tap to return. Tap once to hide or show the controls. Photo details includes gesture preferences and a zoom button. Use `+`, `-`, `0`, the arrow keys and Escape with a keyboard.
 - **`blank.html`** gives you a document that scrolls normally. Use this for long pages.
@@ -15,11 +16,17 @@ Turn the phone sideways. The `.juno-frame--side-rail` modifier moves the Flight 
 
 Keep the directory structure intact. The examples use relative links and can run from disk. To install one on an iPhone, serve the unzipped directory, open the individual example in Safari, then choose Share → Add to Home Screen with **Open as Web App** enabled. Open the new icon. If you change the status-bar meta tag, test a fresh installation.
 
-Flight log and Juno Clear leave the status bar to iOS. Juno Photos requests a translucent status bar for full-bleed images. iOS may soften the image around the clock even when the controls are hidden. Use **Fit whole photo** for an unobscured view. Keep `viewport-fit=cover` and let the frame apply the insets exactly once. Don’t add fixed notch offsets. Change the app names and icons in each HTML file and manifest together. Safari decides how the area around the camera looks. Both examples match the page colour and `theme-color` to the top of each bundled photo. Personal files, Fit and the library use a neutral colour.
+Flight log and Juno Clear leave the status bar to iOS. Juno Photos requests a translucent status bar for full-bleed images. iOS may soften the image around the clock even when the controls are hidden. Use **Fit whole photo** for an unobscured view. Keep `viewport-fit=cover` and let the frame apply the insets exactly once. Don’t add fixed notch offsets. Change the app names and icons in each HTML file and manifest together. Safari decides how the area around the camera looks. Both examples match the page colour and `theme-color` to the top of each bundled photo. Personal files, Fit and the viewer’s internal grid use a neutral colour.
 
 When replacing the opening photo, match `--photo-edge` and the `theme-color` meta tag in both photo HTML files to `theme_color` and `background_color` in both photo manifests. This gives Safari a colour before the first image loads. The example starts with the blue of the Matterhorn sky.
 
 For offline startup, serve the directory over HTTPS or localhost. Each service worker operates within its own directory and uses the file list in its `sw.js` with `offline.js`. Update that list if you rename or add assets. Wait for the first online load to finish and test again offline. Notes, tasks, gesture preferences and sample favorites are local to the browser. Use sample data. Photos you pick with + appear only during the current session. The example never uploads them. Sample credits are in `photos/CREDITS.md`.
+
+### Let photos scroll under browser controls
+
+Open [the scrolling library](./photos/library.html) directly in Safari. The `.juno-frame--feed` layout uses normal document scrolling, a relative frame and narrow sticky controls. Keep overflow visible on every wrapper and reserve the initial photo rows with CSS. Safari can draw the photos behind both bars when the page scrolls from its first paint. The browser controls the result.
+
+The gallery links to the fixed viewer for swiping, panning and zooming. Use the screen frame on that separate page. Changing the scroll container after loading can leave the original browser bands in place.
 
 ### Already have a fixed shell?
 

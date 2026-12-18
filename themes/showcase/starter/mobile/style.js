@@ -21,7 +21,7 @@
     for (const link of document.querySelectorAll('link[data-theme]'))
       link.disabled = key === 'bare';
     const color = getComputedStyle(root).getPropertyValue('--juno-s0').trim();
-    if (!theme.hasAttribute('data-fixed')) theme.content = color || '#ffffff';
+    if (theme && !theme.hasAttribute('data-fixed')) theme.content = color || '#ffffff';
     button.querySelector('span').textContent =
       key === first ? 'Try ' + styles[other][2] : 'Restore ' + styles[first][2];
   }

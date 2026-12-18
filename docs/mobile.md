@@ -4,13 +4,14 @@ Choose the surface first. Keep the same HTML, focus order and event handlers whe
 
 | Start with                                                                                            | Use it for                                    | What moves                                              |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------- |
+| [Scrolling Photos](https://junoput.github.io/junoui/themes/showcase/starter/photos/library.html)      | Galleries and photo feeds in Safari           | The document, behind narrow sticky controls             |
 | [Flight log](https://junoput.github.io/junoui/themes/showcase/starter/mobile/)                        | Lists, dashboards, settings and forms         | One content pane between two bars                       |
 | [Photos with system bar](https://junoput.github.io/junoui/themes/showcase/starter/photos/system.html) | High controls, clear text                     | Image starts below the clock                            |
 | [Edge-to-edge Photos](https://junoput.github.io/junoui/themes/showcase/starter/photos/)               | Full-screen photos, maps and video            | Media behind independent controls                       |
 | [Fit](https://junoput.github.io/junoui/themes/showcase/device/fit/)                                   | Checking a real browser or Home Screen window | A scroll test, a keyboard probe and a rotation exercise |
 | `.juno-frame` alone                                                                                   | An article, checkout or long form             | The document, including normal browser zoom             |
 
-The [starter ZIP](https://junoput.github.io/junoui/dist/junoui-starter.zip) includes Flight log and both ways to launch Photos. Fit lives in the junoui checkout so you can test a device before choosing a layout. See [iPhone testing](./research/iphone.md) for the measurements.
+The [starter ZIP](https://junoput.github.io/junoui/dist/junoui-starter.zip) includes Flight log, a scrolling library and both versions of the full-screen viewer. Fit lives in the junoui checkout so you can test a device before choosing a layout. See [iPhone testing](./research/iphone.md) for the measurements.
 
 ![The Flight log in Orbit and Ink flanking the Photos viewer](./mobile-preview.jpg)
 
@@ -53,6 +54,31 @@ Use [WebKit’s safe-area variables](https://webkit.org/blog/7929/designing-webs
 - The optional [Visual Viewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) helper runs only on a screen marked `data-juno-viewport`. In npm, import `@junoput01/junoui/viewport` once. It fits the frame while editing, follows keyboard dismissal and leaves the browser in charge during page zoom. Use a readable input size, at least 16 CSS pixels on touch in these examples.
 - Give the scrolling pane a name and keyboard focus when users need to scroll it independently. Keep source order meaningful. Use native buttons, labels and links, avoid positive `tabindex`, and restore focus after dialogs. Verify visible focus in every theme. See [accessibility](./accessibility.md).
 
+### Let Safari scroll a photo library
+
+Start with `photos/library.html` for a gallery or feed. The page scrolls. The controls share a grid cell with the photos, so they float without reserving empty strips. They stay at the top and bottom in portrait. Add `juno-frame--side-rail` to place the actions at the trailing edge in landscape.
+
+```html
+<body class="juno-frame juno-frame--feed juno-frame--side-rail" data-juno-status-inset>
+  <header class="juno-frame__header"><h1>Landscapes</h1></header>
+  <nav class="juno-frame__footer" aria-label="Library controls">
+    <a href="#first">Back to top</a>
+  </nav>
+  <main class="juno-frame__main">
+    <a href="./index.html?photo=matterhorn" id="first">
+      <img src="./images/matterhorn.jpg" alt="Matterhorn" />
+    </a>
+    <!-- Render the remaining rows here, with reserved image sizes. -->
+  </main>
+</body>
+```
+
+- **Before first paint**, serve enough content to scroll. Use intrinsic image dimensions or CSS aspect ratios so the page has height before decoding. Keep `overflow: visible` from the root through the gallery. Even `overflow-x: hidden` on a wrapper can make it the scrolling ancestor of sticky controls.
+- **Keep actions compact** with `position: sticky` and `inline-size: fit-content`. The scaffold handles positioning and physical insets. Put contrast on the individual controls. The photo grid belongs in your own layout stylesheet.
+- **Open a separate viewer** for pinch, pan and horizontal swiping. The example links only to its bundled images. A direct link to an unknown key opens the usual viewer. Back returns to the same library position, size and style when the browser restores the history entry.
+
+In the [Safari experiment](./research/iphone.md#photos-under-safaris-bars), real photos continued behind both browser bars. The browser decides whether to draw that effect. Size controls using the visible viewport and safe areas. Leave the screen frame, root scroll lock and keyboard height binding off the scrolling page.
+
 ### Existing shells and dialog portals
 
 For an app with its own layout, bind the visible rectangle to the nearest common ancestor of the app and its overlays. The default is `document.documentElement`, so a portal under `body` receives the same values as the app. Pass an element to restrict inheritance to that subtree.
@@ -88,7 +114,7 @@ const release = bindViewport(document.documentElement, {
 });
 ```
 
-Both options work independently. Give the form pane `overflow-y: auto` and room to shrink. The helper scrolls only panes inside the bound root. A manual scroll or an offset change alone leaves the field where you put it. The optional attribute marks the root when an editable field has focus and the visible window shrinks at normal scale. Treat this as a layout hint, since browsers do not identify every keyboard.
+Both options work independently. Give the form pane `overflow-y: auto` and room to shrink. The helper scrolls only panes inside the bound root. If a field is clipped by a fraction of a pixel, the scroll correction rounds up in the direction of travel. The measured viewport remains precise. A manual scroll or an offset change alone leaves the field where you put it. The optional attribute marks the root when an editable field has focus and the visible window shrinks at normal scale. Treat this as a layout hint, since browsers do not identify every keyboard.
 
 For a small button in a photo tile, use `data-juno-hit-corner="top-end"` or `"bottom-start"`. All four combinations of top or bottom with logical start or end work in either text direction. On touchscreens the scaffold uses the button’s `::before` to extend its target to 44 × 44 CSS pixels inside the tile. Set `--juno-hit-inset: 3px` if the button’s padding edge sits 3px from both edges. Keep the button’s overflow visible, clip the tile, and leave room for adjacent targets.
 
@@ -182,7 +208,7 @@ The frame uses [`touch-action: manipulation`](https://webkit.org/blog/5610/more-
 
 **For an image behind the clock**, install [`photos/index.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/) as **Juno Photos**. The two launch pages share one source, layout and app code. `npm run build:themes` generates `system.html` from `index.html`. Use the separate launch URLs and manifests when comparing the icons. The Home Screen can retain an earlier choice after a page reload.
 
-**In a Safari tab**, the browser controls the area around the camera. [WebKit can sample the page background](https://bugs.webkit.org/show_bug.cgi?id=319479) and may ignore the theme hint. Both examples match the document background, the fixed viewer and `theme-color` to the visible top of each bundled image. The library, Fit and local files use a neutral colour. A matching tint can soften a seam. It cannot extend the page outside Safari’s viewport.
+**For a fixed viewer in a Safari tab**, [WebKit can sample the background](https://bugs.webkit.org/show_bug.cgi?id=319479) and may ignore the theme hint. The viewer matches the document, the fixed surface and `theme-color` to the visible top of each bundled image. Its internal grid, Fit and local files use a neutral colour. For a continuous gallery behind the browser bars, start with the [scrolling library](#let-safari-scroll-a-photo-library).
 
 When replacing the opening image, set `--photo-edge` and the `theme-color` meta tag in `photos/index.html` to the same colour as `theme_color` and `background_color` in both photo manifests. This supplies the first frame before the image loads.
 

@@ -1,0 +1,42 @@
+/* Opaque enough on snow and sky. The sticky boxes themselves stay clear. */
+body {
+  --surface:rgb(14 16 20 / 80%);
+  --rim:rgb(255 255 255 / 24%);
+  --accent:white;
+  --shape:99px;
+  --inner:99px;
+  background:var(--juno-s0);
+}
+[data-juno-style="orbit"] body {
+  --surface:rgb(7 16 26 / 88%);
+  --rim:rgb(173 220 255 / 43%);
+  --accent:#63e3ff;
+  --shape:var(--juno-radius-panel);
+  --inner:var(--juno-radius-control);
+}
+h1, nav div, #style {
+  color:white;
+  background:var(--surface);
+  box-shadow:inset 0 0 0 1px var(--rim);
+  border-radius:var(--shape);
+}
+h1 { font:580 1.0625rem/1.15 var(--juno-font-family-sans); letter-spacing:-.025em; }
+nav button {
+  font:540 .9375rem/1.15 var(--juno-font-family-sans);
+  color:inherit;
+  background:transparent;
+  border:0;
+  border-radius:var(--inner);
+  -webkit-tap-highlight-color:transparent;
+  cursor:pointer;
+  transition:color var(--juno-motion-duration-quick), background-color var(--juno-motion-duration-quick);
+}
+:is(nav,h1) .juno-icon { --juno-icon-size:min(1.375rem,28px); flex:none; }
+nav button[aria-pressed="true"] { background:var(--accent); color:#101114; }
+nav button:active { opacity:.82; }
+nav button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+main a:focus-visible img { outline:3px solid var(--accent); outline-offset:-6px; }
+main a:active img { opacity:.84; }
+@media(prefers-reduced-transparency:reduce) {
+  body { --surface:#101114; }
+}

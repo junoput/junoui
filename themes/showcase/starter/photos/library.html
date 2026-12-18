@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en" data-juno-style="ink" data-juno-palette="mono" data-juno-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Landscapes · Juno Photos</title>
+  <link rel="stylesheet" href="../../../dist/css/juno-scaffold.css">
+  <link rel="stylesheet" href="./library-layout.css">
+  <link rel="stylesheet" data-theme href="../../../dist/css/juno-fonts.css">
+  <link rel="stylesheet" data-theme href="../../../dist/css/juno.css">
+  <link rel="stylesheet" data-theme href="./library-theme.css">
+  <script defer src="../../../dist/icons/inline-classic.js"></script>
+  <script defer src="../mobile/style.js"></script>
+  <script defer src="./library.js"></script>
+  <noscript><style>nav { display:none !important; }</style></noscript>
+</head>
+<body class="juno-frame juno-frame--feed juno-frame--side-rail" data-juno-status-inset>
+  <header class="juno-frame__header">
+    <h1><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-images"/></svg>Landscapes</h1>
+  </header>
+  <nav class="juno-frame__footer" aria-label="Library controls">
+    <div role="group" aria-label="Photo size">
+      <button type="button" id="grid" aria-pressed="true" title="Grid"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-squares-four"/></svg><span>Grid</span></button>
+      <button type="button" id="large" aria-pressed="false" title="Large photos"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-rows"/></svg><span>Large</span></button>
+    </div>
+    <button type="button" id="style" title="Switch style"><svg class="juno-icon" width="22" height="22" aria-hidden="true"><use href="#juno-i-palette"/></svg><span>Try Orbit</span></button>
+  </nav>
+  <!-- Reserve real photo rows before script, fonts or image bytes arrive.
+       These links still open the originals with scripting disabled. -->
+  <main class="juno-frame__main" aria-label="Photos">
+    <a id="matterhorn" href="./images/matterhorn.jpg"><img src="./images/matterhorn.jpg" alt="Matterhorn" fetchpriority="high"></a>
+    <a id="waves" href="./images/waves.jpg"><img src="./images/waves.jpg" alt="Tide line"></a>
+    <a id="dusk" href="./images/dusk.jpg"><img src="./images/dusk.jpg" alt="Cloud level"></a>
+    <a id="woodland" href="./images/woodland.jpg"><img src="./images/woodland.jpg" alt="Low cloud"></a>
+    <a id="sandstone" href="./images/sandstone.jpg"><img src="./images/sandstone.jpg" alt="Sandstone"></a>
+    <a id="horizon" href="./images/horizon.jpg"><img src="./images/horizon.jpg" alt="Majorca"></a>
+    <a id="valley" href="./images/valley.jpg"><img src="./images/valley.jpg" alt="Alpine valley"></a>
+    <a id="forest" href="./images/forest.jpg"><img src="./images/forest.jpg" alt="Pine forest"></a>
+  </main>
+</body>
+</html>
