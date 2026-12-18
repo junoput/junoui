@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-const { fit, landscapeCamera, safariCamera } = JSON.parse(
+const { devices, fit, landscapeCamera, safariCamera, systemInstall, statusColorTrial } = JSON.parse(
   readFileSync('docs/research/iphone.json', 'utf8'),
 );
 const phone = fit.find((r) => r.device === 'phone' && r.name === 'landscape');
@@ -509,7 +509,17 @@ test('the status bar comparison moves the photo controls without reloading the v
   await expect(page.locator('#open')).toHaveAttribute('href', /photos\/\?actions=bottom/);
   await bar.selectOption('system');
   await page.getByLabel('Screen size').selectOption('island');
-  await expect.poll(read).toEqual({ height: 812, strip: 62, top: 70 });
+  const [, height] = systemInstall.freshIcon.visible;
+  const strip = devices[systemInstall.device].screen[1] - height;
+  await expect.poll(read).toEqual({ height, strip, top: strip + 8 });
+  await expect(image.locator('body')).toHaveCSS('--juno-safe-top', '0px');
+  const tint = await page.locator('.screen').evaluate((el) => getComputedStyle(el).backgroundColor);
+  await image.locator('#next').click();
+  await expect(image.locator('#title')).toHaveText('Cloud level');
+  await expect(page.locator('.screen')).toHaveCSS('background-color', tint);
+  const rgb = statusColorTrial.withInitialColor.match(/[a-f0-9]{2}/gi).map((v) => parseInt(v, 16));
+  expect(tint).toBe('rgb(' + rgb.join(', ') + ')');
+  await image.locator('#prev').click();
   await page.getByRole('button', { name: 'Rotate' }).click();
   await expect(bar).toBeHidden();
   await expect(page.getByLabel('Landscape actions')).toBeVisible();
@@ -518,8 +528,13 @@ test('the status bar comparison moves the photo controls without reloading the v
   await page.getByRole('button', { name: 'Rotate' }).click();
   await expect(bar).toHaveValue('system');
   await expect.poll(read).toEqual({ height: 812, strip: 62, top: 70 });
-  for (const width of [390, 320]) {
-    await page.setViewportSize({ width, height: 640 });
+  for (const [width, height] of [
+    [390, 844],
+    [375, 670],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('#device')).toBeInViewport({ ratio: 0.99 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });

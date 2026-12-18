@@ -42,8 +42,8 @@ h1 { font-size:1.25rem; font-weight:590; letter-spacing:-.035em; margin-inline-e
 }
 .screen { position:absolute; inset:0; border-radius:var(--curve,44px); overflow:hidden; isolation:isolate; }
 iframe { position:absolute; inset:0; border:none; width:100%; height:100%; }
-/* Reserve a solid strip outside the app, as measured in the system install. */
-[data-system-bar] .screen { background:var(--system-surface, #101114); }
+/* The measured system install retained its launch tint between photos. */
+[data-system-bar] .screen { background:#6a7eb1; }
 [data-system-bar] #photos { top:var(--status-height); height:calc(100% - var(--status-height)); }
 .screen::before,.screen::after { content:""; background:#09090b; pointer-events:none; position:absolute; z-index:1; }
 .screen::before { top:50%; left:0; width:30px; height:202px; transform:translateY(-50%); border-radius:0 22px 22px 0; }
@@ -56,11 +56,14 @@ iframe { position:absolute; inset:0; border:none; width:100%; height:100%; }
 .caption { margin-block-start:1rem; color:var(--juno-label); font-size:.875rem; }
 .caption output { font-variant-numeric:tabular-nums; }
 @media (width < 600px) {
-  header { flex-wrap:wrap; gap:.375rem; padding-block-end:.875rem; }
-  h1 { order:1; flex-basis:100%; font-size:1.5rem; }
-  .back { margin-inline-end:auto; }
+  body { padding-block:max(env(safe-area-inset-top,0px),.75rem) max(env(safe-area-inset-bottom,0px),.75rem); }
+  header { flex-wrap:wrap; gap:.375rem; padding-block-end:.625rem; }
+  h1 { font-size:clamp(1rem,4.7vw,1.25rem); }
+  .back { inline-size:44px; justify-content:center; gap:0; font-size:0; }
   .back::after { content:none; }
-  .tools { margin-block:1rem; }
+  #open { padding-inline:.625rem; font-size:.875rem; }
+  .tools { margin-block:.75rem; gap:.5rem; }
+  .stage { padding-block:1rem; }
   .juno-seg,.device-tools,#placement,#status-choice { inline-size:100%; }
   .juno-seg label { flex:1; justify-content:center; }
   .tools:has(#spacing:not([hidden])) :is(#spacing,#placement) { flex:1 1 10rem; }
@@ -69,6 +72,10 @@ iframe { position:absolute; inset:0; border:none; width:100%; height:100%; }
   .device-tools > * { flex:auto; }
   .model select { width:100%; }
   .caption { gap:.25rem; }
+}
+
+@media (width < 380px) {
+  #open .juno-icon { display:none; }
 }
 
 @media (width < 450px) {

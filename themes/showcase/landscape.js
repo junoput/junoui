@@ -43,10 +43,16 @@
     device.style.setProperty('--h', h + 'px');
     // Scale the surrounding device only. Each iframe lays out at the
     // actual CSS pixel size and keeps its DOM, focus order and app state.
+    const stageTop = stage.getBoundingClientRect().top + window.scrollY;
+    const padding = parseFloat(getComputedStyle(stage).paddingTop) * 2;
+    const bottom = parseFloat(getComputedStyle(document.body).paddingBottom);
+    // Tool rows wrap as text grows. Fit the preview to the room they leave.
+    // On very short screens allow scrolling down to a usable example.
+    const available = innerHeight - stageTop - padding - bottom - 2;
     const scale = Math.min(
       1,
       (stage.clientWidth - 40) / (w + 20),
-      Math.max(360, innerHeight - 270) / (h + 20),
+      Math.max(portrait ? 264 : 160, available) / (h + 20),
     );
     device.style.setProperty('--factor', scale);
     device.style.margin =
@@ -111,18 +117,7 @@
     actions.value = event.target.checked ? 'bottom' : 'side';
     show();
   }
-  const surface = new MutationObserver(syncSurface);
-  function syncSurface() {
-    const color = byId('photos').contentDocument?.querySelector('meta[name="theme-color"]');
-    if (color) device.style.setProperty('--system-surface', color.content);
-  }
   function connectPhotos() {
-    surface.disconnect();
-    const color = byId('photos').contentDocument?.querySelector('meta[name="theme-color"]');
-    if (color) {
-      surface.observe(color, { attributes: true, attributeFilter: ['content'] });
-      syncSurface();
-    }
     const box = byId('photos').contentDocument?.getElementById('bottom');
     if (!box) return;
     box.addEventListener('change', syncSelection);
@@ -144,5 +139,8 @@
   model.addEventListener('change', measure);
   inset.addEventListener('change', measure);
   window.addEventListener('resize', measure);
+  const toolbar = new ResizeObserver(measure);
+  toolbar.observe(document.querySelector('header'));
+  toolbar.observe(document.querySelector('.tools'));
   show();
 })();

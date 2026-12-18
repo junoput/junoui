@@ -448,6 +448,19 @@
       "hit": true
     }
   ],
+  "systemInstall": {
+    "device": "simulator",
+    "context": "Separate photo client, system-managed Home Screen bar in portrait",
+    "freshIcon": {
+      "visible": [402, 812],
+      "safeTop": 0,
+      "safeBottom": 34,
+      "controlTopInPage": 4,
+      "controlsSharp": true,
+      "retainedLaunchColor": true
+    },
+    "previousIcon": { "safeTop": 62 }
+  },
   "statusColorTrial": {
     "device": "simulator",
     "home": true,
