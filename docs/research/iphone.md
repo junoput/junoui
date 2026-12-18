@@ -107,6 +107,17 @@ They do not report camera hardware. The example assumes a portrait-native
 phone with a camera at the portrait top. Validate this assumption on each
 target, particularly on tablets. An unrecognised angle leaves the CSS default.
 
+**Safari tab check.** In two runs on the same 17 Pro simulator, a direct
+landscape half turn in an 874 × 296 tab left both `screen.orientation.angle`
+and `window.orientation` at 90°. No `orientationchange`, `screen.orientation`
+change, window resize or visual viewport resize fired. See `safariCamera` in
+the readings. The installed window changed from 90° to 270°.
+In a tab the starter keeps normal logical placement and
+the full hardware insets. Automatic side selection is for installed windows
+only. If the two angle readings disagree, the helper clears the physical
+edge until they agree. The interactive preview supplies its own edge to
+replay both directions.
+
 Watch for the orientation change itself. A half turn can leave the viewport
 size and both safe insets unchanged. Move the navigation rail without swapping
 the left and right inset values. Bottom actions still use the bottom inset.

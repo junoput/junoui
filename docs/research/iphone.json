@@ -287,6 +287,16 @@
       }
     ]
   },
+  "safariCamera": {
+    "device": "simulator",
+    "context": "Separate photo client in a Safari tab, direct landscape half turn",
+    "runs": 2,
+    "layout": [874, 296],
+    "safe": [0, 62, 20, 62],
+    "before": { "camera": "left", "screenAngle": 90, "windowAngle": 90 },
+    "after": { "camera": "right", "screenAngle": 90, "windowAngle": 90 },
+    "events": { "orientationchange": 0, "screenChange": 0, "resize": 0, "visualViewportResize": 0 }
+  },
   "heightTrial": [
     {
       "name": "before",

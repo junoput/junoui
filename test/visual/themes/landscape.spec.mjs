@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-const { fit, landscapeCamera } = JSON.parse(readFileSync('docs/research/iphone.json', 'utf8'));
+const { fit, landscapeCamera, safariCamera } = JSON.parse(
+  readFileSync('docs/research/iphone.json', 'utf8'),
+);
 const phone = fit.find((r) => r.device === 'phone' && r.name === 'landscape');
 const island = fit.find((r) => r.device === 'simulator' && r.name === 'landscape');
 const safari = fit.find((r) => r.name === 'safariLandscape');
@@ -252,6 +254,7 @@ test('the phone preview changes orientation and profile without reloading either
 async function phoneAngles(page, legacy = false) {
   await page.addInitScript(
     ({ turn, legacy }) => {
+      Object.defineProperty(navigator, 'standalone', { value: true });
       const screenData = new EventTarget();
       screenData.type = turn.screenType;
       screenData.angle = turn.screenAngle;
@@ -272,6 +275,79 @@ async function flipTo(page, turn) {
     } else window.dispatchEvent(new Event('orientationchange'));
   }, turn);
 }
+
+test('a browser tab keeps physical safe areas when the reported angle is stale', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const orientation = Object.assign(new EventTarget(), { angle: 90, type: 'landscape-primary' });
+    Object.defineProperty(screen, 'orientation', { value: orientation });
+    Object.defineProperty(window, 'orientation', { value: 90, writable: true });
+  });
+  await page.goto(photos + '?actions=bottom');
+  const stage = page.locator('body');
+  // Even a host with a compact rail preference cannot trust the camera
+  // side in this test. Preserve both physical insets through a half turn.
+  await stage.evaluate((el) => el.style.setProperty('--juno-rail-inset', '16px'));
+  // Replay the 874 × 296 tab at both physical camera positions. The
+  // measured flip changed neither JS reading and delivered no event.
+  await turn(page, safari);
+  expect(safariCamera.layout).toEqual(safari.visible);
+  for (const observation of [safariCamera.before, safariCamera.after]) {
+    expect(await page.evaluate(() => [screen.orientation.angle, window.orientation])).toEqual([
+      observation.screenAngle,
+      observation.windowAngle,
+    ]);
+    await expect(stage).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+    const controls = await targets(
+      page,
+      '#library,#add,.controls button,#strip [aria-current]',
+      safari,
+    );
+    for (const control of controls) {
+      const space =
+        observation.camera === 'left' ? control.left : safari.visible[0] - control.right;
+      expect(space).toBeGreaterThanOrEqual(62);
+    }
+  }
+  // A taller browser with a narrow-rail preference stays safe too.
+  await turn(page, island);
+  const safety = async () => {
+    await expect(stage).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+    const thumb = page.locator('#strip');
+    await expect
+      .poll(async () => {
+        const { x, width } = await thumb.boundingBox();
+        return Math.min(x, island.visible[0] - x - width);
+      })
+      .toBe(80);
+    await targets(page, '#library,#add,.controls button,#strip [aria-current]', island);
+  };
+  await safety();
+  await page.evaluate(() => {
+    window.orientation = -90;
+    window.dispatchEvent(new Event('orientationchange'));
+    screen.orientation.dispatchEvent(new Event('change'));
+  });
+  await safety();
+});
+
+test('conflicting installed angles restore the safe fallback until the readings agree', async ({
+  page,
+}) => {
+  await phoneAngles(page);
+  await page.goto(photos + '?actions=bottom');
+  await turn(page, island);
+  const body = page.locator('body');
+  await expect(body).toHaveAttribute('data-juno-rail-edge', 'right');
+  await page.evaluate(() => {
+    window.orientation = -90;
+    window.dispatchEvent(new Event('orientationchange'));
+  });
+  await expect(body).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+  await flipTo(page, landscapeCamera.turns[1]);
+  await expect(body).toHaveAttribute('data-juno-rail-edge', 'left');
+});
 
 test('a direct half turn moves the photo rail and preserves the physical bottom action row', async ({
   page,

@@ -1,30 +1,37 @@
-// Optional starter enhancement for a phone with a camera at the portrait top.
-// A half turn can swap the physical edges without changing viewport dimensions.
-// Keep the physical insets on both edges, even when the camera side is known.
+// Optional navigation for a full-screen phone whose camera is at the
+// portrait top. Always preserve both hardware insets by default.
 (() => {
   const frame = document.querySelector('[data-juno-auto-rail]');
   if (!frame) return;
   const landscape = matchMedia('(orientation: landscape)');
+  const installed = matchMedia('(display-mode: standalone)');
+  function turn(angle) {
+    return Number.isFinite(angle) ? (angle + 360) % 360 : null;
+  }
+  function railEdge() {
+    // Safari can keep the same angle after a half turn in a tab. Never
+    // infer a clear edge there, even when a resize event was delivered.
+    if (!landscape.matches || !(installed.matches || navigator.standalone === true)) return null;
+    const modern = turn(screen.orientation?.angle);
+    const legacy = turn(window.orientation);
+    if (modern !== null && legacy !== null && modern !== legacy) return null;
+    const degrees = modern ?? legacy;
+    if (degrees === 90) return 'right';
+    if (degrees === 270) return 'left';
+    return null;
+  }
   function place() {
     if (!frame.hasAttribute('data-juno-auto-rail')) return;
-    const angle = screen.orientation?.angle;
-    const degrees = Number.isFinite(angle) ? angle : window.orientation;
-    const turn = (degrees + 360) % 360;
-    // The observed mapping on a portrait-native iPhone. Leave other
-    // orientations at the CSS default, including landscape-native displays.
-    const edge =
-      landscape.matches && turn === 90
-        ? 'right'
-        : landscape.matches && turn === 270
-          ? 'left'
-          : null;
+    const edge = railEdge();
     if (edge === frame.getAttribute('data-juno-rail-edge')) return;
     if (edge) frame.setAttribute('data-juno-rail-edge', edge);
     else frame.removeAttribute('data-juno-rail-edge');
   }
   place();
-  // WebKit can deliver resize before the orientation media query updates.
+  // A half turn can leave both dimensions unchanged. WebKit can also
+  // deliver a resize before the orientation media query updates.
   landscape.addEventListener('change', place);
+  installed.addEventListener('change', place);
   screen.orientation?.addEventListener?.('change', place);
   for (const type of ['resize', 'orientationchange', 'pageshow'])
     window.addEventListener(type, place);
