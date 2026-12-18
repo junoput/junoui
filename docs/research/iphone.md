@@ -189,6 +189,18 @@ The sample sets the background on the document and the viewer. The old 16px fixe
 - **Gestures.** On the real phone the Info button stayed at y = 713 with a 44 × 44 target through normal, enlarged and restored samples. The image viewport stayed 375 × 812, page zoom 1 and page offsets zero. In the landscape simulator the rendered image box grew from 874px to 2569px wide and back. The toolbar's lower edge stayed at y = 374. Repeating a tap on a control must never scale the UI.
 - **Limits.** The measurements are settled samples. A system share sheet, dismissal animation or cold launch can report intermediate values. One early Safari blur event reported a 303px gap before the keyboard finished retracting. The helper now waits for the viewport to expand. Keyboard versions, other iPhones, iPad multitasking, other browsers, system display zoom and screen readers need independent checks. The simulator alone cannot certify Dynamic Island hardware.
 
+### Check the first frame with reduced motion
+
+A toolbar can use the right safe inset and still appear one frame late. In a separate photo client, changing the top inset from 44px to 62px left the toolbar at 60px of padding in three of seven Chromium trials. The component added 16px, so its new padding should have been 78px. The CSS variable was already 62px when the old box was measured.
+
+The base stylesheet shortens transitions to 0.01ms to preserve `transitionend` callbacks. When an element has the default transition property of `all`, this can also start transitions on height, clipping, padding and photo tile sizes. In the scrolling library replay, opening Alpine valley in Large view and returning landed 150px away in Chromium and 302px away in WebKit. Those are browser test results. They do not measure drift on the physical phone.
+
+- For a shell or toolbar, put `data-juno-instant-layout` on each element whose position or size must be correct immediately. Its child buttons keep their own transition events.
+- For the photo starter, `data-juno-instant-layout="subtree"` on `html` covers the page background and every tile. Use that setting only if descendants can run without transition events. Normal motion stays unchanged.
+- In Playwright, use `test.use({ contextOptions: { reducedMotion: 'reduce' } })` or `page.emulateMedia({ reducedMotion: 'reduce' })`. Confirm that `matchMedia('(prefers-reduced-motion: reduce)').matches` is true. Measure in the same read as the inset change. Waiting for the final layout can hide the jump.
+
+The regression test changes the inset seven times, checks the immediate padding, height, clip and pseudo-element position, and listens for a button’s `transitionend`. The scroll test verifies the selected photo and return position. Run both with `npm run test:mobile -- --grep 'instant layout|photo size, theme and place'`.
+
 ## Reproduce and extend
 
 Use [the phone procedure](../mobile.md#5-test-the-actual-icon) and the Fit export. For the initial session we also used Web Inspector over USB to inspect geometry and XCUITest to install and rotate the simulator app. The viewer was tested with its bundled samples. A separate test icon named **Juno Lens** isolated the new status-bar setting from the earlier **Juno Photos** install. No app-store release or public hosting is involved.
