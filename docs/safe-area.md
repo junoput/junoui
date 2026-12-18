@@ -42,7 +42,11 @@ to override every rule mentioning `env()`. Now:
 <html data-juno-letterboxed></html>
 ```
 
-…and `--juno-safe-bottom` goes to zero.
+While this attribute is present, `--juno-safe-bottom` is zero. Remove it on
+rotation to landscape so the 20px home indicator clearance returns. The
+[launch and rotation example](./research/letterbox.js) uses a full-width
+portrait check. [Verify which edge is missing](./ios-conformance.md#the-letterbox-flag-data-juno-letterboxed)
+before enabling it.
 
 **Only the bottom, and that is deliberate.** Measured on an iPhone 16 Pro /
 iOS 18.7: the window is 812 of the screen's 874 points and sits at the **top**,

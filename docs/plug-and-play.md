@@ -31,8 +31,9 @@ partly or wholly inert.
    and **every safe-area inset reads 0 without this** — so the safe-area work
    above silently does nothing. See `docs/getting-started.md`.
 2. **Detecting the letterbox and setting `data-juno-letterboxed`.** junoui ships
-   the _correction_, not the detection: whether a standalone window is
-   letterboxed is a measurement of your window, and only the app can take it.
+   the CSS correction. The app decides whether the missing area is at the
+   bottom. Use the [same check](./research/letterbox.js) at launch and on
+   rotation, and remove the flag in landscape.
 3. **Your own values.** Every stateful primitive — scrubber, range, splitter,
    tree, gizmo — takes the numbers from you and emits a request. junoui never
    writes `aria-valuenow`.
