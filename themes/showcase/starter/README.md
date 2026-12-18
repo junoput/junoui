@@ -26,7 +26,7 @@ For offline startup, serve the directory over HTTPS or localhost. Each service w
 
 Open [the scrolling library](./photos/library.html) directly in Safari. The `.juno-frame--feed` layout uses normal document scrolling, a relative frame and narrow sticky controls. Keep overflow visible on every wrapper and reserve the initial photo rows with CSS. Safari can draw the photos behind both bars when the page scrolls from its first paint. The browser controls the result.
 
-The gallery links to the fixed viewer for swiping, panning and zooming. Use the screen frame on that separate page. Changing the scroll container after loading can leave the original browser bands in place.
+The gallery opens a separate viewer for swiping, panning and zooming. Keep the browser viewer in flow at `100dvh` and clip it, as in `photos/layout.css`. This avoids a dark strip seen in Safari when returning to the gallery. Home Screen launches keep the fixed screen frame.
 
 ### Already have a fixed shell?
 

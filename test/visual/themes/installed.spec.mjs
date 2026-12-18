@@ -19,14 +19,12 @@ async function homeScreen(page, sample) {
   const { largeHeight } = sample;
   const devtools = await page.context().newCDPSession(page);
   await orient(page, devtools, sample);
-  // Playwright cannot request a standalone window. Activate that media
-  // condition in stylesheet responses, leaving all layout rules intact.
+  // Replay one display mode at a time. Leave actual layout rules intact.
   await page.route('**/*.css', async (route) => {
     const response = await route.fetch();
-    let css = (await response.text()).replace(
-      /\(display-mode:\s*standalone\)/g,
-      '(min-width: 1px)',
-    );
+    let css = (await response.text())
+      .replace(/\(display-mode:\s*browser\)/g, '(max-width: 0px)')
+      .replace(/\(display-mode:\s*standalone\)/g, '(min-width: 1px)');
     if (largeHeight) css = css.replaceAll('100lvh', largeHeight + 'px');
     await route.fulfill({ response, body: css });
   });
@@ -63,6 +61,7 @@ for (const [device, record] of Object.entries(readings.devices)) {
       const [top, right, bottom, left] = wide.safe;
       const devtools = await homeScreen(page, upright);
       await page.goto(photos);
+      await expect(page.locator('body')).toHaveCSS('position', 'fixed');
       await page.locator('#next').click();
       await orient(page, devtools, wide);
       const viewer = page.locator('#viewer');

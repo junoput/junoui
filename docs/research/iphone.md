@@ -86,7 +86,9 @@ On 18 December 2026 a separate photo client was tested on an iPhone 17 Pro simul
 
 This is one successful combination. The experiment did not establish which individual properties Safari requires. Browser settings, toolbar position and OS version may change the result. A Home Screen icon has a separate compositor and needs its own check.
 
-**Reproduce in the starter.** Open `photos/library.html` as a fresh top-level navigation, with the browser bars expanded. Look for a boundary between two photographs continuing behind the bottom bar. Scroll, return to the start, rotate and open a photo. Use Back to return to the same row. Compare a fresh load of `photos/index.html`, where the viewer stays fixed and supplies a matching tint. A colour match alone does not prove media is being drawn behind a bar.
+**Check the return trip.** In the same client, Safari could keep a dark strip above the grid after returning from a fixed viewer. A separate tab layout cleared it in that test. The viewer used `position: relative`, `block-size: 100dvh` and `overflow: clip`, and the body matched the viewer background. The [starter applies these rules](../mobile.md#let-safari-scroll-a-photo-library) to the viewer in browser tabs only. The Home Screen viewer stays fixed.
+
+**Reproduce in the starter.** Open `photos/library.html` as a fresh top-level navigation, with the browser bars expanded. Look for a boundary between two photographs continuing behind the bottom bar. Scroll, return to the start, rotate and open a photo. Return to the same row with Safari’s Back button. Open another photo and use the viewer’s Back button. Check the top edge after each trip. Compare a fresh load of `photos/index.html`, where the viewer supplies a matching tint. A colour match alone does not prove media is being drawn behind a bar.
 
 **Automated coverage.** `test/visual/themes/feed.spec.mjs` delays every script and photo, checks the initial document height, then checks scrolling, rotation, safe insets, history and deep links. In the starter’s 402 × 714 browser replay, eight photos reserved 1,462 CSS pixels of document height. The normal-size controls began 8px from each end of the visible page. Browser automation checks page geometry. The Safari capture above came from the separate client.
 
@@ -94,11 +96,11 @@ This is one successful combination. The experiment did not establish which indiv
 
 A dark strip in a Safari tab and a soft edge above a Home Screen app can have different causes. Start with the same bright, bundled photo and capture three states.
 
-1. **Safari, fixed viewer**. Check the colour around the camera on a fresh load and after changing photos. The page supplies a colour immediately, then updates the document, the fixed viewer and `theme-color` from the upper crop of each bundled image. [Safari’s tinting behaviour](https://bugs.webkit.org/show_bug.cgi?id=319479) can vary. A page has no control over pixels outside its viewport.
+1. **Safari photo viewer**. Check the colour around the camera on a fresh load and after changing photos. The page supplies a colour immediately, then updates the document, the viewer background and `theme-color` from the upper crop of each bundled image. [Safari’s tinting behaviour](https://bugs.webkit.org/show_bug.cgi?id=319479) can vary. A page has no control over pixels outside its viewport.
 2. **Juno Photos**. Tap the image to hide the controls. If the clock area still looks soft, compare the translucent install with Juno Clear. Check that the image remains visible between buttons and that a swipe starting over the title reaches the photo.
 3. **Juno Clear**. Look for the transition from the reserved status area to the photo. There should be no second strip inside the viewer. A reserved area can stay visible even with a matching colour.
 
-In the revised sample the existing fixed page provides the background. The old 16px fixed strip is gone. The header and footer have no full-width fill or filter. Only the buttons, labels and their groups carry contrast. An app with its own toolbar can [reuse just the inset](../mobile.md#floating-controls-in-an-existing-shell).
+The sample sets the background on the document and the viewer. The old 16px fixed strip is gone. The header and footer have no full-width fill or filter. Only the buttons, labels and their groups carry contrast. An app with its own toolbar can [reuse just the inset](../mobile.md#floating-controls-in-an-existing-shell).
 
 `test/visual/themes/status-inset.spec.mjs` exercises the CSS and gesture targets. It also checks both install manifests over HTTP. The browser tests verify the colour the page supplies. Assess the actual clock area separately in Safari and in each installed app.
 

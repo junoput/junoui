@@ -186,6 +186,50 @@ test('photo size, theme and place survive opening a slide and going back', async
   await expect(tile).toBeInViewport();
 });
 
+test('a browser viewer keeps its own bounds on repeated trips back to the library', async ({
+  page,
+}) => {
+  await page.goto(library);
+  for (const id of ['waves', 'valley']) {
+    const tile = page.locator('#' + id);
+    await tile.evaluate((item) => item.scrollIntoView({ block: 'center' }));
+    const before = await bounds(page);
+    await tile.click();
+    await expect(page.locator('#viewer')).toBeVisible();
+    // Browser chrome is outside this test. Check the layout that let the
+    // iOS 26.3 library paint under it again on Back.
+    const stage = await page.evaluate(() => {
+      const style = getComputedStyle(document.body);
+      const { x, y, width, height } = document.body.getBoundingClientRect();
+      window.scrollBy(24, 24);
+      return {
+        position: style.position,
+        overflow: style.overflow,
+        rect: [x, y, width, height],
+        scroll: [window.scrollX, window.scrollY],
+        matchesRoot:
+          style.backgroundColor === getComputedStyle(document.documentElement).backgroundColor,
+      };
+    });
+    expect(stage).toEqual({
+      position: 'relative',
+      overflow: 'clip',
+      rect: [0, 0, ...before.size],
+      scroll: [0, 0],
+      matchesRoot: true,
+    });
+    if (id === 'waves') await page.goBack();
+    else await page.getByRole('button', { name: 'Back to Landscapes' }).click();
+    await expect(tile).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(before.top, 0);
+    const after = await bounds(page);
+    expect(after.locked).toEqual([]);
+    expect(after.behind).toBe(true);
+    expect(after.buttons).toEqual(before.buttons);
+    expect(after.title).toEqual(before.title);
+  }
+});
+
 test('the narrow library stays readable at twice the default text size', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto(library);

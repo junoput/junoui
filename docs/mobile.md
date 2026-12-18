@@ -77,6 +77,19 @@ Start with `photos/library.html` for a gallery or feed. The page scrolls. The co
 - **Keep actions compact** with `position: sticky` and `inline-size: fit-content`. The scaffold handles positioning and physical insets. Put contrast on the individual controls. The photo grid belongs in your own layout stylesheet.
 - **Open a separate viewer** for pinch, pan and horizontal swiping. The example links only to its bundled images. A direct link to an unknown key opens the usual viewer. Back returns to the same library position, size and style when the browser restores the history entry.
 
+In a Safari tab, returning from a fixed viewer left a dark strip above the library in the iOS 26.3 test. `photos/layout.css` keeps the viewer in normal flow for browser tabs. Its controls stay anchored to the viewer. An installed window keeps the default fixed frame. Scope this rule to the photo viewer stylesheet.
+
+```css
+@media (display-mode: browser) {
+  body.juno-frame--screen.juno-frame--bleed {
+    position: relative;
+    inset: auto;
+    block-size: 100dvh;
+    overflow: clip;
+  }
+}
+```
+
 In the [Safari experiment](./research/iphone.md#photos-under-safaris-bars), real photos continued behind both browser bars. The browser decides whether to draw that effect. Size controls using the visible viewport and safe areas. Leave the screen frame, root scroll lock and keyboard height binding off the scrolling page.
 
 ### Existing shells and dialog portals
@@ -208,7 +221,7 @@ The frame uses [`touch-action: manipulation`](https://webkit.org/blog/5610/more-
 
 **For an image behind the clock**, install [`photos/index.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/) as **Juno Photos**. The two launch pages share one source, layout and app code. `npm run build:themes` generates `system.html` from `index.html`. Use the separate launch URLs and manifests when comparing the icons. The Home Screen can retain an earlier choice after a page reload.
 
-**For a fixed viewer in a Safari tab**, [WebKit can sample the background](https://bugs.webkit.org/show_bug.cgi?id=319479) and may ignore the theme hint. The viewer matches the document, the fixed surface and `theme-color` to the visible top of each bundled image. Its internal grid, Fit and local files use a neutral colour. For a continuous gallery behind the browser bars, start with the [scrolling library](#let-safari-scroll-a-photo-library).
+**For a photo viewer in a Safari tab**, [WebKit can sample the background](https://bugs.webkit.org/show_bug.cgi?id=319479) and may ignore the theme hint. The viewer matches the document, the viewer background and `theme-color` to the visible top of each bundled image. Its internal grid, Fit and local files use a neutral colour. For a continuous gallery behind the browser bars, start with the [scrolling library](#let-safari-scroll-a-photo-library).
 
 When replacing the opening image, set `--photo-edge` and the `theme-color` meta tag in `photos/index.html` to the same colour as `theme_color` and `background_color` in both photo manifests. This supplies the first frame before the image loads.
 
