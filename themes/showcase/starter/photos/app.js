@@ -394,7 +394,8 @@
       return;
     }
     // A direct link or new tab has no previous library entry.
-    if (location.pathname.endsWith('/system.html')) destination.searchParams.set('status', 'system');
+    if (location.pathname.endsWith('/system.html'))
+      destination.searchParams.set('status', 'system');
     destination.searchParams.set('style', document.documentElement.dataset.junoStyle);
     if (params.get('size') === 'large') destination.searchParams.set('size', 'large');
     if (requested === 'bottom' || requested === 'side')
