@@ -66,7 +66,9 @@ These are crops from separate Home Screen launches on the **17 Pro simulator**. 
 
 Both installs had 44 × 44 targets, a working hit test and no header gradient, title shadow or button backdrop filter. The system-bar check took place with the library open and scrolled. The button and title still began at y = 8 in the page. The screen coordinates above add the reserved status area to the measured in-page positions.
 
-**Choose the system bar for high, sharp controls.** Leaving the override out at installation gives the clock its own surface. A fixed background provides a colour that iOS can extend up to the top edge. The viewer derives it from the bundled sample's upper crop and keeps it neutral for the library and local files. The system can still show a solid strip. See the [independent WebKit investigation and tests](https://github.com/rexdotsh/ios-pwa-top-blur).
+[Compare status bars on the same photo](https://junoput.github.io/junoui/themes/showcase/landscape.html?orientation=portrait&status=system). Switch between **System bar** and **Edge to edge**, then rotate. The 11 Pro preview replays the two measured window sizes. On the 17 Pro profile the system strip uses the 62px top inset as an estimate. The preview shows spacing and a sampled solid colour. It cannot reproduce the iOS compositor effect.
+
+**Choose the system bar for high, sharp controls.** Leaving the override out at installation gives the clock its own surface. The document and viewer supply a matching colour that iOS can extend up to the top edge. The viewer derives it from the bundled sample's upper crop and keeps it neutral for the library and local files. The system can still show a solid strip. See the [independent WebKit investigation and tests](https://github.com/rexdotsh/ios-pwa-top-blur).
 
 The simulator revealed a launch timing problem. Sampling the image after decode left the first portrait launch with a dark band (`#101114`). After rotation the band matched the sky (`#6a7eb1`), although one rotated capture lacked clock glyphs. Supplying the sky colour with the initial HTML before the photo loads produced the same blue on a fresh portrait launch, with the clock visible. The transition to the image was at pixel 186 in the 3× screenshot, exactly 62 CSS pixels. The button stayed high throughout. The 11 Pro user verified the sharp controls and solid strip before the launch colour change. The colour change was checked on the simulator.
 
@@ -195,4 +197,11 @@ Use the UDID of the intended test simulator and the top-level URL, served over H
 
 `iphone.json` keeps a small set of readings. `fit.units` is ordered small, dynamic, large and traditional height. `fit.safe` is top, right, bottom, left. `barGaps` is header then footer. `heightTrial` records the before, root-height and removal checks. `headers` compares both installed headers. Its button rect is x, y, width, height in the page. `photos` records the system-bar comparison, `viewer` the phone gesture exercise and `pinch` the simulator exercise. `infoButton` is top, width, height. Review additions for personal data and omit URLs, device identifiers, input, photos and location. Never use this file as a production device lookup table.
 
-Run `npm test` for build and packaging checks. Run `npm run test:visual` for interactions, synthetic safe areas, gesture handling, focus order, offline tests and screenshots. Browser automation can catch layout regressions. Repeat the installed tests on a real device after WebKit changes.
+Run `npm test` for build and packaging checks. To replay phone layouts and interactions locally, install the two Playwright browsers once, then run the mobile checks.
+
+```sh
+npx playwright install chromium webkit
+npm run test:mobile
+```
+
+This command builds the current checkout and starts a dedicated local server. It runs one browser at a time. Use `npm run test:mobile -- --project=webkit` to run WebKit alone, or set `JUNO_TEST_PORT` if port 8261 is occupied. The suite covers both rotations, the photo library and viewer, field visibility, tap targets and accessibility. Checks requiring Chromium’s device emulation or touch injection are skipped in WebKit. Playwright cannot reproduce the iOS compositor, camera cutout or Safari’s toolbar behaviour. Repeat the installed tests on a phone after WebKit changes. Run `npm run test:visual` separately for screenshot comparisons.

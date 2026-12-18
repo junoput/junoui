@@ -11,6 +11,8 @@ sentence.
 
 ## What you get by loading the stylesheet
 
+This table covers the original `/css` entry. The optional [scaffold and phone layouts](./mobile.md) also work independently, including in an existing app with its own colours and type.
+
 | You get                                   | Because                                                                                                                          | Checked by                                                     |
 | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
 | 44px tap targets on touch                 | `--juno-size-tap-min` promotes to `--juno-size-tap-comfortable` under `@media (pointer: coarse)`, and every control sizes off it | `test/visual/tap-targets.spec.mjs`, per project                |
@@ -41,9 +43,9 @@ partly or wholly inert.
 
 ## What junoui explicitly does not do
 
-- **It does not test WebKit.** Every automated check here is Chromium. This
-  org's worst layout bugs have lived on iOS Safari, and the letterbox itself was
-  found on a device and reproduced with a hand-built testbed, not by CI.
+- **The default CI job does not test WebKit.** It runs Chromium. Use the
+  [local phone checks](./research/iphone.md) to run Chromium and WebKit.
+  Verify iOS status bars, keyboard behaviour and rotation on the device.
 - **It does not make your app conformant.** It ships primitives with the floors
   built in; composing them wrongly is still wrong, which is what
   `junoui-doctor` is for — run it against _your_ app.
