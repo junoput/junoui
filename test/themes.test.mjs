@@ -231,6 +231,14 @@ test('the starter contains local assets, permissions and the shipping viewport c
     ]) {
       assert.equal(await read(name), readFileSync('themes/showcase/starter/' + name, 'utf8'));
     }
+    for (const name of [
+      'photos/index.html',
+      'photos/system.html',
+      'photos/library.html',
+      'mobile/index.html',
+    ]) {
+      assert.match(await read(name), /<html [^>]*data-juno-instant-layout="subtree"/, name);
+    }
     assert.match(await read('rail.js'), /import\('\.\/rail-edge\.js'\)/);
     for (const app of ['mobile', 'photos']) {
       assert.ok((await read(app + '/sw.js')).includes("'../rail-edge.js'"));

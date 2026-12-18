@@ -100,6 +100,8 @@ On the older 17 Pro profile, 62px plus 12px gives a 74px inset. A fresh system-b
 
 For controls that must follow a moving safe area, add `data-juno-instant-layout` to the element whose padding, position, height or clipping changes. Under reduced motion, Juno's base styles disable transitions on that element and its two pseudo-elements. Mark the shell and toolbar separately if both change. Leave the attribute off elements that wait for `transitionend`. Buttons and dialogs inside the marked element keep their own transitions. With normal motion the attribute has no effect.
 
+If a whole screen has no `transitionend` handlers, use `data-juno-instant-layout="subtree"` on that screen. This includes every descendant and their pseudo-elements. The phone examples use it on `html` so returning to a scrolled grid never measures a tile halfway through resizing. Keep the narrower, valueless attribute on individual layout elements when controls need transition events.
+
 ## Make it your own
 
 1. Start with `blank.html` for a new app, or edit the working example in `index.html`.

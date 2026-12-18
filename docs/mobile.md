@@ -175,6 +175,8 @@ On the older 17 Pro profile, 62px plus 12px gives a 74px inset. A fresh system-b
 
 For controls that must follow a moving safe area, add `data-juno-instant-layout` to the element whose padding, position, height or clipping changes. Under reduced motion, Juno's base styles disable transitions on that element and its two pseudo-elements. Mark the shell and toolbar separately if both change. Leave the attribute off elements that wait for `transitionend`. Buttons and dialogs inside the marked element keep their own transitions. With normal motion the attribute has no effect.
 
+If a whole screen has no `transitionend` handlers, use `data-juno-instant-layout="subtree"` on that screen. This includes every descendant and their pseudo-elements. The phone examples use it on `html` so returning to a scrolled grid never measures a tile halfway through resizing. Keep the narrower, valueless attribute on individual layout elements when controls need transition events.
+
 ## 3. Put a photo behind its controls
 
 The [starter](https://junoput.github.io/junoui/themes/showcase/starter.html) includes the full HTML, CSS and gesture code. For an existing app with the same markup, import `@junoput01/junoui/scaffold` and `@junoput01/junoui/gallery`. Set `class="juno-gallery juno-frame juno-frame--screen juno-frame--bleed juno-frame--side-rail"` on the screen. The scoped gallery CSS uses the starter’s element names and IDs, including `#viewer`, `#grid` and `#strip`. Supply your own gestures or adapt `photos/app.js` from the ZIP. The host controls the status bar.

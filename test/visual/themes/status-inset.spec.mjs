@@ -177,7 +177,12 @@ for (const layer of ['css/juno.css', 'themes/css/juno.css', 'themes/css/juno-sco
       await expect
         .poll(() => page.evaluate(() => window.completedTransitions))
         .toEqual(['opacity']);
+      // Whole-screen opt-in includes nested tiles, while a plain marker
+      // above preserved the button event. Neither affects normal motion.
+      await page.locator('#layout').evaluate((el) => (el.dataset.junoInstantLayout = 'subtree'));
+      await expect(page.locator('#action')).toHaveCSS('transition-property', 'none');
       await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await expect(page.locator('#action')).toHaveCSS('transition-property', 'opacity');
       await expect(page.locator('#layout')).toHaveCSS('transition-property', 'all');
       await expect(page.locator('#layout')).toHaveCSS('transition-duration', '0.4s');
     },

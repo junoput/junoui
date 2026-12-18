@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-juno-style="orbit" data-juno-palette="flight" data-juno-mode="dark">
+<html lang="en" data-juno-instant-layout="subtree" data-juno-style="orbit" data-juno-palette="flight" data-juno-mode="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,12 +22,12 @@
   <script defer src="../rail.js"></script>
   <script defer src="./app.js"></script>
 </head>
-<body class="juno-frame juno-frame--screen juno-frame--side-rail" data-juno-viewport data-juno-auto-rail data-juno-instant-layout>
-  <header class="juno-frame__header juno-line" data-juno-instant-layout>
+<body class="juno-frame juno-frame--screen juno-frame--side-rail" data-juno-viewport data-juno-auto-rail>
+  <header class="juno-frame__header juno-line">
     <h1><svg viewBox="0 0 36 36" width="27" height="27" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3" transform="rotate(34 18 18)"><ellipse cx="18" cy="18" rx="14.5" ry="15.6"/><ellipse cx="18" cy="18" rx="9.2" ry="15.6"/><ellipse cx="18" cy="18" rx="3.4" ry="15.6"/></g></svg>Flight log</h1>
     <button id="style" class="juno-btn juno-btn--sm juno-btn--ghost" type="button"><svg class="juno-icon" width="18" height="18" aria-hidden="true"><use href="#juno-i-swatches"/></svg><span>Try Ink</span></button>
   </header>
-  <main class="juno-frame__main" tabindex="0" aria-label="Flight details" data-juno-instant-layout>
+  <main class="juno-frame__main" tabindex="0" aria-label="Flight details">
     <section id="view-flight" aria-labelledby="trip">
       <div class="juno-line summary">
         <h2 id="trip" tabindex="-1">Juno 204</h2>
@@ -119,7 +119,7 @@
     </section>
     <p class="juno-sr-only" role="status" id="message"></p>
   </main>
-  <footer class="juno-frame__footer" data-juno-instant-layout>
+  <footer class="juno-frame__footer">
     <nav aria-label="Flight log">
       <a href="#flight" aria-current="page"><svg class="juno-icon" width="21" height="21" aria-hidden="true"><use href="#juno-i-airplane-tilt"/></svg>Flight</a>
       <a href="#checklist"><svg class="juno-icon" width="21" height="21" aria-hidden="true"><use href="#juno-i-check-square"/></svg>Checklist</a>

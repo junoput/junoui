@@ -113,10 +113,10 @@ function assets(source) {
 function htmlFor(html, style) {
   const { palette, mode } = styles[style] || styles.ink;
   return assets(html)
-    .replace(
-      /<html [^>]*>/,
-      `<html lang="en" data-juno-style="${style}" data-juno-palette="${palette}" data-juno-mode="${mode}">`,
-    )
+    .replace(/<html ([^>]*)>/, (_, attrs) => {
+      const base = attrs.replace(/\s+data-juno-(?:style|palette|mode)="[^"]*"/g, '');
+      return `<html ${base} data-juno-style="${style}" data-juno-palette="${palette}" data-juno-mode="${mode}">`;
+    })
     .replaceAll(
       'rel="stylesheet" data-theme',
       style === 'bare' ? 'rel="stylesheet" data-theme disabled' : 'rel="stylesheet" data-theme',

@@ -194,11 +194,11 @@ code, kbd, samp, pre { font-family: var(--juno-font-family-mono); }
     transition-duration: 0.01ms !important;
   }
 
-  /* The tiny duration above preserves transitionend, but can also start
-     transitions on untouched layout properties. Opt in only on geometry
-     owners. Descendants keep their own transitions and lifecycle events. */
-  [data-juno-instant-layout], [data-juno-instant-layout]::before, [data-juno-instant-layout]::after {
-    transition-property: none !important;
+  /* A tiny duration preserves transitionend but can also start an
+     unintended transition when insets change. Mark just the moving
+     box, or opt a whole region in if nothing relies on that event. */
+  [data-juno-instant-layout], [data-juno-instant-layout="subtree"] * {
+    &, &::before, &::after { transition-property: none !important; }
   }
 }
 

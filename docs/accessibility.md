@@ -85,6 +85,8 @@ tokens land, and never removes a guarantee without a semver-major note.
 
 For controls that must follow a moving safe area, add `data-juno-instant-layout` to the element whose padding, position, height or clipping changes. Under reduced motion, Juno's base styles disable transitions on that element and its two pseudo-elements. Mark the shell and toolbar separately if both change. Leave the attribute off elements that wait for `transitionend`. Buttons and dialogs inside the marked element keep their own transitions. With normal motion the attribute has no effect.
 
+If a whole screen has no `transitionend` handlers, use `data-juno-instant-layout="subtree"` on that screen. This includes every descendant and their pseudo-elements. The phone examples use it on `html` so returning to a scrolled grid never measures a tile halfway through resizing. Keep the narrower, valueless attribute on individual layout elements when controls need transition events.
+
 - All animations respect `prefers-reduced-motion: reduce` (base layer slows them to
   near-static). Loader pulses and the `--live` dot honor it automatically — covering
   WCAG **2.2.2** Pause, Stop, Hide (A) and **2.3.3** Animation from Interactions (AAA).
