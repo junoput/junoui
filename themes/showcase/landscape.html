@@ -24,6 +24,13 @@
         <label class="juno-seg__opt"><input type="radio" name="example" value="photos" checked><span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-images"/></svg>Photos</span></label>
         <label class="juno-seg__opt"><input type="radio" name="example" value="flight"><span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-airplane-tilt"/></svg>Flight log</span></label>
       </fieldset>
+      <label class="model" id="status-choice" hidden>
+        <select id="status-bar" aria-label="Portrait status bar">
+          <option value="system">System bar</option>
+          <option value="edge" selected>Edge to edge</option>
+        </select>
+        <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-down"/></svg>
+      </label>
       <label class="model" id="placement">
         <select id="actions" aria-label="Landscape actions">
           <option value="bottom">Bottom actions</option>

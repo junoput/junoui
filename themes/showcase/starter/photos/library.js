@@ -7,9 +7,15 @@
   const large = document.getElementById('large');
   const style = document.getElementById('style');
   const params = new URLSearchParams(location.search);
+  // A library launched from the Home Screen has no translucent override.
+  // Keep the same status bar when opening a photo or adding a fresh icon.
+  const system =
+    params.get('status') === 'system' ||
+    navigator.standalone === true ||
+    matchMedia('(display-mode: standalone)').matches;
   function linkPhotos() {
     for (const tile of tiles) {
-      const target = new URL('./index.html', location.href);
+      const target = new URL(system ? './system.html' : './index.html', location.href);
       target.searchParams.set('photo', tile.id);
       const actions = params.get('actions');
       if (actions === 'bottom' || actions === 'side') target.searchParams.set('actions', actions);

@@ -90,6 +90,36 @@ async function checkTransparentBars(page) {
   }
 }
 
+test('the system viewer keeps photo controls and dialog backgrounds free of blur', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 768 });
+  await page.goto(photos + 'system.html');
+  await expect(page.locator('#library')).toBeVisible();
+  const before = await page.locator('#library').boundingBox();
+  expect(before.y).toBe(8);
+  await page.locator('#info').click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  const blurred = await page.evaluate(() => {
+    const faults = [];
+    const targets =
+      'header, h1, .tool, .controls, .filters, .notice, #strip, #grid .juno-icon, #details';
+    for (const node of document.querySelectorAll(targets)) {
+      const style = getComputedStyle(node, node.matches('#details') ? '::backdrop' : null);
+      if (
+        (style.backdropFilter || style.webkitBackdropFilter || 'none') !== 'none' ||
+        style.filter !== 'none'
+      )
+        faults.push(node.id || node.className);
+    }
+    return faults;
+  });
+  expect(blurred).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  expect(await page.locator('#library').boundingBox()).toEqual(before);
+});
+
 for (const file of ['index.html', 'system.html']) {
   test(
     file + ' keeps photos under transparent bars and matches the browser edge',

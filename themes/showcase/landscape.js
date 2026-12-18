@@ -12,12 +12,14 @@
   };
   const examples = [byId('photos'), byId('flight')];
   const actions = byId('actions');
+  const statusBar = byId('status-bar');
   const flip = byId('flip');
   const inset = byId('inset');
   const options = new URLSearchParams(location.search);
   let cameraRight = options.get('camera') === 'right';
   if (['16', '20'].includes(options.get('inset'))) inset.value = options.get('inset');
   if (options.get('actions') === 'side') actions.value = 'side';
+  if (options.get('status') === 'system') statusBar.value = 'system';
   let portrait = options.get('orientation') === 'portrait';
   if (options.get('phone') === '17') model.value = 'island';
   if (options.get('app') === 'flight') document.querySelector('[value="flight"]').checked = true;
@@ -26,6 +28,9 @@
     const { short, long, side, top, curve } = profiles[model.value];
     const [w, h] = portrait ? [short, long] : [long, short];
     device.toggleAttribute('data-portrait', portrait);
+    const system = portrait && statusBar.value === 'system';
+    device.toggleAttribute('data-system-bar', system && !byId('photos').hidden);
+    device.style.setProperty('--status-height', top + 'px');
     device.toggleAttribute('data-camera-right', cameraRight);
     flip.disabled = portrait;
     // Test a narrower centred rail only on this explicitly selected
@@ -57,12 +62,12 @@
       if (measured && inset.value !== 'safe')
         body.style.setProperty('--juno-rail-inset', inset.value + 'px');
       else body.style.removeProperty('--juno-rail-inset');
-      const values = portrait ? [top, 0, 34, 0] : [0, side, 20, side];
+      const photo = frame.id === 'photos';
+      const values = portrait ? [photo && system ? 0 : top, 0, 34, 0] : [0, side, 20, side];
       ['top', 'right', 'bottom', 'left'].forEach((edge, i) =>
         body.style.setProperty('--juno-safe-' + edge, values[i] + 'px'),
       );
-      if (portrait && frame.id === 'photos')
-        body.style.setProperty('--juno-frame-top', top + 24 + 'px');
+      if (portrait && photo && !system) body.style.setProperty('--juno-frame-top', top + 24 + 'px');
       else body.style.removeProperty('--juno-frame-top');
     }
     const position = portrait ? 'Portrait' : cameraRight ? 'Camera right' : 'Camera left';
@@ -81,15 +86,21 @@
   function show() {
     const id = document.querySelector('[name="example"]:checked').value;
     for (const frame of examples) frame.hidden = frame.id !== id;
-    byId('placement').hidden = id !== 'photos';
-    byId('open').href = byId(id).src + (id === 'photos' ? '?actions=' + actions.value : '');
+    byId('placement').hidden = id !== 'photos' || portrait;
+    byId('status-choice').hidden = id !== 'photos' || !portrait;
+    const system = statusBar.value === 'system';
+    const url = new URL(id === 'photos' && system ? 'system.html' : '', byId(id).src);
+    if (id === 'photos') url.searchParams.set('actions', actions.value);
+    byId('open').href = url.href;
     byId('open').querySelector('span').textContent =
       id === 'flight' ? 'Open Flight log' : 'Open Photos';
     byId('hint').textContent =
       id === 'flight'
         ? 'Check a task or start a note, then rotate.'
         : portrait
-          ? 'Rotate to compare action layouts.'
+          ? system
+            ? 'Higher controls. The clock has its own strip.'
+            : 'The photo fills the screen. iOS may soften the clock area.'
           : actions.value === 'bottom'
             ? 'Flip to move thumbnails. Actions stay at the bottom.'
             : 'Choose Bottom actions to move the thumbnail rail on flip.';
@@ -100,7 +111,18 @@
     actions.value = event.target.checked ? 'bottom' : 'side';
     show();
   }
+  const surface = new MutationObserver(syncSurface);
+  function syncSurface() {
+    const color = byId('photos').contentDocument?.querySelector('meta[name="theme-color"]');
+    if (color) device.style.setProperty('--system-surface', color.content);
+  }
   function connectPhotos() {
+    surface.disconnect();
+    const color = byId('photos').contentDocument?.querySelector('meta[name="theme-color"]');
+    if (color) {
+      surface.observe(color, { attributes: true, attributeFilter: ['content'] });
+      syncSurface();
+    }
     const box = byId('photos').contentDocument?.getElementById('bottom');
     if (!box) return;
     box.addEventListener('change', syncSelection);
@@ -109,6 +131,7 @@
   byId('photos').addEventListener('load', connectPhotos);
   connectPhotos();
   actions.addEventListener('change', selectActions);
+  statusBar.addEventListener('change', show);
   flip.addEventListener('click', () => {
     cameraRight = !cameraRight;
     measure();

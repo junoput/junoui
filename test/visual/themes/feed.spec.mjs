@@ -295,6 +295,24 @@ test('the narrow library stays readable at twice the default text size', async (
   }
 });
 
+test('the system bar survives a direct image link, the return trip and a standalone launch', async ({
+  page,
+}) => {
+  await page.goto(photos + 'system.html?photo=forest&actions=bottom');
+  await page.getByRole('button', { name: 'Back to Landscapes' }).click();
+  await expect(page.locator('#forest')).toBeInViewport();
+  expect(new URL(page.url()).searchParams.get('status')).toBe('system');
+  await page.locator('#style').click();
+  await page.locator('#waves').click();
+  expect(new URL(page.url()).pathname).toBe(photos + 'system.html');
+  await expect(page.locator('#title')).toHaveText('Tide line');
+  await expect(page.locator('meta[name="apple-mobile-web-app-status-bar-style"]')).toHaveCount(0);
+  await expect(page.locator('.controls')).toHaveAttribute('data-juno-bottom-actions', '');
+  await page.addInitScript(() => Object.defineProperty(navigator, 'standalone', { value: true }));
+  await page.goto(library);
+  await expect(page.locator('#forest')).toHaveAttribute('href', /system\.html\?photo=forest/);
+});
+
 test('direct photo links have a safe return and unknown photos keep the normal viewer', async ({
   page,
 }) => {

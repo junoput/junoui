@@ -212,9 +212,11 @@ The frame uses [`touch-action: manipulation`](https://webkit.org/blog/5610/more-
 
 ### Choose the status bar before installation
 
+[Switch status bars on the same photo](https://junoput.github.io/junoui/themes/showcase/landscape.html?orientation=portrait&status=system) to compare button placement. The preview preserves your photo and simulates the space reserved by the system bar.
+
 [Compare the installed top edges](./research/status-bar.jpg) on the iPhone 17 Pro simulator. On the physical 11 Pro, the system bar kept the controls sharp **24 CSS pixels higher**. That came with a solid strip behind the clock. If the image needs to reach the very top, allow space for the system fade.
 
-**For a sharp header close to the clock**, open [`photos/system.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/system.html) in Safari and install it as **Juno Clear**. It omits the status-bar override. The clock has its own strip, with the buttons starting 8 CSS pixels below it at the default text size. Flight log also leaves the status bar to iOS.
+**For a sharp header close to the clock**, open [`photos/system.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/system.html) in Safari and install it as **Juno Clear**. It omits the status-bar override. The clock has its own strip, with the buttons starting 8 CSS pixels below it at the default text size. This is the recommended choice for sharp controls. The system entry keeps the real safe inset and adds no 24px clearance. Both viewers use small contrast backgrounds with no backdrop blur, including the details dialog. To use the system entry from the scrolling library, open `photos/library.html?status=system`. The library uses the system entry automatically when launched as a standalone app. Flight log also leaves the status bar to iOS.
 
 **For an image behind the clock**, install [`photos/index.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/) as **Juno Photos**. The two launch pages share one source, layout and app code. `npm run build:themes` generates `system.html` from `index.html`. Use the separate launch URLs and manifests when comparing the icons. The Home Screen can retain an earlier choice after a page reload.
 
@@ -263,7 +265,7 @@ Add `.juno-frame--side-rail` to the screen frame in section 2. Keep the existing
 </footer>
 ```
 
-In a full-bleed landscape frame, `data-juno-bottom-actions` anchors a group at the physical bottom. Keep the actions compact so they clear the rail on a small screen. The sample’s `photos/rail.css` positions the two corner buttons and the thumbnails together. Its layout works with either skin.
+In a full-bleed landscape frame, `data-juno-bottom-actions` anchors a group at the physical bottom. Keep the actions compact so they clear the rail on a small screen. The starter’s `photos/rail.css` positions the two corner buttons and the thumbnails together. The `/gallery` export includes these rules inside `.juno-gallery`. Choose the edge with `data-juno-rail-edge` on that element. The layout works with either skin.
 
 **Spacing on a verified phone.** In the 17 Pro preview compare the normal safe inset with the 20px and 16px options. The optional `--juno-rail-inset` is the total distance from the outer edge to a centred navigation rail. The preview sets it only on the selected landscape profile. The scaffold applies it to the navigation column. The photo sample uses it for the thumbnail strip when the actions are at the bottom. Neither changes the safe-area variables.
 

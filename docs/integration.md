@@ -1,8 +1,27 @@
 # Integrating junoui into an app
 
-junoui is **presentational**: tokens + a CSS component layer, no behavioural JS. It dresses a UI
-your app builds. This is the recipe for consuming it cleanly — and the rules for
-extending it without breaking the "one design across all apps" goal.
+Choose the parts your app needs. Native controls, accessible names, keyboard order and focus restoration belong in your markup and app logic. Keep them when you change visual styles. The example below uses an existing photo app whose design and dialog portals stay in place.
+
+## An existing app on iPhone
+
+```js
+import '@junoput01/junoui/scaffold';
+import { bindViewport } from '@junoput01/junoui/visual-viewport';
+
+const release = bindViewport(document.documentElement, {
+  revealFocus: true,
+  keyboardAttribute: 'data-juno-keyboard',
+});
+// Call release() when the shell unmounts.
+```
+
+The scaffold supplies layout and touch targets. It leaves your colours and typography alone. The optional binding measures the visible rectangle for a fixed shell and sibling dialog portals. Use the [fixed-root CSS](./mobile.md#existing-shells-and-dialog-portals) once per independent layer. Omit the two options for measurement alone.
+
+- **Structure** — use a scrolling document for the library, a separate full-screen viewer for photos and native buttons over the image. See [mobile layouts](./mobile.md).
+- **Appearance** — keep your app’s styles, add the photo-specific [scoped gallery](./mobile.md#3-put-a-photo-behind-its-controls) for compatible markup, or use the [web themes](../README.md) in a new app.
+- **Behaviour** — handle gestures on the image and focus in the app. The [starter](../dist/junoui-starter.zip) includes working examples. Test the [installed icon and browser tab](./research/iphone.md) separately.
+
+The rest of this guide covers the original component stylesheet.
 
 ## 1. Import order (app shell)
 

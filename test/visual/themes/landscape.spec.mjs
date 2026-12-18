@@ -480,6 +480,50 @@ test('the preview flips both phone profiles and switches layout without remounti
   await expect(gallery.locator('#title')).toHaveText('Tide line');
 });
 
+test('the status bar comparison moves the photo controls without reloading the viewer', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1180, height: 900 });
+  await page.goto(photos + '../../landscape.html?orientation=portrait&status=system');
+  const image = page.frameLocator('#photos');
+  const bar = page.getByLabel('Portrait status bar');
+  const read = () =>
+    page.locator('#photos').evaluate((frame) => {
+      const button = frame.contentDocument.getElementById('library').getBoundingClientRect();
+      return {
+        height: frame.contentWindow.innerHeight,
+        strip: frame.offsetTop,
+        top: frame.offsetTop + button.top,
+      };
+    });
+  await expect(bar).toHaveValue('system');
+  await expect(page.locator('#open')).toHaveAttribute(
+    'href',
+    /photos\/system\.html\?actions=bottom/,
+  );
+  await expect.poll(read).toEqual({ height: 768, strip: 44, top: 52 });
+  await image.locator('#next').click();
+  await expect(image.locator('#title')).toHaveText('Tide line');
+  await bar.selectOption('edge');
+  await expect.poll(read).toEqual({ height: 812, strip: 0, top: 76 });
+  await expect(page.locator('#open')).toHaveAttribute('href', /photos\/\?actions=bottom/);
+  await bar.selectOption('system');
+  await page.getByLabel('Screen size').selectOption('island');
+  await expect.poll(read).toEqual({ height: 812, strip: 62, top: 70 });
+  await page.getByRole('button', { name: 'Rotate' }).click();
+  await expect(bar).toBeHidden();
+  await expect(page.getByLabel('Landscape actions')).toBeVisible();
+  await expect.poll(read).toEqual({ height: 402, strip: 0, top: 8 });
+  await expect(image.locator('#title')).toHaveText('Tide line');
+  await page.getByRole('button', { name: 'Rotate' }).click();
+  await expect(bar).toHaveValue('system');
+  await expect.poll(read).toEqual({ height: 812, strip: 62, top: 70 });
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 640 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
 test('a measured inset moves only the centred rail on the selected phone', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 890 });
   await page.goto(photos + '../../landscape.html?phone=17&inset=20');
