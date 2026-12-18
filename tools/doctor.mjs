@@ -25,7 +25,7 @@
 //  install for a command most runs never invoke.
 // ════════════════════════════════════════════════════════════════════════
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -220,8 +220,7 @@ const COLLECT = (tapFloor) => {
       const hit = document.elementFromPoint(x, y);
       return Boolean(hit) && (hit === el || el.contains(hit));
     };
-    const reach = (dx, dy) => {
-      const limit = Math.ceil(floor / 2);
+    const reach = (dx, dy, limit) => {
       let out = 0;
       for (let d = 1; d <= limit; d += 1) {
         if (!mine(cx + dx * d, cy + dy * d)) break;
@@ -229,10 +228,14 @@ const COLLECT = (tapFloor) => {
       }
       return out;
     };
-    return {
-      width: reach(-1, 0) + reach(1, 0) + 1,
-      height: reach(0, -1) + reach(0, 1) + 1,
+    // A photo corner grows inward. Its visual centre can sit near one
+    // edge of the target, so share the sample budget across both sides.
+    const extent = (dx, dy) => {
+      const remaining = Math.ceil(floor) - 1; // the centre is already counted
+      const before = reach(-dx, -dy, remaining);
+      return before + 1 + reach(dx, dy, remaining - before);
     };
+    return { width: extent(1, 0), height: extent(0, 1) };
   };
 
   const INTERACTIVE =
@@ -381,7 +384,20 @@ export function report(run) {
   return { text: lines.join('\n'), total };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Older Node versions lack import.meta.main. npm's .bin link and its target
+// have different paths, and a file URL also escapes spaces in the project path.
+function isMain() {
+  if (typeof import.meta.main === 'boolean') return import.meta.main;
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === fileURLToPath(import.meta.url);
+  } catch {
+    // An importing process (for example node -e) may have a non-file argument.
+    return false;
+  }
+}
+
+if (isMain()) {
   let opts;
   try {
     opts = parseArgs(process.argv.slice(2));

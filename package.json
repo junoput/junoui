@@ -36,7 +36,7 @@
     "./tools/viewport.mjs"
   ],
   "bin": {
-    "junoui-doctor": "./tools/doctor.mjs"
+    "junoui-doctor": "tools/doctor.mjs"
   },
   "exports": {
     ".": {

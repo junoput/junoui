@@ -221,7 +221,7 @@ test('a missing url is refused', () => {
 test('the doctor is exported and executable', () => {
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
   assert.equal(pkg.exports['./doctor'], './tools/doctor.mjs');
-  assert.equal(pkg.bin['junoui-doctor'], './tools/doctor.mjs');
+  assert.equal(pkg.bin['junoui-doctor'], 'tools/doctor.mjs');
   assert.ok(pkg.files.includes('tools'), 'tools/ is not in the tarball');
   // playwright must NOT be a hard dependency — the doctor is opt-in
   assert.ok(!(pkg.dependencies ?? {}).playwright, 'playwright became a runtime dependency');

@@ -48,8 +48,8 @@
 // each one is supposed to export.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, mkdirSync, rmSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync, mkdirSync, rmSync, symlinkSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { join, extname } from 'node:path';
 
 const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -120,7 +120,7 @@ test('every JS/JSON target was actually counted (vacuity floor)', () => {
   assert.ok(JSON_TARGETS.length >= 3, `only ${JSON_TARGETS.length} JSON targets found`);
 });
 
-test('every JS and JSON export target loads from a REAL packed tarball', async () => {
+test('every JS and JSON export target loads from a REAL packed tarball', async (t) => {
   const WORK = join(process.cwd(), '.exports-import-check');
   rmSync(WORK, { recursive: true, force: true });
   mkdirSync(WORK, { recursive: true });
@@ -136,6 +136,17 @@ test('every JS and JSON export target loads from a REAL packed tarball', async (
     assert.ok(tgz, 'npm pack produced no tarball');
     execFileSync('tar', ['-xzf', tgz, '-C', WORK], { cwd: WORK });
     const root = join(WORK, 'package');
+
+    await t.test('the installed junoui-doctor command actually runs', () => {
+      const packed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
+      const entry = join(root, packed.bin['junoui-doctor']);
+      // npm links the executable on Unix. Windows shims pass its real path to Node.
+      const command = process.platform === 'win32' ? entry : join(WORK, 'junoui doctor');
+      if (command !== entry) symlinkSync(entry, command);
+      const run = spawnSync(process.execPath, [command], { encoding: 'utf8' });
+      assert.equal(run.status, 2, run.error?.message ?? run.stderr);
+      assert.match(run.stderr, /--url is required/);
+    });
 
     const importFailures = [];
     const emptyModules = [];

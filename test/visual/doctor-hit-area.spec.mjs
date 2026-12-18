@@ -59,6 +59,22 @@ test('a hit area on a pseudo-element is no longer reported short', async () => {
   expect(f, f.join('\n')).toEqual([]);
 });
 
+test('a corner can grow inward to 44px, but a clipped target still fails', async () => {
+  const scaffold = readFileSync(join(ROOT, 'dist/css/juno-scaffold.css'), 'utf8');
+  const tile = (label, width, corner, position) =>
+    `<div style="position:relative;overflow:hidden;width:${width}px;height:88px">
+       <button aria-label="${label}" data-juno-hit-corner="${corner}"
+         style="position:absolute;${position};--juno-hit-inset:3px;width:20px;height:20px;border:0;padding:0;overflow:visible">+</button>
+     </div>`;
+  const f = await findings(
+    `<style>${scaffold}</style>` +
+      tile('select', 88, 'top-end', 'right:3px;top:3px') +
+      tile('count', 88, 'bottom-start', 'left:3px;bottom:3px') +
+      tile('clipped', 43, 'top-end', 'right:3px;top:3px'),
+  );
+  expect(f).toEqual(['tap target below the floor: clipped box 20x20, hit 43x44 (floor 44)']);
+});
+
 test('a genuinely short target is still reported', async () => {
   // The control. Without it, a probe that always answers "big enough" passes
   // the test above and reports nothing, ever.
