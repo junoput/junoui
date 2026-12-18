@@ -90,13 +90,18 @@
     );
   }
   function render(s) {
+    const pane = rect(main);
+    const counter = rect(byId('scroll'));
+    const counterVisible = counter.bottom >= pane.top && counter.top <= pane.bottom;
     const entries = {
       mode: s.standalone ? 'Home Screen' : 'Browser',
       orientation: s.landscape ? 'landscape' : 'portrait',
       visual: size(s.visualWidth, s.visualHeight),
       page: pair(s.pageX, s.pageY) + ' px',
       overflow: s.overflow + ' px',
-      scroll: s.scroll + ' px',
+      // Reflowing a counter above the pane can snap WebKit back to a
+      // fragment while scrolling. Always export the actual scroll position.
+      ...(counterVisible && { scroll: s.scroll + ' px' }),
       drift: pair(s.headerGap, s.footerGap) + ' px',
       top: s.top,
       right: s.right,
@@ -166,6 +171,15 @@
   // A half turn can leave both viewport dimensions unchanged.
   screen.orientation?.addEventListener?.('change', refresh);
   main.addEventListener('scroll', refresh);
+  const readings = byId('direction');
+  readings.addEventListener('toggle', () => {
+    if (!readings.open) return;
+    // Only move the scroll pane. The keyboard row must remain anchored.
+    const pane = rect(main);
+    const panel = rect(readings);
+    if (panel.bottom > pane.bottom)
+      main.scrollTop += Math.ceil(Math.min(panel.bottom - pane.bottom, panel.top - pane.top));
+  });
   for (const button of document.querySelectorAll('[data-camera]'))
     button.addEventListener('click', () => {
       if (!matchMedia('(orientation: landscape)').matches) return;

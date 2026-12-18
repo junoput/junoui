@@ -291,6 +291,28 @@ test('Flight log reopens offline and scopes the worker to its own folder', async
   expect(await offline.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
 });
 
+test('Fit keeps camera buttons in the pane with the Safari bars expanded', async ({ page }) => {
+  await page.setViewportSize({ width: 874, height: 296 });
+  await page.goto(fit + '#rotation');
+  const before = await geometry(page);
+  await page.getByText('Rotation readings').tap();
+  const controls = page.locator('#mark-side button');
+  await expect(controls).toHaveCount(2);
+  for (const button of await controls.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const box = await button.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await controls.last().tap();
+  await expect(page.locator('#side-result')).toHaveText('Right edge recorded.');
+  await expect(page.locator('#side-result')).toBeInViewport({ ratio: 1 });
+  const after = await geometry(page);
+  expect(after.top).toBe(before.top);
+  expect(after.bottom).toBe(before.bottom);
+  expect(after.document).toEqual([0, 0, 0, 0]);
+  expect(after.overflow).toEqual([0, 0, 0, 0]);
+});
+
 test('Fit records both camera edges when only the orientation angle changes', async ({ page }) => {
   await page.addInitScript(() => {
     const rotation = new EventTarget();
@@ -304,6 +326,7 @@ test('Fit records both camera edges when only the orientation angle changes', as
   await page.getByText('Rotation readings').click();
   await expect(page.locator('#screenAngle')).toHaveText('90°');
   await expect(page.locator('#windowAngle')).toHaveText('90°');
+  await expect(page.locator('#direction')).toBeInViewport({ ratio: 1 });
   await page.getByRole('button', { name: 'Left', exact: true }).click();
   await expect(page.locator('#side-result')).toContainText('Left');
   await page.evaluate(() => {
