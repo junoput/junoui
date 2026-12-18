@@ -103,6 +103,54 @@ test('a 280px keyboard window reveals clipped fields in a fixed shell and a port
   await expect(page.locator('#portal')).toHaveCSS('height', '568px');
 });
 
+test('a fractional keyboard overlap scrolls inward on either edge, with no movement when flush', async ({
+  page,
+}) => {
+  await page.goto('/dist/js/visual-viewport.js');
+  await page.setContent(`<!doctype html><html lang="en"><head>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <style>
+      body { margin:0 }
+      form { position:fixed; inset-inline:0; top:var(--juno-viewport-offset,0px); height:var(--juno-viewport-height,100dvh); overflow:auto }
+      form::before,form::after { content:''; display:block; height:300px }
+      form::after { height:600px }
+      input { display:block; height:44px; box-sizing:border-box; font-size:16px; margin:0 }
+    </style></head><body><form><input aria-label="Key"></form></body></html>`);
+  await page.evaluate(async () => {
+    window.probe = Object.assign(new EventTarget(), { height: 568, offsetTop: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: window.probe });
+    const { bindViewport } = await import('/dist/js/visual-viewport.js');
+    window.cleanup = bindViewport(document.documentElement, { revealFocus: true });
+  });
+  const field = page.getByLabel('Key');
+  for (const [fraction, scrollTop, expected] of [
+    [0.28125, 64, 65],
+    [-0.28125, 300, 299],
+    [0, 64, 64],
+    [0, 300, 300],
+  ]) {
+    await viewport(page, 568, 0);
+    const y = await field.evaluate(
+      (input, { fraction, scrollTop }) => {
+        input.style.transform = 'translateY(' + fraction + 'px)';
+        input.form.scrollTop = scrollTop;
+        input.focus({ preventScroll: true });
+        return input.getBoundingClientRect().y;
+      },
+      { fraction, scrollTop },
+    );
+    expect(y).toBe(300 - scrollTop + fraction);
+    await viewport(page, 280, 35);
+    const box = await field.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(35);
+    expect(box.y + box.height).toBeLessThanOrEqual(315);
+    expect(await field.evaluate((input) => input.form.scrollTop)).toBe(expected);
+    expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
+    await expect(field).toBeFocused();
+  }
+  await page.evaluate(() => window.cleanup());
+});
+
 test('all four points of each 44px corner belong to the right photo, including RTL and flush edges', async ({
   page,
   baseURL,

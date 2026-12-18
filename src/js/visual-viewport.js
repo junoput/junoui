@@ -18,7 +18,12 @@ function revealWithin(root, field, top, bottom) {
     const rect = field.getBoundingClientRect();
     if (to <= from || rect.height > to - from) continue;
     const delta = Math.min(0, rect.top - from) || Math.max(0, rect.bottom - to);
-    if (delta) pane.scrollBy({ top: delta, behavior: 'instant' });
+    // Scroll positions can snap to whole pixels. Round away from zero so
+    // even a fractional overlap clears the keyboard or the top of the pane.
+    if (delta) {
+      const distance = delta < 0 ? Math.floor(delta) : Math.ceil(delta);
+      pane.scrollBy({ top: distance, behavior: 'instant' });
+    }
   }
 }
 
