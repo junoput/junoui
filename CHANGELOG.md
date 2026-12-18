@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.1
+
+### Patch Changes
+
+- 55a2084: Show the shared controls in Ink and Orbit in the README and link to the live component library, phone examples and starter. The setup guide distinguishes the original stylesheet from the optional themes.
+
 ## 0.11.0
 
 ### Minor Changes
