@@ -1,0 +1,21 @@
+importScripts('../offline.js');
+offlineFiles([
+  './index.html',
+  './layout.css',
+  './theme.css',
+  './app.js',
+  './style.js',
+  './manifest.webmanifest',
+  './apple-touch-icon.png',
+  './icon-192.png',
+  './icon-512.png',
+  '../../../dist/css/juno-scaffold.css',
+  '../../../dist/css/juno.css',
+  '../../../dist/css/juno-fonts.css',
+  '../../../dist/js/viewport.js',
+  '../../../dist/icons/inline-classic.js',
+  '../../../dist/fonts/inter-latin.woff2',
+  '../../../dist/fonts/inter-latin-ext.woff2',
+  '../../../dist/fonts/b612-mono-400.woff2',
+  '../../../dist/fonts/b612-mono-700.woff2',
+]);

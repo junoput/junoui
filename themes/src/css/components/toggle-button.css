@@ -1,0 +1,54 @@
+/* A labeled setting with a second line of context. The stable label and
+ * aria-pressed convey its state to screen readers. */
+.juno-toggle-btn {
+  --juno-role: var(--juno-active);
+
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-block-size: var(--juno-size-tap-min);
+  overflow: hidden;
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-14);
+  line-height: var(--juno-font-lineHeight-normal);
+  letter-spacing: var(--juno-font-tracking-tight);
+  color: var(--juno-data);
+  background: var(--juno-control-surface);
+  border: var(--juno-border-width-1) solid var(--juno-border);
+  border-radius: var(--juno-radius-control);
+  text-align: start;
+  cursor: pointer;
+  transition: border-color var(--juno-motion-duration-quick), background-color var(--juno-motion-duration-quick);
+}
+
+.juno-toggle-btn:hover:not(:disabled) { background-color: var(--juno-s2); }
+.juno-toggle-btn[aria-pressed='true'] { border-color: var(--juno-role); }
+.juno-toggle-btn__strip { block-size: var(--juno-space-2); background: var(--juno-s3); }
+.juno-toggle-btn[aria-pressed='true'] .juno-toggle-btn__strip { background: var(--juno-role); }
+
+.juno-toggle-btn__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  gap: var(--juno-space-12);
+  padding: var(--juno-space-12) var(--juno-space-16);
+}
+
+.juno-toggle-btn__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--juno-space-2);
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+
+.juno-toggle-btn__legend { font-weight: var(--juno-font-weight-medium); }
+.juno-toggle-btn__desc, .juno-toggle-btn__status { font-size: var(--juno-font-size-13); color: var(--juno-label); }
+.juno-toggle-btn__status { margin-inline-start: auto; font-weight: var(--juno-font-weight-medium); }
+.juno-toggle-btn[aria-pressed='true'] .juno-toggle-btn__status { color: var(--juno-role); }
+.juno-toggle-btn:disabled { opacity: var(--juno-opacity-disabled); cursor: not-allowed; }
+
+@media (forced-colors: active) {
+  .juno-toggle-btn[aria-pressed='true'] { outline: var(--juno-border-width-1) solid Highlight; }
+}

@@ -134,7 +134,9 @@ export default defineConfig({
     },
     {
       name: 'chromium-coarse',
-      testIgnore: /showcase\.spec\.mjs$/,
+      // The theme suite defines its own phone, touch and desktop profiles.
+      // Run it once in chromium without overriding those dimensions.
+      testIgnore: [/showcase\.spec\.mjs$/, '**/test/visual/themes/**'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: PHONE_VIEWPORT,

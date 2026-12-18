@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Loaders · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Loaders</h1>
+        <p>Show what’s happening, how much is left and what to do if it fails.</p>
+      </header>
+
+      <section class="sample" id="indicators">
+        <header><h2>Short waits</h2></header>
+        <p>Pick one indicator. Keep it close to the action that started the wait.</p>
+        <div class="sample__face sample__face--indicators">
+          <span class="juno-spinner" role="status" aria-label="Loading"></span>
+          <span class="juno-dots" role="status" aria-label="Typing"></span>
+          <span class="juno-arc juno-arc--indeterminate" style="--juno-arc-size:36px;--juno-arc-width:3px" role="status" aria-label="Loading"></span>
+          <span class="juno-beacon" style="--juno-beacon-size:48px" role="status" aria-label="Connecting">
+            <span class="juno-beacon__core"></span>
+          </span>
+          <span class="juno-icon-loader" style="--juno-icon-loader-ring:44px" role="status" aria-label="Syncing">
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-cloud"/></svg>
+            <span class="juno-arc juno-arc--indeterminate"></span>
+          </span>
+          <span class="juno-reload" style="position:static;transform:none" role="status" aria-label="Refreshing">
+            <span class="juno-reload__dot"></span>
+          </span>
+        </div>
+      </section>
+
+      <section class="sample" id="progress">
+        <header><h2>Progress</h2></header>
+        <p>Report a percentage when you know the total. Try pausing and resuming this sample export.</p>
+        <div class="sample__face">
+          <div class="juno-stack" style="inline-size:min(100%,26rem)" id="transfer">
+            <div class="juno-cluster" style="justify-content:space-between">
+              <span class="juno-field__label" role="status">Export paused</span>
+              <span class="juno-label" data-percent>42%</span>
+            </div>
+            <div class="juno-bar" role="progressbar" aria-label="Export" aria-valuenow="42" style="--juno-progress:42">
+              <div class="juno-bar__fill"></div>
+            </div>
+            <div class="juno-cluster">
+              <button type="button" class="juno-btn juno-btn--sm" data-demo="run"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-play"/></svg> Resume</button>
+              <button type="button" class="juno-btn juno-btn--quiet juno-btn--sm" data-demo="reset"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-clockwise"/></svg> Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="circular">
+        <header><h2>Circular progress</h2></header>
+        <div class="sample__face">
+          <span class="juno-icon-loader" style="--juno-icon-loader-ring:86px;--juno-icon-loader-ring-width:5px" role="progressbar" aria-label="Upload" aria-valuenow="64">
+            <span class="juno-label" aria-hidden="true">64%</span>
+            <span class="juno-arc" style="--juno-progress:64"></span>
+          </span>
+          <span class="juno-beacon juno-beacon--determinate" style="--juno-progress:64;--juno-beacon-size:86px" role="progressbar" aria-label="Download" aria-valuenow="64">
+            <span class="juno-beacon__track"></span>
+            <span class="juno-beacon__fill"></span>
+            <span class="juno-beacon__hub"></span>
+            <span class="juno-beacon__label" aria-hidden="true">64%</span>
+          </span>
+        </div>
+      </section>
+
+      <section class="sample" id="waiting">
+        <header><h2>Unknown duration</h2></header>
+        <div class="sample__face">
+          <div class="juno-stack" style="inline-size:min(100%,26rem)" role="status">
+            <span class="juno-field__label">Preparing preview…</span>
+            <div class="juno-bar juno-bar--indeterminate" aria-hidden="true"><div class="juno-bar__fill"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="skeletons">
+        <header><h2>Skeletons</h2></header>
+        <p>Reserve the space the content will use. Keep nearby controls still.</p>
+        <div class="sample__face sample__face--split">
+          <div class="juno-cluster" role="status" aria-label="Loading profile" style="--juno-cluster-space:16px">
+            <div class="juno-skeleton juno-skeleton--circle" style="--juno-skeleton-h:48px"></div>
+            <div class="juno-stack" style="inline-size:min(13rem,55%);--juno-stack-space:10px">
+              <div class="juno-skeleton juno-skeleton--text"></div>
+              <div class="juno-skeleton juno-skeleton--text" style="inline-size:65%"></div>
+            </div>
+          </div>
+          <div class="juno-shimmer" role="status" aria-label="Preparing image" style="inline-size:100%;block-size:88px"></div>
+        </div>
+      </section>
+
+      <section class="sample" id="retry">
+        <header><h2>Error and empty states</h2></header>
+        <p>Try again to see an empty result. End the animation as soon as the request finishes.</p>
+        <div class="sample__face">
+          <div class="juno-state" data-juno-state="error" id="recent-files">
+            <div data-juno-when="error" class="juno-fault" role="status">
+              <span class="juno-fault__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-warning-circle"/></svg></span>
+              <p>Couldn’t load recent files.</p>
+              <button class="juno-btn juno-btn--ghost juno-btn--sm" type="button" data-demo="retry"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-clockwise"/></svg> Try again</button>
+            </div>
+            <div data-juno-when="loading" class="juno-empty" role="status">
+              <span class="juno-spinner" aria-hidden="true"></span>
+              <p>Checking recent files…</p>
+            </div>
+            <div data-juno-when="empty" class="juno-empty" role="status">
+              <span class="juno-empty__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-folder"/></svg></span>
+              <p>No recent files yet.</p>
+              <button class="juno-btn juno-btn--quiet juno-btn--sm" type="button" data-demo="restart">Replay example</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./examples.js"></script>
+</body>
+</html>

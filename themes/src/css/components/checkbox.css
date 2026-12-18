@@ -1,0 +1,80 @@
+/* Native inputs retain keyboard, form submission and high contrast behavior. */
+.juno-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--juno-gap-control);
+  min-block-size: var(--juno-size-tap-min);
+  min-inline-size: var(--juno-size-tap-min);
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-14);
+  color: var(--juno-data);
+  cursor: pointer;
+}
+
+.juno-checkbox,
+.juno-radio {
+  --juno-role: var(--juno-active);
+
+  appearance: none;
+  margin: 0;
+  flex-shrink: 0;
+  inline-size: 1.25em;
+  block-size: 1.25em;
+  font-size: var(--juno-font-size-15);
+  display: inline-grid;
+  place-content: center;
+  background-color: var(--juno-control-surface);
+  border: var(--juno-border-width-1) solid var(--juno-control-edge-strong);
+  cursor: pointer;
+  transition: border-color var(--juno-motion-duration-quick), background-color var(--juno-motion-duration-quick);
+}
+
+.juno-checkbox { border-radius: var(--juno-radius-5); }
+.juno-radio { border-radius: 50%; }
+
+.juno-checkbox::before,
+.juno-radio::before {
+  content: '';
+  transform: scale(0);
+  transition: transform var(--juno-motion-duration-quick) var(--juno-motion-ease-spring);
+}
+
+.juno-checkbox::before {
+  inline-size: 0.66em;
+  block-size: 0.38em;
+  transform: translateY(-0.07em) rotate(-45deg) scale(0);
+  border-block-end: 2px solid var(--juno-s0);
+  border-left: 2px solid var(--juno-s0);
+}
+
+.juno-radio::before {
+  inline-size: 0.6em;
+  block-size: 0.6em;
+  border-radius: 50%;
+  background: var(--juno-role);
+}
+
+.juno-checkbox:is(:checked, :indeterminate) {
+  border-color: var(--juno-role);
+  background-color: var(--juno-role);
+}
+
+.juno-checkbox:checked::before { transform: translateY(-0.07em) rotate(-45deg) scale(1); }
+.juno-radio:checked { border: 2px solid var(--juno-role); }
+.juno-radio:checked::before { transform: scale(1); }
+
+.juno-checkbox:indeterminate::before {
+  transform: scale(1);
+  block-size: 0;
+  border-left: none;
+}
+
+.juno-checkbox:disabled,
+.juno-radio:disabled { opacity: var(--juno-opacity-disabled); cursor: not-allowed; }
+.juno-choice:has(:disabled) { color: var(--juno-muted); cursor: not-allowed; }
+
+@media (forced-colors: active) {
+  .juno-checkbox, .juno-radio { appearance: auto; }
+  .juno-checkbox::before, .juno-radio::before { content: none; }
+}

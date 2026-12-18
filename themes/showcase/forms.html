@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Form controls · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Form controls</h1>
+        <p>Keep labels visible, group related choices and show errors beside their fields.</p>
+      </header>
+
+      <section class="sample" id="text">
+        <header><h2>Text fields</h2></header>
+        <div class="sample__face sample__face--split">
+          <div class="juno-field">
+            <label class="juno-field__label" for="field-name">Project name</label>
+            <input class="juno-input" type="text" id="field-name" placeholder="Untitled project" aria-describedby="field-hint">
+            <span class="juno-field__help" id="field-hint">Visible to your team.</span>
+          </div>
+          <div class="juno-field">
+            <label class="juno-field__label" for="field-email">Email address</label>
+            <div class="juno-input-wrap">
+              <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-envelope"/></svg>
+              <input class="juno-input" type="email" autocomplete="email" id="field-email" placeholder="name@example.com">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="validation">
+        <header><h2>Validation</h2></header>
+        <p>Try a valid email address. This example only keeps entries on this page.</p>
+        <div class="sample__face">
+          <form class="juno-stack" id="invite" novalidate style="inline-size:min(100%,24rem)">
+            <div class="juno-field">
+              <label class="juno-field__label" for="invite-email">Invite by email <span class="juno-field__req" aria-hidden="true">*</span></label>
+              <input class="juno-input" id="invite-email" type="email" name="email" required value="alex@" aria-invalid="true" aria-describedby="invite-hint">
+              <span class="juno-field__error" id="invite-hint" aria-live="polite">Enter a complete email address, like alex@example.com.</span>
+            </div>
+            <div class="juno-cluster">
+              <button class="juno-btn" type="submit"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-user-plus"/></svg> Add to list</button>
+              <button class="juno-btn juno-btn--quiet" type="reset">Reset</button>
+            </div>
+            <output class="juno-label" for="invite-email" aria-live="polite" hidden></output>
+          </form>
+        </div>
+      </section>
+
+      <section class="sample" id="long">
+        <header><h2>Select and textarea</h2></header>
+        <div class="sample__face sample__face--split">
+          <div class="juno-field">
+            <label class="juno-field__label" for="access">Access</label>
+            <div class="juno-select">
+              <select id="access" class="juno-input">
+                <option>Only me</option>
+                <option>Anyone on my team</option>
+                <option>Anyone with a link</option>
+              </select>
+            </div>
+          </div>
+          <div class="juno-field">
+            <label class="juno-field__label" for="note">Message</label>
+            <textarea class="juno-input" id="note" rows="3" placeholder="Add an optional note"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="choices">
+        <header><h2>Selection controls</h2></header>
+        <p>Checkboxes allow several choices. Radio buttons allow one.</p>
+        <div class="sample__face sample__face--split">
+          <div class="juno-stack" role="group" aria-labelledby="updates" style="align-items:start">
+            <span class="juno-field__label" id="updates">Notify me about</span>
+            <label class="juno-choice"><input class="juno-checkbox" type="checkbox" value="Comments" checked> Comments</label>
+            <label class="juno-choice"><input class="juno-checkbox" type="checkbox" value="Mentions" checked> Mentions</label>
+            <label class="juno-choice"><input class="juno-checkbox" type="checkbox" value="New files"> New files</label>
+          </div>
+          <div class="juno-stack" role="radiogroup" aria-labelledby="frequency" style="align-items:start">
+            <span class="juno-field__label" id="frequency">Frequency</span>
+            <label class="juno-choice"><input class="juno-radio" type="radio" name="frequency" value="Right away" checked> Right away</label>
+            <label class="juno-choice"><input class="juno-radio" type="radio" name="frequency" value="Daily summary"> Daily summary</label>
+            <label class="juno-choice"><input class="juno-radio" type="radio" name="frequency" value="Once a week"> Once a week</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="switches">
+        <header><h2>Switches</h2></header>
+        <p>Use a switch for a setting that takes effect immediately.</p>
+        <div class="sample__face">
+          <label class="juno-switch">
+            <input class="juno-switch__input" type="checkbox" role="switch" checked>
+            <span class="juno-switch__track"></span>
+            Auto-save
+          </label>
+          <label class="juno-switch">
+            <input class="juno-switch__input" type="checkbox" role="switch">
+            <span class="juno-switch__track"></span>
+            Offline mode
+          </label>
+        </div>
+      </section>
+
+      <section class="sample" id="slider">
+        <header><h2>Slider</h2></header>
+        <p>Drag, press the arrow keys or jump to either end with Home and End.</p>
+        <div class="sample__face">
+          <div class="juno-field" style="inline-size:min(100%,22rem)">
+            <span class="juno-field__label">Opacity · <span class="js-sval">65</span>%</span>
+            <div class="juno-slider" tabindex="0" role="slider" aria-label="Opacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" style="--juno-slider-pct:65">
+              <span class="juno-slider__channel"></span>
+              <span class="juno-slider__lever"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="toggle">
+        <header><h2>Toggle buttons</h2></header>
+        <div class="sample__face sample__face--split">
+          <button type="button" class="juno-toggle-btn" aria-pressed="true">
+            <span class="juno-toggle-btn__row">
+              <svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-cloud"/></svg>
+              <span class="juno-toggle-btn__text">
+                <span class="juno-toggle-btn__legend">Cloud sync</span>
+                <span class="juno-toggle-btn__desc">Back up your files</span>
+              </span>
+              <span class="juno-toggle-btn__status" aria-hidden="true">On</span>
+            </span>
+          </button>
+          <button type="button" class="juno-toggle-btn" aria-pressed="false">
+            <span class="juno-toggle-btn__row">
+              <svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-moon"/></svg>
+              <span class="juno-toggle-btn__text">
+                <span class="juno-toggle-btn__legend">Quiet hours</span>
+                <span class="juno-toggle-btn__desc">Silence notifications</span>
+              </span>
+              <span class="juno-toggle-btn__status" aria-hidden="true">Off</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section class="sample" id="segmented">
+        <header><h2>Segmented choice</h2></header>
+        <p>Keep the options short enough to compare at a glance.</p>
+        <div class="sample__face">
+          <fieldset class="juno-seg" aria-label="Layout">
+            <label class="juno-seg__opt"><input type="radio" name="layout" value="Grid" checked><span>Grid</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="layout" value="List"><span>List</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="layout" value="Columns"><span>Columns</span></label>
+          </fieldset>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./examples.js"></script>
+</body>
+</html>

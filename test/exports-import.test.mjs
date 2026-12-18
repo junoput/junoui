@@ -60,6 +60,7 @@ const JSON_EXT = new Set(['.json']);
 
 /** Extension -> why it is not a JS/JSON module, named so the skip is legible. */
 const NON_JS_REASON = {
+  '.zip': 'starter project archive, opened by the starter and mobile tests',
   '.css': 'stylesheet — not a JS module',
   '.scss': 'Sass source — not a JS module',
   '.xml': 'Android resource XML — not a JS module',

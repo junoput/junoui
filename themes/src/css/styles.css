@@ -1,0 +1,88 @@
+/* Independent of mode and palette. Size tokens remain stable across styles. */
+:root,
+[data-juno-style='ink'] {
+  --juno-radius-action: var(--juno-radius-10);
+  --juno-radius-control: var(--juno-radius-10);
+  --juno-radius-panel: var(--juno-radius-16);
+  --juno-shadow-panel: none;
+  --juno-radius-segment: var(--juno-radius-control);
+  --juno-radius-option: max(var(--juno-radius-3), calc(var(--juno-radius-control) - var(--juno-space-4)));
+  --juno-option-edge: var(--juno-border);
+}
+
+[data-juno-style='mist'] {
+  --juno-radius-action: var(--juno-radius-full);
+  --juno-radius-control: var(--juno-radius-16);
+  --juno-radius-panel: var(--juno-radius-20);
+  --juno-shadow-panel: var(--juno-shadow-2);
+  --juno-radius-segment: var(--juno-radius-full);
+  --juno-radius-option: var(--juno-radius-full);
+  --juno-option-edge: var(--juno-border);
+}
+
+[data-juno-style='graphite'] {
+  --juno-radius-action: var(--juno-radius-6);
+  --juno-radius-control: var(--juno-radius-6);
+  --juno-radius-panel: var(--juno-radius-10);
+  --juno-shadow-panel: none;
+  --juno-radius-segment: var(--juno-radius-control);
+  --juno-radius-option: max(var(--juno-radius-3), calc(var(--juno-radius-control) - var(--juno-space-4)));
+  --juno-option-edge: var(--juno-border-strong);
+}
+
+/* Orbit uses the Flight palette by convention. Colors remain fully semantic.
+ * These form factors also work with monochrome and custom palettes. */
+[data-juno-style='orbit'] {
+  --juno-radius-action: var(--juno-radius-4);
+  --juno-radius-control: var(--juno-radius-4);
+  --juno-radius-panel: var(--juno-radius-8);
+  --juno-radius-segment: var(--juno-radius-4);
+  --juno-radius-option: var(--juno-radius-2);
+  --juno-option-edge: var(--juno-active);
+  --juno-shadow-panel: inset 0 1px color-mix(in srgb, var(--juno-data) 4%, transparent);
+}
+
+/* Bound the instrument details to the nearest theme, including nested
+ * comparison cards. Radius, palette and size work independently of @scope. */
+@scope ([data-juno-style='orbit']) to ([data-juno-style]) {
+  :scope :is(.juno-btn, .juno-field__label) {
+    font-weight: var(--juno-font-weight-semibold);
+    letter-spacing: var(--juno-font-tracking-normal);
+  }
+
+  :scope :is(.juno-readout__value, .juno-value, .juno-table__num, .juno-table__time) {
+    font-family: var(--juno-font-family-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: var(--juno-font-tracking-tight);
+  }
+
+  :scope :is(.juno-eyebrow, .juno-readout__label, .juno-readout__unit, .juno-list__header) {
+    font-family: var(--juno-font-family-mono);
+    font-weight: var(--juno-font-weight-regular);
+    letter-spacing: var(--juno-font-tracking-label);
+  }
+
+  :scope .juno-seg__opt input:checked + span,
+  :scope button.juno-seg__opt[aria-pressed='true'] {
+    color: var(--juno-active);
+    background: color-mix(in srgb, var(--juno-active) 8%, var(--juno-s1));
+    box-shadow: none;
+  }
+
+  :scope .juno-btn--ghost {
+    background: var(--juno-s2);
+  }
+
+  :scope .juno-btn--ghost:hover { border-color: var(--juno-active); }
+  :scope .juno-badge { border-radius: var(--juno-radius-3); }
+
+  :scope .juno-readout {
+    border-inline-start: var(--juno-border-width-2) solid var(--juno-role);
+  }
+
+  :scope .juno-switch__track {
+    border-radius: var(--juno-radius-4);
+  }
+
+  :scope .juno-switch__track::before { border-radius: var(--juno-radius-2); }
+}

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Layout · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Layout</h1>
+        <p>Build the structure once. Let each region adapt to the space it gets.</p>
+        <a class="demo-inline guide-more" href="./starter.html?preview=bare"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg> Try the unstyled scaffold <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg></a>
+      </header>
+
+      <section class="sample" id="shell">
+        <header><h2>App shell</h2></header>
+        <p>Collapse the sidebar with the icon next to Workspace. On a phone the same destinations move into a dock.</p>
+        <div class="sample__face sample__face--flush sample__face--shell">
+          <div class="juno-app-shell">
+            <nav class="juno-rail juno-rail--responsive" id="side" aria-label="Example sidebar">
+              <a class="juno-rail__item" href="./layout.html" aria-label="Layout" title="Layout" aria-current="page">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-layout"/></svg>
+                <span class="juno-rail__label">Layout</span>
+              </a>
+              <a class="juno-rail__item" href="./icons.html" aria-label="Icons" title="Icons">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-shapes"/></svg>
+                <span class="juno-rail__label">Icons</span>
+              </a>
+              <a class="juno-rail__item" href="./styles.html" aria-label="Styles" title="Styles">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg>
+                <span class="juno-rail__label">Styles</span>
+              </a>
+              <a class="juno-rail__item" href="./starter.html" aria-label="Starter" title="Starter">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg>
+                <span class="juno-rail__label">Starter</span>
+              </a>
+            </nav>
+            <div class="juno-app-shell__body">
+              <header class="juno-app-shell__topbar">
+                <button type="button" class="juno-btn juno-btn--quiet juno-btn--sm juno-btn--icon juno-hide-below-md" aria-label="Toggle sidebar labels" aria-controls="side" aria-expanded="true"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-sidebar"/></svg></button>
+                <span class="juno-field__label">Workspace</span>
+              </header>
+              <div class="juno-app-shell__main juno-bg-s2">
+                <div class="juno-card">
+                  <div class="juno-card__body" style="align-items:start">
+                    <h3 class="juno-heading">Start a project</h3>
+                    <p class="juno-label">Use a blank frame or try an example with working controls.</p>
+                    <a class="juno-btn" href="./starter.html">Open starter <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg></a>
+                  </div>
+                </div>
+              </div>
+              <nav class="juno-dock juno-hide-from-md" aria-label="Example dock">
+                <a class="juno-dock__item" href="./layout.html" aria-current="page"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-layout"/></svg><span class="juno-dock__label">Layout</span></a>
+                <a class="juno-dock__item" href="./icons.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-shapes"/></svg><span class="juno-dock__label">Icons</span></a>
+                <a class="juno-dock__item" href="./styles.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg><span class="juno-dock__label">Styles</span></a>
+                <a class="juno-dock__item" href="./starter.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg><span class="juno-dock__label">Starter</span></a>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="sidebar">
+        <header><h2>Sidebar and content</h2></header>
+        <p>Use an intrinsic sidebar inside any parent. It stacks when the content would get too narrow.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-sidebar" style="--juno-sidebar-width:13rem;--juno-sidebar-space:16px">
+            <aside class="juno-sidebar__aside juno-card">
+              <div class="juno-card__body">
+                <span class="juno-label">Collection</span>
+                <span class="juno-field__label"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-folder"/></svg> Artwork</span>
+              </div>
+            </aside>
+            <div class="juno-sidebar__main juno-card">
+              <div class="juno-card__body">
+                <nav class="juno-breadcrumb" aria-label="Breadcrumb">
+                  <ol>
+                    <li><a href="./index.html">Components</a></li>
+                    <li><a href="./layout.html">Layout</a></li>
+                    <li aria-current="page">Sidebar</li>
+                  </ol>
+                </nav>
+                <span class="juno-field__label">The main area gets the remaining width.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="stack">
+        <header><h2>Stack and cluster</h2></header>
+        <p>Stack related groups vertically. A cluster wraps its actions onto the next line.</p>
+        <div class="sample__face">
+          <div class="juno-stack">
+            <div>
+              <h3 class="juno-heading">Design resources</h3>
+              <p class="juno-label">Download what you need for your project.</p>
+            </div>
+            <div class="juno-cluster">
+              <a href="../dist/junoui-starter.zip" class="juno-btn" download><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg> Starter</a>
+              <a href="../dist/icons/juno-icons.svg" class="juno-btn juno-btn--ghost" download>Icons</a>
+              <a href="../dist/json/tokens.json" class="juno-btn juno-btn--ghost" download>Tokens</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="switcher">
+        <header><h2>Switcher</h2></header>
+        <p>Switch all columns to a single stack at the same threshold.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-switcher" style="--juno-switcher-threshold:36rem">
+            <section class="juno-card">
+              <div class="juno-card__body">
+                <h3 class="juno-field__label">Structure</h3>
+                <p class="juno-label">Place the content.</p>
+              </div>
+            </section>
+            <section class="juno-card">
+              <div class="juno-card__body">
+                <h3 class="juno-field__label">Appearance</h3>
+                <p class="juno-label">Choose the style.</p>
+              </div>
+            </section>
+            <section class="juno-card">
+              <div class="juno-card__body">
+                <h3 class="juno-field__label">Behavior</h3>
+                <p class="juno-label">Connect the actions.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="grid">
+        <header><h2>Auto grid</h2></header>
+        <p>Let the number of columns follow the available space. Thumbnails keep their shape while media loads.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-grid-auto juno-grid-auto--tiles" style="--juno-grid-min:145px">
+            <figure class="juno-thumb juno-thumb--selected" style="--juno-thumb-ratio:4/3">
+              <figcaption class="juno-thumb__label">Landscape</figcaption>
+            </figure>
+            <figure class="juno-thumb" style="--juno-thumb-ratio:4/3">
+              <figcaption class="juno-thumb__label">Portrait</figcaption>
+            </figure>
+            <figure class="juno-thumb juno-thumb--video" style="--juno-thumb-ratio:4/3">
+              <figcaption class="juno-thumb__label">Motion</figcaption>
+              <span class="juno-thumb__corner juno-thumb__corner--bottom-end juno-badge">0:42</span>
+            </figure>
+            <figure class="juno-thumb" style="--juno-thumb-ratio:4/3">
+              <figcaption class="juno-thumb__label">Artwork</figcaption>
+            </figure>
+            <figure class="juno-thumb" style="--juno-thumb-ratio:4/3">
+              <figcaption class="juno-thumb__label">Archive</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="reel">
+        <header><h2>Horizontal reel</h2></header>
+        <p>Swipe or tab through secondary destinations. Keep the main action outside the scroll area.</p>
+        <div class="sample__face sample__face--flush">
+          <nav class="juno-reel" aria-label="More components" style="padding:6px">
+            <a class="juno-btn juno-btn--ghost" href="./buttons.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-cursor-click"/></svg> Buttons</a>
+            <a class="juno-btn juno-btn--ghost" href="./forms.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-cursor-text"/></svg> Fields</a>
+            <a class="juno-btn juno-btn--ghost" href="./forms.html#choices"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-toggle-right"/></svg> Selection</a>
+            <a class="juno-btn juno-btn--ghost" href="./tabs.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-tabs"/></svg> Tabs</a>
+            <a class="juno-btn juno-btn--ghost" href="./alerts.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-bell"/></svg> Alerts</a>
+            <a class="juno-btn juno-btn--ghost" href="./overlays.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-cards"/></svg> Overlays</a>
+            <a class="juno-btn juno-btn--ghost" href="./data-display.html#charts"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-chart-line-up"/></svg> Charts</a>
+            <a class="juno-btn juno-btn--ghost" href="./tables.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-table"/></svg> Tables</a>
+            <a class="juno-btn juno-btn--ghost" href="./mobile.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-device-mobile"/></svg> Mobile</a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="sample" id="stepper">
+        <header><h2>Stepper</h2></header>
+        <p>Set up a starter preview in three steps. Go back to change an earlier choice.</p>
+        <div class="sample__face">
+          <form class="juno-stack" id="preview-steps" action="./starter.html" style="inline-size:min(100%,28rem);--juno-stack-space:24px">
+            <ol class="juno-stepper">
+              <li class="juno-stepper__step" data-state="current" aria-current="step">
+                <span class="juno-stepper__marker">1</span>
+                <span class="juno-stepper__label">Style</span>
+              </li>
+              <li class="juno-stepper__step" data-state="upcoming">
+                <span class="juno-stepper__marker">2</span>
+                <span class="juno-stepper__label">Size</span>
+              </li>
+              <li class="juno-stepper__step" data-state="upcoming">
+                <span class="juno-stepper__marker">3</span>
+                <span class="juno-stepper__label">Review</span>
+              </li>
+            </ol>
+            <div class="juno-stack" aria-live="polite" style="align-items:center">
+              <fieldset class="juno-seg" aria-label="Preview style">
+                <label class="juno-seg__opt"><input type="radio" name="preview" value="Ink" checked><span>Ink</span></label>
+                <label class="juno-seg__opt"><input type="radio" name="preview" value="Mist"><span>Mist</span></label>
+                <label class="juno-seg__opt"><input type="radio" name="preview" value="Graphite"><span>Graphite</span></label>
+                <label class="juno-seg__opt"><input type="radio" name="preview" value="Orbit"><span>Orbit</span></label>
+              </fieldset>
+              <fieldset hidden class="juno-seg" aria-label="Preview size">
+                <label class="juno-seg__opt"><input type="radio" name="device" value="Desktop" checked><span>Desktop</span></label>
+                <label class="juno-seg__opt"><input type="radio" name="device" value="Phone"><span>Phone</span></label>
+              </fieldset>
+              <p hidden></p>
+            </div>
+            <div class="juno-cluster" style="justify-content:end">
+              <button class="juno-btn juno-btn--ghost" type="button" disabled>Back</button>
+              <button class="juno-btn" type="submit">Next <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-right"/></svg></button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="sample" id="paging">
+        <header><h2>Pagination</h2></header>
+        <p>See the <a class="demo-inline" href="./tables.html">table example</a> for paging through actual rows.</p>
+        <div class="sample__face">
+          <div class="juno-stack" style="align-items:center">
+            <p class="juno-label" role="status">1–10 of 25 files</p>
+            <nav class="juno-pagination" aria-label="File pages">
+              <button class="juno-pagination__item" type="button" aria-label="Previous page" disabled><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-left"/></svg></button>
+              <button class="juno-pagination__item" type="button" aria-current="page">1</button>
+              <button class="juno-pagination__item" type="button">2</button>
+              <button class="juno-pagination__item" type="button">3</button>
+              <button class="juno-pagination__item" type="button" aria-label="Next page"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></button>
+            </nav>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./layout.js"></script>
+</body>
+</html>

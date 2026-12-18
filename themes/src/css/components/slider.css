@@ -1,0 +1,56 @@
+/* --juno-slider-pct takes a number from 0 to 100.
+ * The app supplies pointer and keyboard interaction and aria-valuenow. */
+.juno-slider {
+  --juno-role: var(--juno-active);
+  --juno-slider-pct: 0;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  inline-size: 100%;
+  min-block-size: max(var(--juno-size-small), var(--juno-size-tap-min));
+  cursor: pointer;
+  touch-action: pan-y;
+  border-radius: var(--juno-radius-8);
+}
+
+.juno-slider__channel {
+  position: absolute;
+  inset-inline: 0;
+  overflow: hidden;
+  block-size: var(--juno-space-4);
+  border-radius: var(--juno-radius-full);
+  background: var(--juno-border);
+}
+
+.juno-slider__channel::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--juno-slider-pct) * 1%);
+  background: var(--juno-role);
+}
+
+.juno-slider__lever {
+  position: absolute;
+  inset-inline-start: clamp(0px, calc(var(--juno-slider-pct) * 1% - 9px), 100% - 18px);
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--juno-role);
+  background: var(--juno-s1);
+  box-shadow: var(--juno-shadow-1);
+  pointer-events: none;
+  transition: transform var(--juno-motion-duration-quick) var(--juno-motion-ease-spring);
+}
+
+.juno-slider--compact .juno-slider__lever { transform: scale(0.72); }
+.juno-slider:is(:hover, :focus-visible, :active) .juno-slider__lever { transform: scale(1.12); }
+.juno-slider[aria-disabled='true'] { opacity: var(--juno-opacity-disabled); cursor: not-allowed; }
+
+@media (forced-colors: active) {
+  .juno-slider__channel { background: GrayText; forced-color-adjust: none; }
+  .juno-slider__channel::after { background: Highlight; }
+  .juno-slider__lever { border-color: Highlight; }
+}

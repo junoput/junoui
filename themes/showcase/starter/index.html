@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-juno-style="ink" data-juno-palette="mono" data-juno-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Print studio</title>
+  <!-- Leave the layout in place. Replace the two theme links to use your own design. -->
+  <link rel="stylesheet" href="../../dist/css/juno-scaffold.css">
+  <link rel="stylesheet" href="layout.css">
+  <link rel="stylesheet" data-theme href="../../dist/css/juno-fonts.css">
+  <link rel="stylesheet" data-theme href="../../dist/css/juno.css">
+  <!-- Optional. Enables sprite icons in HTML copied from the component library. -->
+  <script defer src="../../dist/icons/inline-classic.js"></script>
+  <script defer src="theme.js"></script>
+  <script defer src="artwork.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="juno-frame">
+  <header class="juno-frame__header juno-line">
+    <h1 class="juno-heading">
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+        <path d="M2 19 10 5l8 14H2Zm12-8 2-3 6 11h-4"/>
+      </svg>
+      Print studio
+    </h1>
+    <label class="juno-line" id="theme-control">Style
+      <span class="juno-select">
+        <select class="juno-input" id="theme">
+          <option value="bare" data-palette="mono" data-mode="light">Scaffold only</option>
+          <option value="ink" data-palette="mono" data-mode="light" selected>Ink</option>
+          <option value="mist" data-palette="standard" data-mode="light">Mist</option>
+          <option value="graphite" data-palette="mono" data-mode="dark">Graphite</option>
+          <option value="orbit" data-palette="flight" data-mode="dark">Orbit</option>
+        </select>
+      </span>
+    </label>
+  </header>
+  <main class="juno-frame__main">
+    <form class="juno-split" id="export-form">
+      <!-- Replace this region with the main content for your task. -->
+      <figure class="juno-flow">
+        <svg id="art" aria-label="Landscape preview" role="img" viewBox="0 0 800 360" width="1600" height="720"></svg>
+        <figcaption class="juno-line">
+          <output class="juno-label" name="dimensions"></output>
+          <button type="button" class="juno-btn juno-btn--ghost juno-btn--sm" id="regenerate">
+            <svg class="juno-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path fill="none" d="M20 4v6h-6m-10 10v-6h6M4 9a8.5 8.5 0 0 1 15.5-1L20 10M4 14l.5 2A8.5 8.5 0 0 0 20 15"/>
+            </svg>
+            New landscape
+          </button>
+        </figcaption>
+      </figure>
+      <!-- This second region moves below the content when space is tight. -->
+      <section class="juno-card" aria-labelledby="settings">
+        <div class="juno-card__body juno-flow">
+          <h2 id="settings" class="juno-heading">Export image</h2>
+          <label class="juno-field">
+            <span class="juno-field__label">File name</span>
+            <input class="juno-input" type="text" name="filename" value="Alpine study" required maxlength="60" pattern=".*\S.*">
+          </label>
+          <div class="juno-line">
+            <span id="format-label">Format</span>
+            <fieldset class="juno-seg" aria-labelledby="format-label">
+              <label class="juno-seg__opt"><input type="radio" name="format" value="png" checked><span>PNG</span></label>
+              <label class="juno-seg__opt"><input type="radio" name="format" value="jpeg"><span>JPG</span></label>
+              <label class="juno-seg__opt"><input type="radio" name="format" value="svg"><span>SVG</span></label>
+            </fieldset>
+          </div>
+          <div class="juno-line">
+            <span id="scale-label">Scale</span>
+            <fieldset class="juno-seg" aria-labelledby="scale-label">
+              <label class="juno-seg__opt"><input type="radio" name="scale" value="1"><span>1×</span></label>
+              <label class="juno-seg__opt"><input type="radio" name="scale" value="2" checked><span>2×</span></label>
+              <label class="juno-seg__opt"><input type="radio" name="scale" value="4"><span>4×</span></label>
+            </fieldset>
+          </div>
+          <label class="juno-line juno-switch">
+            <span>Show sun</span>
+            <input class="juno-switch__input" type="checkbox" role="switch" name="sun" checked>
+            <span class="juno-switch__track"></span>
+          </label>
+          <div class="juno-actions">
+            <button class="juno-btn juno-btn--quiet" type="reset">Reset</button>
+            <button class="juno-btn" type="submit">
+              <svg width="18" height="18" class="juno-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 15v5h16v-5M12 3v12m-5-5 5 5 5-5" fill="none"/>
+              </svg>
+              Download
+            </button>
+          </div>
+          <p class="juno-label" role="status"></p>
+        </div>
+      </section>
+    </form>
+    <noscript>Enable JavaScript to generate and download a landscape.</noscript>
+  </main>
+</body>
+</html>

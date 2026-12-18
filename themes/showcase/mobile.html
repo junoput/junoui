@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mobile · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Mobile</h1>
+        <p><a href="./landscape.html">Rotate the examples</a> to try side controls. Compare the status bars on your Home Screen.</p>
+        <nav class="demo-apps" aria-label="Mobile examples">
+          <div>
+            <a href="./starter/photos/" data-photos>
+              <img src="./starter/photos/images/matterhorn.jpg" width="44" height="44" alt="">
+              <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg>
+              <strong>Photos</strong>
+              <small>Edge to edge</small>
+            </a>
+            <a href="./starter/photos/system.html" data-system>
+              <img src="./starter/photos/images/waves.jpg" width="44" height="44" alt="">
+              <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg>
+              <strong>Photos · Clear</strong>
+              <small>Solid status bar</small>
+            </a>
+            <a href="./starter/mobile/" data-flight>
+              <img src="./starter/mobile/icon-192.png" width="44" height="44" alt="">
+              <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg>
+              <strong>Flight log</strong>
+              <small>Fixed navigation</small>
+            </a>
+            <a href="./device/fit/" data-fit>
+              <img src="./device/fit/icon-192.png" width="44" height="44" alt="">
+              <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg>
+              <strong>Check fit</strong>
+              <small>Screen &amp; keyboard</small>
+            </a>
+          </div>
+        </nav>
+      </header>
+
+      <section class="sample" id="navigation">
+        <header><h2>A list and its detail view</h2></header>
+        <p>Open a file, mark it as a favorite, then switch to Favorites. Your selection stays here.</p>
+        <div class="sample__face sample__face--phone">
+          <div class="juno-app-shell" id="library">
+            <div class="juno-app-shell__body">
+              <header class="juno-navbar">
+                <button type="button" class="juno-navbar__back" aria-label="Back to files" hidden><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-left"/></svg></button>
+                <h3 class="juno-navbar__title" tabindex="-1">Files</h3>
+              </header>
+              <div class="juno-app-shell__main juno-bg-s2">
+                <div class="juno-list">
+                  <ul class="juno-list__group">
+                    <li data-favorite="true" data-archived="false">
+                      <button type="button" class="juno-list__row">
+                        <span class="juno-list__icon"><svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-image"/></svg></span>
+                        <span class="juno-list__main">
+                          <span class="juno-list__label">Alpine study</span>
+                          <span class="juno-list__support">Image · 1.8 MB</span>
+                        </span>
+                        <span class="juno-list__chevron"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></span>
+                      </button>
+                    </li>
+                    <li data-favorite="false" data-archived="false">
+                      <button type="button" class="juno-list__row">
+                        <span class="juno-list__icon"><svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-file-text"/></svg></span>
+                        <span class="juno-list__main">
+                          <span class="juno-list__label">Field notes</span>
+                          <span class="juno-list__support">Text · 56 KB</span>
+                        </span>
+                        <span class="juno-list__chevron"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></span>
+                      </button>
+                    </li>
+                    <li data-favorite="false" data-archived="false">
+                      <button type="button" class="juno-list__row">
+                        <span class="juno-list__icon"><svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-folder"/></svg></span>
+                        <span class="juno-list__main">
+                          <span class="juno-list__label">Collection</span>
+                          <span class="juno-list__support">Folder · 12 files</span>
+                        </span>
+                        <span class="juno-list__chevron"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></span>
+                      </button>
+                    </li>
+                    <li data-favorite="false" data-archived="false">
+                      <button type="button" class="juno-list__row">
+                        <span class="juno-list__icon"><svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-file-pdf"/></svg></span>
+                        <span class="juno-list__main">
+                          <span class="juno-list__label">Contact sheet</span>
+                          <span class="juno-list__support">PDF · 320 KB</span>
+                        </span>
+                        <span class="juno-list__chevron"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></span>
+                      </button>
+                    </li>
+                    <li data-favorite="false" data-archived="true" hidden>
+                      <button type="button" class="juno-list__row">
+                        <span class="juno-list__icon"><svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-image"/></svg></span>
+                        <span class="juno-list__main">
+                          <span class="juno-list__label">Draft cover</span>
+                          <span class="juno-list__support">Image · 540 KB</span>
+                        </span>
+                        <span class="juno-list__chevron"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></span>
+                      </button>
+                    </li>
+                  </ul>
+                  <p class="juno-empty" role="status" hidden>Nothing here yet.</p>
+                </div>
+                <div class="juno-stack" id="file-detail" hidden>
+                  <p class="juno-label"></p>
+                  <div class="juno-list__group">
+                    <label class="juno-list__row">
+                      <span class="juno-list__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-heart"/></svg></span>
+                      <span class="juno-list__main">Favorite</span>
+                      <span class="juno-switch">
+                        <input class="juno-switch__input" type="checkbox" role="switch">
+                        <span class="juno-switch__track"></span>
+                      </span>
+                    </label>
+                    <button type="button" class="juno-list__row"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-archive"/></svg> <span>Archive</span></button>
+                  </div>
+                </div>
+              </div>
+              <nav class="juno-dock" aria-label="File library">
+                <button type="button" class="juno-dock__item" aria-current="page">
+                  <svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-folders"/></svg>
+                  <span class="juno-dock__label">Files</span>
+                </button>
+                <button type="button" class="juno-dock__item">
+                  <svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-heart"/></svg>
+                  <span class="juno-dock__label">Favorites</span>
+                </button>
+                <button type="button" class="juno-dock__item">
+                  <svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-archive"/></svg>
+                  <span class="juno-dock__label">Archive</span>
+                </button>
+              </nav>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="pill">
+        <header><h2>Floating dock</h2></header>
+        <p>Reserve space below the content for a floating bar. Give every icon an accessible name.</p>
+        <div class="sample__face sample__face--floating sample__face--inset">
+          <nav class="juno-dock juno-dock--pill" aria-label="Library shortcuts">
+            <a class="juno-dock__item" href="./index.html" aria-label="Components" title="Components" aria-current="page">
+              <span class="juno-dock__bubble juno-icon-loader">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-squares-four"/></svg>
+              </span>
+            </a>
+            <a class="juno-dock__item" href="./foundations.html" aria-label="Foundations" title="Foundations">
+              <span class="juno-dock__bubble juno-icon-loader">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-stack"/></svg>
+              </span>
+            </a>
+            <a class="juno-dock__item" href="./icons.html" aria-label="Icons" title="Icons">
+              <span class="juno-dock__bubble juno-icon-loader">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-shapes"/></svg>
+              </span>
+            </a>
+            <a class="juno-dock__item" href="./styles.html" aria-label="Styles" title="Styles">
+              <span class="juno-dock__bubble juno-icon-loader">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg>
+              </span>
+            </a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="sample" id="shortcuts">
+        <header><h2>Quick actions</h2></header>
+        <p>Put less common actions in the overflow menu.</p>
+        <div class="sample__face sample__face--floating sample__face--inset">
+          <div class="juno-pillbar" role="group" aria-label="Quick actions">
+            <a class="juno-pillbar__item" href="./starter.html" aria-label="Open starter" title="Open starter"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg></a>
+            <a class="juno-pillbar__item" href="../dist/junoui-starter.zip" download aria-label="Download starter" title="Download starter"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg></a>
+            <span class="juno-pillbar__sep"></span>
+            <button type="button" class="juno-pillbar__overflow" popovertarget="mobile-menu" aria-label="More actions" title="More actions"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-dots-three"/></svg></button>
+          </div>
+          <ul class="juno-menu" id="mobile-menu" popover aria-label="More actions">
+            <li><a class="juno-menu__item" href="./styles.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg> Compare styles</a></li>
+            <li><a class="juno-menu__item" href="./foundations.html#setup"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-stack"/></svg> Setup</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sample" id="search">
+        <header><h2>Corner search</h2></header>
+        <p>Try “cloud” to open the filtered icon library.</p>
+        <div class="sample__face sample__face--corner sample__face--inset">
+          <form role="search" class="juno-pillbar juno-pillbar--top-right" action="./icons.html">
+            <input type="search" name="q" class="juno-pillbar__input" placeholder="Search icons" aria-label="Search icons" required>
+            <button class="juno-pillbar__item" type="submit" aria-label="Find icons"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-magnifying-glass"/></svg></button>
+          </form>
+        </div>
+      </section>
+
+      <section class="sample" id="settings">
+        <header><h2>Grouped settings</h2></header>
+        <div class="sample__face sample__face--flow sample__face--inset">
+          <section class="juno-list" aria-labelledby="notifications">
+            <h3 class="juno-list__header" id="notifications">Notifications</h3>
+            <div class="juno-list__group">
+              <div class="juno-list__row"><label class="juno-switch">
+                <input class="juno-switch__input" type="checkbox" role="switch" checked>
+                <span class="juno-switch__track"></span>
+                Messages
+              </label></div>
+              <div class="juno-list__row"><label class="juno-switch">
+                <input class="juno-switch__input" type="checkbox" role="switch">
+                <span class="juno-switch__track"></span>
+                Comments
+              </label></div>
+              <a class="juno-list__row" href="./forms.html#choices">
+                <span class="juno-list__main">More options</span>
+                <span class="juno-list__chevron"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </section>
+      <a class="demo-inline guide-more" href="../../showcase/device/index.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-device-mobile"/></svg> Device tests <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg></a>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./mobile.js"></script>
+</body>
+</html>

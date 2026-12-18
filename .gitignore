@@ -22,3 +22,6 @@ dist/
 
 # local throwaway preview pages (served ad-hoc, never committed)
 /_preview.html
+
+# Generated during the themes build for the second iOS install mode
+/themes/showcase/starter/photos/system.html

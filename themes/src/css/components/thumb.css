@@ -1,0 +1,130 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  Component — Thumb (media thumbnail + unavailable placeholder)
+ *  A media frame that never shows the browser's broken-image glyph:
+ *  a muted placeholder (icon on s2) sits under the media; the image
+ *  covers it while present. Loading state is .juno-skeleton's job —
+ *  this is for media that is missing or failed.
+ *  A missing thumb is not a warning: the placeholder stays neutral.
+ *  Usage:
+ *    <figure class="juno-thumb" style="aspect-ratio: 1">
+ *      <img src="…" alt="Sunset clip" onerror="this.remove()" />
+ *    </figure>
+ *    \3c !-- known-missing: ship no <img>; label the figure instead -->
+ *    <figure class="juno-thumb juno-thumb--video" role="img" aria-label="Preview unavailable"></figure>
+ *  The onerror one-liner is the whole JS contract (optional, stateless):
+ *  a broken image removes itself and the placeholder underneath shows.
+ *  Aspect is locked by default (--juno-thumb-ratio, square) so a media wall's
+ *  scroll height is stable before anything loads; override per instance with
+ *  style="--juno-thumb-ratio: 16/9" (an inline aspect-ratio still wins too).
+ *  Selection is an outline (never a border — a border would shift the frame)
+ *  toggled by a class/data-attr; junoui never decides what's selected.
+ *  Corner slots anchor badges/duration chips over the media with logical
+ *  inset so they swap sides correctly under dir="rtl".
+ *  Usage:
+ *    <figure class="juno-thumb juno-thumb--selected">
+ *      <img src="…" alt="Sunset clip" onerror="this.remove()" />
+ *      <span class="juno-thumb__corner juno-thumb__corner--top-end badge">0:42</span>
+ *    </figure>
+ * ════════════════════════════════════════════════════════════════════ */
+
+.juno-thumb {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--juno-space-4);
+  margin: 0;
+  aspect-ratio: var(--juno-thumb-ratio, 1);
+  overflow: hidden;
+  background: var(--juno-s2);
+  border: var(--juno-border-width-1) solid var(--juno-border);
+  border-radius: var(--juno-radius-control);
+}
+
+/* Flush — drop the border/radius for tight walls where the frame's own edge
+   would fight the grid (full-bleed tiles); the media stays edge-to-edge via
+   object-fit: cover regardless. */
+.juno-thumb--flush {
+  border: none;
+  border-radius: 0;
+}
+
+/* Selected — an inset outline, not a border: it overlays the existing frame
+   edge instead of adding to the box, so nothing reflows when selection
+   toggles. Role-neutral (--juno-active), matching the checkbox/switch focus
+   ring elsewhere in the system. */
+.juno-thumb--selected {
+  outline: var(--juno-border-width-2) solid var(--juno-active);
+  outline-offset: calc(-1 * var(--juno-border-width-2));
+}
+
+/* placeholder glyph (Phosphor "images", masked so it takes any color) */
+.juno-thumb::before {
+  --juno-thumb-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z'/%3E%3C/svg%3E");
+
+  content: '';
+  inline-size: 28%;
+  max-inline-size: var(--juno-space-32);
+  aspect-ratio: 1;
+  background: var(--juno-muted);
+  -webkit-mask: var(--juno-thumb-glyph) center / contain no-repeat;
+          mask: var(--juno-thumb-glyph) center / contain no-repeat;
+}
+
+/* video flavor — play glyph */
+.juno-thumb--video::before {
+  --juno-thumb-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z'/%3E%3C/svg%3E");
+}
+
+/* optional text under the glyph (keeps color from being the only signal) */
+.juno-thumb__label {
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-13);
+  font-weight: var(--juno-font-weight-medium);
+  letter-spacing: var(--juno-font-tracking-tight);
+  color: var(--juno-muted);
+}
+
+/* the media covers the frame; while present the placeholder sits hidden
+   underneath. On error the app's onerror removes the element. */
+.juno-thumb > img,
+.juno-thumb > video {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* Corner overlay — anchor a badge, check, or duration chip over the media
+   without joining flow or touching the frame's aspect-ratio. Pick one
+   position modifier; the base only sets stacking + inset from the frame
+   edge. Logical inset (not top/left) so start/end swap under dir="rtl" —
+   and the modifiers are named start/end for the same reason: a `--top-right`
+   that renders top-LEFT in RTL would be a trap. */
+.juno-thumb__corner {
+  position: absolute;
+  z-index: 1;
+  margin: var(--juno-space-4);
+}
+
+.juno-thumb__corner--top-start {
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.juno-thumb__corner--top-end {
+  inset-block-start: 0;
+  inset-inline-end: 0;
+}
+
+.juno-thumb__corner--bottom-start {
+  inset-block-end: 0;
+  inset-inline-start: 0;
+}
+
+.juno-thumb__corner--bottom-end {
+  inset-block-end: 0;
+  inset-inline-end: 0;
+}

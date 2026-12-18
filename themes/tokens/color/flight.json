@@ -1,0 +1,131 @@
+{
+  "color": {
+    "flight": {
+      "$type": "color",
+      "dark": {
+        "nominal": {
+          "$value": "#64E4A2",
+          "$description": "Normal / OK state. Nominal readings, confirmed-good, success."
+        },
+        "active": {
+          "$value": "#63E3FF",
+          "$description": "Selected items, actions and keyboard focus."
+        },
+        "target": {
+          "$value": "#ED9DFF",
+          "$description": "Managed / computed goal, automated set-point. Use sparingly."
+        },
+        "caution": {
+          "$value": "#FFBF58",
+          "$description": "Abnormal but not critical. Approaching limits, degraded, watch."
+        },
+        "warning": {
+          "$value": "#FF8288",
+          "$description": "Limit exceeded / critical. Immediate action. Reserve strictly."
+        },
+        "data": {
+          "$value": "#F1F7FF",
+          "$description": "Primary text and live values."
+        },
+        "label": {
+          "$value": "#B6C9DB",
+          "$description": "Secondary text and field descriptions."
+        },
+        "muted": {
+          "$value": "#9DB3C8",
+          "$description": "Placeholders and quiet metadata."
+        },
+        "border": {
+          "$value": "#2D4155",
+          "$description": "Hairlines between related elements."
+        },
+        "s0": {
+          "$value": "#090F17",
+          "$description": "Canvas."
+        },
+        "s1": {
+          "$value": "#101A26",
+          "$description": "Cards, menus and dialogs."
+        },
+        "s2": {
+          "$value": "#172535",
+          "$description": "Inset and hover surfaces."
+        },
+        "s3": {
+          "$value": "#213448",
+          "$description": "Selected surfaces and tracks."
+        },
+        "data-dim": {
+          "$value": "#617890",
+          "$description": "Decorative marks only."
+        },
+        "border-strong": {
+          "$value": "#718BA4",
+          "$description": "Control outlines and stronger separators."
+        }
+      },
+      "light": {
+        "nominal": {
+          "$value": "#006339",
+          "$description": "Normal / OK state. Nominal readings, confirmed-good, success."
+        },
+        "active": {
+          "$value": "#005974",
+          "$description": "Selected items, actions and keyboard focus."
+        },
+        "target": {
+          "$value": "#862694",
+          "$description": "Managed / computed goal, automated set-point. Use sparingly."
+        },
+        "caution": {
+          "$value": "#7C4A00",
+          "$description": "Abnormal but not critical. Approaching limits, degraded, watch."
+        },
+        "warning": {
+          "$value": "#AB2032",
+          "$description": "Limit exceeded / critical. Immediate action. Reserve strictly."
+        },
+        "data": {
+          "$value": "#0B1927",
+          "$description": "Primary text and live values."
+        },
+        "label": {
+          "$value": "#3B5268",
+          "$description": "Secondary text and field descriptions."
+        },
+        "muted": {
+          "$value": "#4E6276",
+          "$description": "Placeholders and quiet metadata."
+        },
+        "border": {
+          "$value": "#C2D1DF",
+          "$description": "Hairlines between related elements."
+        },
+        "s0": {
+          "$value": "#F4F8FC",
+          "$description": "Canvas."
+        },
+        "s1": {
+          "$value": "#FFFFFF",
+          "$description": "Cards, menus and dialogs."
+        },
+        "s2": {
+          "$value": "#EAF1F8",
+          "$description": "Inset and hover surfaces."
+        },
+        "s3": {
+          "$value": "#DCE8F3",
+          "$description": "Selected surfaces and tracks."
+        },
+        "data-dim": {
+          "$value": "#73889B",
+          "$description": "Decorative marks only."
+        },
+        "border-strong": {
+          "$value": "#687D90",
+          "$description": "Control outlines and stronger separators."
+        }
+      }
+    }
+  }
+}

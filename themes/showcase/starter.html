@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>App starter · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./starter.css">
+</head>
+<body>
+  <main class="demo-main">
+    <header class="demo-hero demo-row">
+      <div>
+        <h1>App starter</h1>
+        <p>Edit the file name, then switch styles. Your work stays in place.</p>
+      </div>
+      <a href="../dist/junoui-starter.zip" class="juno-btn" download>
+        <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg>Download starter
+      </a>
+    </header>
+    <section aria-label="Starter playground">
+      <div class="demo-row preview-tools">
+        <fieldset class="juno-seg" aria-label="Preview style">
+          <label class="juno-seg__opt"><input type="radio" name="style" value="bare"><span>Scaffold only</span></label>
+          <label class="juno-seg__opt"><input type="radio" name="style" value="ink" checked><span>Ink</span></label>
+          <label class="juno-seg__opt"><input type="radio" name="style" value="mist"><span>Mist</span></label>
+          <label class="juno-seg__opt"><input type="radio" name="style" value="graphite"><span>Graphite</span></label>
+          <label class="juno-seg__opt"><input type="radio" name="style" value="orbit"><span>Orbit</span></label>
+        </fieldset>
+        <fieldset class="juno-seg devices" aria-label="Preview size">
+          <label class="juno-seg__opt" title="Full width"><input type="radio" name="device" value="full" aria-label="Full width" checked><span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-desktop"/></svg></span></label>
+          <label class="juno-seg__opt" title="Phone"><input type="radio" name="device" value="phone" aria-label="Phone"><span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-device-mobile"/></svg></span></label>
+        </fieldset>
+        <a href="./starter/index.html" class="demo-tool" target="_blank" rel="noopener" aria-label="Open in new tab" title="Open in new tab"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg></a>
+      </div>
+      <div class="stage">
+        <iframe title="Print studio example" src="./starter/index.html"></iframe>
+      </div>
+    </section>
+    <section class="starter-notes" aria-labelledby="phones">
+      <h2 id="phones">Home Screen apps</h2>
+      <p>Open an example in Safari and choose Share → Add to Home Screen.</p>
+      <nav class="demo-apps" aria-label="Mobile examples">
+        <div>
+          <a href="./starter/photos/" data-photos>
+            <img src="./starter/photos/images/matterhorn.jpg" width="44" height="44" alt="" loading="lazy">
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg>
+            <strong>Photos</strong>
+            <small>Edge to edge</small>
+          </a>
+          <a href="./starter/photos/system.html" data-system>
+            <img src="./starter/photos/images/waves.jpg" width="44" height="44" alt="" loading="lazy">
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg>
+            <strong>Photos · Clear</strong>
+            <small>Solid status bar</small>
+          </a>
+          <a href="./starter/mobile/" data-flight>
+            <img src="./starter/mobile/icon-192.png" width="44" height="44" alt="" loading="lazy">
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg>
+            <strong>Flight log</strong>
+            <small>Fixed navigation</small>
+          </a>
+          <a href="./device/fit/" data-fit>
+            <img src="./device/fit/icon-192.png" width="44" height="44" alt="" loading="lazy">
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg>
+            <strong>Check fit</strong>
+            <small>Screen &amp; keyboard</small>
+          </a>
+        </div>
+      </nav>
+    </section>
+    <section class="starter-notes">
+      <h2>Inside the download</h2>
+      <p>Your download opens in the selected style. Unzip it and open <code>index.html</code> for this working example or <code>blank.html</code> for a fresh layout. The <code>photos</code> and <code>mobile</code> folders each have their own <code>index.html</code>.</p>
+      <div class="juno-grid-auto">
+        <div>
+          <h3><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-layout"/></svg>Structure</h3>
+          <p><code>scaffold.css</code> places the header, content and tools. Adjust their spacing in <code>layout.css</code>.</p>
+        </div>
+        <div>
+          <h3><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg>Appearance</h3>
+          <p>The <code>theme</code> folder contains junoui and its fonts. Swap the theme links to bring your own design.</p>
+        </div>
+        <div>
+          <h3><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg>Behavior</h3>
+          <p><code>app.js</code> reads the form and starts the download. Replace <code>artwork.js</code> with your own task.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./starter.js"></script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+html { background: var(--juno-s0); }
+body { --juno-frame-width: 35rem; --juno-frame-gap: .5rem; }
+header, footer { background: var(--juno-s0); }
+header { border-block-end: 1px solid var(--juno-border); }
+header h1 { display: flex; align-items: center; gap: .5rem; font-size: 1.125rem; min-block-size: 2.25rem; letter-spacing: -.035em; }
+header svg, #mode { color: var(--juno-active); }
+#mode { background: color-mix(in srgb, var(--juno-active) 7%, transparent); padding: .225rem .5rem; border-radius: .25rem; font-weight: 550; }
+#mode, p, ol, small, #orientation { font-size: .875rem; }
+p, ol, dt, small, #orientation { color: var(--juno-label); }
+#orientation { text-transform: capitalize; }
+.summary { background: var(--juno-s1); border: 1px solid var(--juno-border); border-radius: .5rem; padding: .875rem 1rem; }
+.summary p { margin: .2rem 0 .625rem; }
+.caption { font: .75rem/1.35 var(--juno-font-family-mono); letter-spacing: .075em; text-transform: uppercase; color: var(--juno-label); }
+#visual, dd { font-family: var(--juno-font-family-mono); font-variant-numeric: tabular-nums; }
+#visual { font-size: clamp(1.4rem,8vw,2.2rem); letter-spacing: -.06em; font-weight: 400; color: var(--juno-data); }
+#state { color: var(--juno-caution); font-size: .875rem; font-weight: 540; }
+#state[data-ok] { color: var(--juno-nominal); }
+section + section { margin-block-start: 1.5rem; }
+h2 { font-size: 1.05rem; line-height: 1.35; margin-block-end: .5rem; }
+h2 small { font-weight: 400; }
+dl > div { display: flex; align-items: baseline; justify-content: space-between; gap: .25rem; flex-wrap: wrap; padding-block: .5rem; border-block-end: 1px solid var(--juno-border); }
+dd { text-align: end; }
+.edges { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); background: var(--juno-s1); border-radius: .5rem; }
+.edges > div { border: none; display: block; text-align: center; }
+.edges > div + div { border-inline-start: 1px solid var(--juno-border); }
+.edges dt { font-size: .8rem; }
+.edges dd { text-align: center; font-size: 1.125rem; }
+section button.juno-btn { inline-size: 100%; margin-block-start: .875rem; }
+section p:not(:empty) { margin-block-start: .875rem; }
+#result { color: var(--juno-active); }
+ol { padding-inline-start: 1.25rem; }
+li + li { margin-block-start: .5rem; }
+footer { border-block-start: 1px solid var(--juno-border); }
+form { display: flex; gap: .5rem; }
+form .juno-input { font-size: max(16px, 1rem); flex: 1 1 auto; }
+form .juno-btn { flex: none; white-space: nowrap; }
+form .juno-btn, form .juno-input, section button.juno-btn { min-block-size: 44px; }
+/* Measure the browser's actual values in an isolated, zero-sized box. */
+#probes { position: absolute; inset: 0 auto auto 0; overflow: hidden; inline-size: 0; block-size: 0; visibility: hidden; pointer-events: none; }
+#probes i { display: block; }
+#probes i:nth-child(1) { block-size: 100vh; }
+#probes i:nth-child(2) { block-size: 100svh; }
+#probes i:nth-child(3) { block-size: 100lvh; }
+#probes i:nth-child(4) { block-size: 100dvh; }
+#probes::after { content: ""; position:absolute; padding:env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+@media (height < 500px) {
+  body.juno-frame--screen > :is(header.juno-frame__header,footer.juno-frame__footer) { padding-block: .25rem; }
+  header h1 { min-block-size: 1.75rem; }
+}
+
+#rotation .juno-seg { display: flex; }
+#rotation .juno-seg__opt { min-block-size:44px; flex:1; padding-inline:.25rem; }
+.juno-orientation__prompt { color:var(--juno-caution); }
+.juno-orientation__content { color:var(--juno-nominal); }
+main:focus-visible { outline-offset:-2px; }
+
+#shortfall { color:var(--juno-caution); }
+
+#edge-check { margin-block-start: 1rem; }
+#edge-check .juno-line { flex-wrap: wrap; gap: .5rem; }
+#extra { color: var(--juno-active); font-family: var(--juno-font-family-mono); }
+#clearance { display: block; inline-size: 100%; block-size: 44px; margin: 0; accent-color: var(--juno-active); }
+#edge-help:not(:empty) { margin-block-start: 0; }

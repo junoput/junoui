@@ -1,0 +1,46 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  Component — Data readout tile
+ *  Usage:
+ *    <div class="juno-readout juno--nominal">
+ *      <span class="juno-readout__label">N1</span>
+ *      <span class="juno-readout__value">89.3</span>
+ *      <span class="juno-readout__unit">%</span>
+ *    </div>
+ *  The value takes --juno-role; default role is the neutral data color.
+ * ════════════════════════════════════════════════════════════════════ */
+
+.juno-readout {
+  --juno-role: var(--juno-data);
+
+  display: flex;
+  flex-direction: column;
+  background: var(--juno-s2);
+  border-radius: var(--juno-radius-panel);
+  padding: var(--juno-space-20) var(--juno-space-16);
+}
+
+.juno-readout--alert { border: var(--juno-border-width-1) solid var(--juno-role); }
+
+.juno-readout__label {
+  font-size: var(--juno-font-size-14);
+  font-weight: var(--juno-font-weight-medium);
+  color: var(--juno-label);
+  margin-block-end: var(--juno-space-8);
+}
+
+.juno-readout__value {
+  font-family: var(--juno-font-family-sans);
+  font-weight: var(--juno-font-weight-semibold);
+  font-size: var(--juno-font-size-32);
+  letter-spacing: var(--juno-font-tracking-heading);
+  overflow-wrap: anywhere;
+  line-height: var(--juno-font-lineHeight-none);
+  color: var(--juno-role, var(--juno-data));
+  font-variant-numeric: tabular-nums;
+}
+
+.juno-readout__unit {
+  font-size: var(--juno-font-size-13);
+  color: var(--juno-label);
+  margin-block-start: var(--juno-space-4);
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Overlays · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Overlays</h1>
+        <p>Keep small actions near their trigger. Save dialogs for decisions that need attention.</p>
+      </header>
+
+      <section class="sample" id="dialogs">
+        <header><h2>Dialogs</h2></header>
+        <p>On phones, the same dialog opens as a bottom sheet. Press Escape to cancel.</p>
+        <div class="sample__face sample__face--tight">
+          <button type="button" class="juno-btn" data-open="ov-modal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-export"/></svg> Share project</button>
+          <button type="button" class="juno-btn juno-btn--ghost" data-open="ov-modal-danger"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-trash"/></svg> Discard changes</button>
+          <dialog class="juno-modal" id="ov-modal" aria-labelledby="ov-modal-title" aria-describedby="ov-modal-description">
+            <form method="dialog" class="juno-modal__body">
+              <h2 id="ov-modal-title" class="juno-modal__title">Share with your team?</h2>
+              <p id="ov-modal-description" class="juno-modal__text">Everyone on your team will be able to view this sample project.</p>
+              <div class="juno-modal__foot">
+                <button class="juno-btn juno-btn--ghost" value="cancel">Cancel</button>
+                <button class="juno-btn" value="confirm">Share project</button>
+              </div>
+            </form>
+          </dialog>
+          <dialog class="juno-modal" id="ov-modal-danger" aria-labelledby="ov-modal-danger-title" aria-describedby="ov-modal-danger-description">
+            <form method="dialog" class="juno-modal__body">
+              <h2 id="ov-modal-danger-title" class="juno-modal__title">Discard changes?</h2>
+              <p id="ov-modal-danger-description" class="juno-modal__text">This returns the example to its last saved version.</p>
+              <div class="juno-modal__foot">
+                <button class="juno-btn juno-btn--ghost" value="cancel" autofocus>Cancel</button>
+                <button class="juno-btn juno--warning" value="confirm">Discard changes</button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+      </section>
+
+      <section class="sample" id="actions">
+        <header><h2>Popover and menu</h2></header>
+        <p>Click outside or press Escape to close. Tab moves through the available actions.</p>
+        <div class="sample__face sample__face--tight">
+          <button type="button" class="juno-btn juno-btn--ghost" popovertarget="ov-pop"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-sliders-horizontal"/></svg> Preferences</button>
+          <div class="juno-popover" popover id="ov-pop" role="dialog" aria-label="Preferences">
+            <div class="juno-stack">
+              <label class="juno-switch">
+                <input class="juno-switch__input" type="checkbox" role="switch" checked>
+                <span class="juno-switch__track"></span>
+                Auto-save
+              </label>
+              <label class="juno-switch">
+                <input class="juno-switch__input" type="checkbox" role="switch">
+                <span class="juno-switch__track"></span>
+                Comments
+              </label>
+              <button type="button" class="juno-btn juno-btn--sm" popovertarget="ov-pop" popovertargetaction="hide">Done</button>
+            </div>
+          </div>
+          <button type="button" class="juno-btn juno-btn--ghost" popovertarget="ov-menu">Actions <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-down"/></svg></button>
+          <ul class="juno-menu" id="ov-menu" popover aria-label="Actions">
+            <li><button type="button" class="juno-menu__item" popovertarget="ov-menu" popovertargetaction="hide" data-demo="copy-link"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-link"/></svg> Copy link</button></li>
+            <li><a class="juno-menu__item" href="./styles.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg> Compare styles</a></li>
+            <li class="juno-menu__sep" role="separator"></li>
+            <li><a class="juno-menu__item" href="../dist/junoui-starter.zip" download><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg> Download starter</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="sample" id="drawers">
+        <header><h2>Drawers and sheets</h2></header>
+        <p>Use a side panel for a longer task and a sheet for a short choice.</p>
+        <div class="sample__face sample__face--tight">
+          <button type="button" class="juno-btn juno-btn--ghost" data-open="ov-drawer-start"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-sidebar"/></svg> Navigation</button>
+          <button type="button" class="juno-btn juno-btn--ghost" data-open="ov-drawer-end"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-gear"/></svg> Settings</button>
+          <button type="button" class="juno-btn juno-btn--ghost" data-open="ov-drawer-bottom"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-rows-plus-bottom"/></svg> Sheet</button>
+          <dialog id="ov-drawer-start" class="juno-modal juno-drawer juno-drawer--start" aria-labelledby="title-start">
+            <div class="juno-modal__head">
+              <h2 class="juno-modal__title" id="title-start" style="margin:0">Navigation</h2>
+              <form method="dialog"><button class="juno-modal__close" aria-label="Close Navigation"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-x"/></svg></button></form>
+            </div>
+            <div class="juno-modal__body">
+              <nav class="juno-stack" aria-label="Design library">
+                <a class="juno-menu__item" href="./index.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-squares-four"/></svg> Components</a>
+                <a class="juno-menu__item" href="./foundations.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-stack"/></svg> Foundations</a>
+                <a class="juno-menu__item" href="./icons.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-shapes"/></svg> Icons</a>
+                <a class="juno-menu__item" href="./styles.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg> Styles</a>
+                <a class="juno-menu__item" href="./starter.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg> Starter</a>
+              </nav>
+            </div>
+          </dialog>
+          <dialog id="ov-drawer-end" class="juno-modal juno-drawer" aria-labelledby="title-end">
+            <div class="juno-modal__head">
+              <h2 class="juno-modal__title" id="title-end" style="margin:0">Settings</h2>
+              <form method="dialog"><button class="juno-modal__close" aria-label="Close Settings"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-x"/></svg></button></form>
+            </div>
+            <div class="juno-modal__body">
+              <div class="juno-stack">
+                <label class="juno-switch">
+                <input class="juno-switch__input" type="checkbox" role="switch" checked>
+                <span class="juno-switch__track"></span>
+                Show previews
+              </label>
+                <label class="juno-switch">
+                <input class="juno-switch__input" type="checkbox" role="switch">
+                <span class="juno-switch__track"></span>
+                Play sound
+              </label>
+                <label class="juno-switch">
+                <input class="juno-switch__input" type="checkbox" role="switch" checked>
+                <span class="juno-switch__track"></span>
+                Save originals
+              </label>
+              </div>
+            </div>
+          </dialog>
+          <dialog id="ov-drawer-bottom" class="juno-modal juno-drawer juno-drawer--bottom" aria-labelledby="title-bottom" style="--juno-sheet-h:auto">
+            <div class="juno-modal__head">
+              <h2 class="juno-modal__title" id="title-bottom" style="margin:0">Get the starter</h2>
+              <form method="dialog"><button class="juno-modal__close" aria-label="Close Get the starter"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-x"/></svg></button></form>
+            </div>
+            <div class="juno-modal__body">
+              <div class="juno-stack">
+                <p class="juno-modal__text">Open the interactive preview or download the files to work offline.</p>
+                <div class="juno-cluster">
+                  <a class="juno-btn" href="./starter.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg> Open starter</a>
+                  <a class="juno-btn juno-btn--ghost" href="../dist/junoui-starter.zip" download><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg> Download ZIP</a>
+                </div>
+              </div>
+            </div>
+          </dialog>
+        </div>
+      </section>
+
+      <section class="sample" id="tooltips">
+        <header><h2>Tooltips</h2></header>
+        <p>Hover or focus a control. Keep essential instructions visible outside the tooltip.</p>
+        <div class="sample__face sample__face--tight">
+          <span class="juno-tooltip">
+            <button type="button" class="juno-btn juno-btn--ghost juno-btn--icon" aria-label="Copy link" aria-describedby="tip-0" data-demo="copy-link"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-link"/></svg></button>
+            <span class="juno-tooltip__bubble" role="tooltip" id="tip-0">Copy link<span class="juno-tooltip__arrow"></span></span>
+          </span>
+          <span class="juno-tooltip">
+            <button type="button" class="juno-btn juno-btn--ghost juno-btn--icon" aria-label="Favorite" aria-describedby="tip-1" aria-pressed="false" data-demo="favorite"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-heart"/></svg></button>
+            <span class="juno-tooltip__bubble juno-tooltip__bubble--bottom" role="tooltip" id="tip-1">Favorite<span class="juno-tooltip__arrow"></span></span>
+          </span>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./examples.js"></script>
+</body>
+</html>

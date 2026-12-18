@@ -1,0 +1,182 @@
+/* The underlying page never scrolls. Each view has a single axis. */
+body { --juno-frame-gap: .625rem; }
+header { display:grid; align-items:center; gap:.5rem; grid-template-columns:auto minmax(0,1fr) auto; }
+header h1 { min-block-size:44px; display:flex; justify-content:center; flex-direction:column; margin:0; text-align:center; justify-self:center; max-inline-size:100%; pointer-events:none; }
+header h1 span, header small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+#viewer, #grid { block-size:100%; }
+#viewer > button, #grid > button, #strip > button {
+  position:relative;
+  padding:0;
+  margin:0;
+  overflow:hidden;
+}
+#viewer > button { block-size:100%; }
+#viewer img, #grid img, #strip img, noscript img {
+  display:block;
+  inline-size:100%;
+  block-size:100%;
+  object-fit:cover;
+}
+/* Fit is the unoccluded composition. Keep the whole image away from
+   the notch, the system blur and the home indicator in either orientation. */
+#viewer.fit {
+  position:absolute;
+  inset:var(--juno-frame-top,0px) var(--juno-safe-right,env(safe-area-inset-right,0px)) var(--juno-frame-bottom,0px) var(--juno-safe-left,env(safe-area-inset-left,0px));
+  inline-size:auto;
+  block-size:auto;
+}
+#viewer.fit img { object-fit:contain; object-position:center !important; }
+
+#grid {
+  display:grid;
+  --columns:2;
+  --ratio:.75;
+  grid-template-columns:repeat(var(--columns),minmax(0,1fr));
+  grid-auto-rows:calc((100cqi - (var(--columns) - 1) * 3px) / var(--columns) / var(--ratio));
+  align-content:start;
+  gap:3px;
+  overflow:hidden auto;
+  overscroll-behavior:contain;
+  --grid-top:calc(4.25rem + var(--juno-frame-top,0px));
+  --grid-bottom:calc(5.25rem + var(--juno-frame-bottom,0px));
+  padding-block:var(--grid-top) var(--grid-bottom);
+  scroll-padding-block:var(--grid-top) var(--grid-bottom);
+}
+#grid > button { inline-size:100%; block-size:100%; }
+#grid .juno-icon { position:absolute; inset-block-end:.625rem; inset-inline-start:.625rem; }
+#empty { position:absolute; inset:0; display:grid; align-items:center; text-align:center; margin:auto; max-inline-size:28ch; padding:1rem; }
+footer { display:flex; flex-direction:column; gap:1rem; align-items:center; }
+.controls,.filters { display:flex; align-items:center; justify-content:center; gap:clamp(0px,2.2vw,14px); padding:.25rem; max-inline-size:100%; }
+.filters { gap:.25rem; }
+.tool,.filters button { margin:0; padding:0; display:inline-flex; align-items:center; justify-content:center; min-inline-size:44px; min-block-size:44px; gap:.375rem; }
+.filters button { padding-inline:1rem; }
+#strip {
+  max-inline-size:100%;
+  display:flex;
+  gap:3px;
+  padding:3px;
+  overflow:auto hidden;
+  scrollbar-width:none;
+  overscroll-behavior-x:contain;
+}
+#strip::-webkit-scrollbar { display:none; }
+#strip > button { flex:0 0 44px; block-size:48px; }
+#details dl, #details dd { margin:0; }
+#details .juno-line { flex-wrap:wrap; }
+#details .juno-line + .juno-line { margin-block-start:.5rem; }
+#details .juno-line .juno-btn { min-block-size:44px; }
+.notice { position:absolute; inset-inline:0; margin:auto; inset-block-start:50%; width:fit-content; max-width:85%; padding:.625rem 1rem; pointer-events:none; }
+@media (width >= 600px) { #grid { --columns:3; --ratio:.9; } }
+@media (height < 510px) {
+  #strip { display:none; }
+  #grid { --columns:4; --ratio:1; }
+}
+@media (height >= 511px) and (width >= 950px) {
+  #grid { --columns:4; --ratio:1.33; }
+  #strip > button { flex-basis:54px; block-size:56px; }
+}
+
+/* Touch ownership stays inside the viewer. The details dialog and
+   regular document content still allow browser magnification. */
+#viewer, #strip { touch-action:pan-x; }
+#grid { touch-action:pan-y; }
+header, footer { touch-action:pan-x pan-y; }
+#viewer[data-zoomed] { touch-action:none; overflow-x:hidden; }
+#viewer img[data-zoomed] {
+  position:absolute;
+  top:0;
+  left:0;
+  max-inline-size:none;
+  max-block-size:none;
+  transform-origin:0 0;
+}
+#viewer img, #strip img, #grid img { user-select:none; -webkit-touch-callout:none; }
+#details .juno-switch { min-block-size:44px; }
+#number, #title { unicode-bidi:plaintext; }
+#prev:dir(rtl) svg, #next:dir(rtl) svg { transform:scaleX(-1); }
+
+/* The two left actions bookend a vertical filmstrip. The image and the
+   swipe surface stay full size, including when the controls are hidden. */
+@media (orientation:landscape) and (width >= 480px) and ((height <= 560px) or (pointer:coarse)) {
+  body.juno-frame--side-rail > header.juno-frame__header {
+    inset-block:0;
+    padding-block-end:calc(.5rem + var(--juno-frame-bottom,0px));
+    grid-template-columns:52px minmax(0,1fr) 52px;
+    grid-template-rows:44px minmax(0,1fr) 44px;
+    justify-items:center;
+  }
+  header .tool { inline-size:44px; }
+  header h1 { flex-direction:row; align-items:center; gap:.625rem; min-block-size:36px; }
+  header small { flex:none; }
+  #add { grid-area:3 / 1; }
+  #strip {
+    display:flex;
+    flex:none;
+    inline-size:48px;
+    margin-inline:2px;
+    max-block-size:calc(100% - 104px);
+    /* Show complete 44px thumbnails with 2px gutters. */
+    max-block-size:calc(round(down, 100% - 106px, 46px) + 2px);
+    align-items:center;
+    padding:2px;
+    gap:2px;
+    overflow:hidden auto;
+    touch-action:pan-y;
+    overscroll-behavior:contain;
+    scroll-snap-type:y mandatory;
+  }
+  #strip > button { flex:0 0 44px; inline-size:44px; block-size:44px; scroll-snap-align:start; }
+  .controls, .filters {
+    margin-inline-start:auto;
+    flex-direction:column;
+    padding:4px;
+    max-block-size:100%;
+    overflow:auto;
+    scrollbar-width:none;
+    overscroll-behavior:contain;
+  }
+  .controls { gap:10px; }
+  .controls button { inline-size:44px; }
+  .filters button { flex-direction:column; gap:.25rem; min-block-size:62px; padding:.375rem; inline-size:5rem; }
+  #grid {
+    --columns:3;
+    --grid-top:calc(3.75rem + var(--juno-frame-top,0px));
+    --grid-bottom:calc(.5rem + var(--juno-frame-bottom,0px));
+    --grid-start:calc(5rem + var(--juno-safe-left,env(safe-area-inset-left,0px)));
+    --grid-end:calc(7.5rem + var(--juno-safe-right,env(safe-area-inset-right,0px)));
+    padding-inline:var(--grid-start) var(--grid-end);
+    /* Set the row height explicitly. With two short rows WebKit can
+       shrink an auto track below its tile's preferred aspect ratio and
+       paint the next tile over it. Larger libraries can scroll. */
+    --tile-width:calc((100cqi - var(--grid-start) - var(--grid-end) - (var(--columns) - 1) * 3px) / var(--columns));
+    grid-auto-rows:clamp(64px, var(--tile-width) / 1.1, (100% - 3px) / 2);
+    align-content:safe center;
+  }
+  #grid:dir(rtl) {
+    --grid-start:calc(5rem + var(--juno-safe-right,env(safe-area-inset-right,0px)));
+    --grid-end:calc(7.5rem + var(--juno-safe-left,env(safe-area-inset-left,0px)));
+  }
+  #empty { max-inline-size:min(28ch,40%); }
+  @container (width >= 780px) {
+    #grid { --columns:4; }
+  }
+  @container (width >= 1000px) {
+    #grid { --columns:5; }
+  }
+}
+/* In Safari with its toolbar expanded, preserve 44px targets even if
+   five of them cannot stack. Keep the Library button available. */
+@container juno-rail (height < 270px) {
+  .controls { gap:4px; }
+}
+@container juno-rail (height < 246px) {
+  .controls { gap:0; }
+}
+@container juno-rail (height < 230px) {
+  .controls { display:grid; grid-template-columns:repeat(2,44px); gap:2px; }
+  #next { grid-column:2; grid-row:1; }
+  #info { grid-column:1 / -1; justify-self:center; }
+}
+@container juno-rail (height < 158px) {
+  #strip { display:none; }
+}

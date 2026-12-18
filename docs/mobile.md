@@ -1,0 +1,206 @@
+# Mobile web apps
+
+Choose the surface first. Keep the same HTML, focus order and event handlers when you change from Ink to Orbit.
+
+| Start with                                                                                            | Use it for                                    | What moves                                              |
+| ----------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------- |
+| [Flight log](https://junoput.github.io/junoui/themes/showcase/starter/mobile/)                        | Lists, dashboards, settings and forms         | One content pane between two bars                       |
+| [Photos with system bar](https://junoput.github.io/junoui/themes/showcase/starter/photos/system.html) | High controls, clear text                     | Image starts below the clock                            |
+| [Edge-to-edge Photos](https://junoput.github.io/junoui/themes/showcase/starter/photos/)               | Full-screen photos, maps and video            | Media behind independent controls                       |
+| [Fit](https://junoput.github.io/junoui/themes/showcase/device/fit/)                                   | Checking a real browser or Home Screen window | A scroll test, a keyboard probe and a rotation exercise |
+| `.juno-frame` alone                                                                                   | An article, checkout or long form             | The document, including normal browser zoom             |
+
+The [starter ZIP](https://junoput.github.io/junoui/dist/junoui-starter.zip) includes Flight log and both ways to launch Photos. Fit lives in the junoui checkout so you can test a device before choosing a layout. See [iPhone testing](./research/iphone.md) for the measurements.
+
+![The Flight log in Orbit and Ink flanking the Photos viewer](./mobile-preview.jpg)
+
+## 1. Set up the document
+
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<link rel="manifest" href="./manifest.webmanifest" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<link rel="stylesheet" href="./scaffold.css" />
+```
+
+Use `@junoput01/junoui/scaffold` in a bundler. The optional `@junoput01/junoui/themes` and `@junoput01/junoui/themes/fonts.css` add the design. The examples use relative paths so a downloaded starter can live in a subdirectory.
+
+Use [WebKit’s safe-area variables](https://webkit.org/blog/7929/designing-websites-for-iphone-x/) to protect controls. Each is a physical edge. A notch on the left stays on the left when you change the reading direction. Zero is valid. The browser may already have reserved the space. Keep the visual surface and the interactive area separate.
+
+## 2. Keep actions stationary
+
+```html
+<body class="juno-frame juno-frame--screen" data-juno-viewport>
+  <header class="juno-frame__header">
+    <h1>Flight log</h1>
+  </header>
+  <main class="juno-frame__main" tabindex="0" aria-label="Flight details">
+    <!-- Long content scrolls here -->
+  </main>
+  <footer class="juno-frame__footer">
+    <nav aria-label="Main">
+      <a href="#flight" aria-current="page">Flight</a>
+      <a href="#notes">Notes</a>
+    </nav>
+  </footer>
+  <script src="./viewport.js"></script>
+</body>
+```
+
+- Put the screen class directly on `body`. Keep both bars as siblings of `main`. The frame reserves the safe areas and lets the content shrink and scroll. Avoid adding more safe-area padding to a nested toolbar.
+- Give flexible children `min-inline-size: 0`. Wrap long labels. Constrain wide tables and filmstrips to their own horizontal scroll region. Avoid viewport-wide children that ignore the parent's padding.
+- Use `100dvh` to track the [current viewport](https://webkit.org/blog/12445/new-webkit-features-in-safari-15-4/). On the 11 Pro, `100vh` exceeded the visible Safari tab by 40 CSS pixels at rest.
+- The optional [Visual Viewport](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) helper runs only on a screen marked `data-juno-viewport`. In npm, import `@junoput01/junoui/viewport` once. It fits the frame while editing, follows keyboard dismissal and leaves the browser in charge during page zoom. Use a readable input size, at least 16 CSS pixels on touch in these examples.
+- Give the scrolling pane a name and keyboard focus when users need to scroll it independently. Keep source order meaningful. Use native buttons, labels and links, avoid positive `tabindex`, and restore focus after dialogs. Verify visible focus in every theme. See [accessibility](./accessibility.md).
+
+### Existing shells and dialog portals
+
+For an app with its own layout, bind the visible rectangle to the nearest common ancestor of the app and its overlays. The default is `document.documentElement`, so a portal under `body` receives the same values as the app. Pass an element to restrict inheritance to that subtree.
+
+```js
+import { bindViewport } from '@junoput01/junoui/visual-viewport';
+
+const release = bindViewport();
+// Call release() on unmount.
+```
+
+```css
+.app-shell,
+.dialog-stage {
+  position: fixed;
+  inset-inline: 0;
+  top: var(--juno-viewport-offset, 0px);
+  height: 100vh;
+  height: var(--juno-viewport-height, 100dvh);
+}
+```
+
+Apply these rules to each **independent** fixed root. A dialog inside an already adjusted shell needs the offset only once. Leave scrolling, safe-area padding and focus management with the app. Use this helper **or** the automatic `/viewport` frame helper for a given shell.
+
+The optional ES module has no CSS or frame dependency. It coalesces resize and scroll events, skips unchanged values, shares listeners between subscribers on the same root and releases its overrides during page zoom. The last cleanup restores previous inline values. Without a visual viewport or DOM the CSS fallbacks apply. The [starter ZIP](https://junoput.github.io/junoui/dist/junoui-starter.zip) includes `visual-viewport.js` and its type declarations. Use a module import from a served page. The viewport module is available from version 0.11.
+
+By default `bindViewport()` only measures. To reveal an obscured field in a scrollable form when it gains focus or the keyboard changes height, opt in at mount.
+
+```js
+const release = bindViewport(document.documentElement, {
+  revealFocus: true,
+  keyboardAttribute: 'data-juno-keyboard',
+});
+```
+
+Both options work independently. Give the form pane `overflow-y: auto` and room to shrink. The helper scrolls only panes inside the bound root. A manual scroll or an offset change alone leaves the field where you put it. The optional attribute marks the root when an editable field has focus and the visible window shrinks at normal scale. Treat this as a layout hint, since browsers do not identify every keyboard.
+
+For a small button in a photo tile, use `data-juno-hit-corner="top-end"` or `"bottom-start"`. All four combinations of top or bottom with logical start or end work in either text direction. On touchscreens the scaffold uses the button’s `::before` to extend its target to 44 × 44 CSS pixels inside the tile. Set `--juno-hit-inset: 3px` if the button’s padding edge sits 3px from both edges. Keep the button’s overflow visible, clip the tile, and leave room for adjacent targets.
+
+## 3. Put a photo behind its controls
+
+The [starter](https://junoput.github.io/junoui/themes/showcase/starter.html) includes the full HTML, CSS and gesture code. For an existing app with the same markup, import `@junoput01/junoui/scaffold` and `@junoput01/junoui/gallery`. Set `class="juno-gallery juno-frame juno-frame--screen juno-frame--bleed juno-frame--side-rail"` on the screen. The scoped gallery CSS uses the starter’s element names and IDs, including `#viewer`, `#grid` and `#strip`. Supply your own gestures or adapt `photos/app.js` from the ZIP. The host controls the status bar.
+
+Add `.juno-frame--bleed` alongside `.juno-frame--screen`. The main region now reaches all four edges. The bars float inside that frame and own the safe-area padding. Their empty space passes touches to the media. Only their children intercept taps.
+
+```html
+<body class="juno-frame juno-frame--screen juno-frame--bleed">
+  <header class="juno-frame__header">
+    <a href="./library.html">Library</a>
+  </header>
+  <main class="juno-frame__main" aria-label="Photos">
+    <div class="juno-pager" role="group" aria-label="Album" tabindex="0">
+      <img src="./first.jpg" alt="Clouds below the summit" />
+      <img src="./second.jpg" alt="A wave breaking on a beach" />
+    </div>
+  </main>
+  <footer class="juno-frame__footer">
+    <button type="button" aria-pressed="false">Favorite</button>
+  </footer>
+</body>
+```
+
+```css
+.juno-pager img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+```
+
+This snippet shows geometry. The starter's `photos/app.js` implements selection, button actions and gestures.
+
+| Action                                                     | Result                                                                         |
+| ---------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Swipe at normal size, use the arrows or select a thumbnail | Change image                                                                   |
+| Single tap on an image                                     | Show or hide the controls                                                      |
+| Pinch or double-tap an image                               | Change the image scale around the touched point                                |
+| Drag or press an arrow key while enlarged                  | Pan the selected image                                                         |
+| Tap Reset zoom, press `0` or Escape                        | Restore the original scale                                                     |
+| Select Fit whole photo                                     | See the uncropped image inside the clear area, or fill the screen again        |
+| Open Photo details                                         | Zoom with a button, change the pinch preference, save a copy or compare styles |
+
+The reusable pager uses native scroll snap. Only the Photos example takes over pinch gestures. It transforms the selected image inside its clipped slide. The controls are siblings, so they retain their position and hit area. The grid has a vertical scroller and the filmstrip a horizontal one. A control that is already selected stays selected through a style change.
+
+The frame uses [`touch-action: manipulation`](https://webkit.org/blog/5610/more-responsive-tapping-on-ios/) for immediate taps. It preserves pinch zoom for normal text. Avoid disabling zoom in the viewport meta tag or intercepting all touch events on the document. Keep [single-pointer alternatives](https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html) for gesture-only features.
+
+### Choose the status bar before installation
+
+[Compare the installed top edges](./research/status-bar.jpg) on the iPhone 17 Pro simulator. On the physical 11 Pro, the system bar kept the controls sharp **24 CSS pixels higher**. That came with a solid strip behind the clock. If the image needs to reach the very top, allow space for the system fade.
+
+**For a sharp header close to the clock**, open [`photos/system.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/system.html) in Safari and install it as **Juno Clear**. It omits the status-bar override. The clock has its own strip, with the buttons starting 8 CSS pixels below it at the default text size. A fixed surface supplies a solid background for the system to extend. The example matches it to the top edge of the selected sample photo. Local files, the library and Fit use a neutral background. Choose a solid `theme_color` close to your opening image in `photos/system.webmanifest`. The build uses it as the initial edge colour while the first image loads. [Independent tests](https://github.com/rexdotsh/ios-pwa-top-blur) describe how iOS samples a fixed surface. The exact result depends on WebKit. Flight log also leaves the status bar to iOS.
+
+**For an image behind the clock**, install [`photos/index.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/) as **Juno Photos**. The two launch pages share one source, layout and app code. `npm run build:themes` generates `system.html` from `index.html`. Use the separate launch URLs and manifests when comparing the icons. The Home Screen can retain an earlier choice after a page reload.
+
+Photos in edge-to-edge mode and Fit use this [Apple-specific status bar setting](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html).
+
+```html
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+```
+
+Use that setting only if extending media behind the clock is important. [WebKit considers this mode deprecated](https://bugs.webkit.org/show_bug.cgi?id=317153#c2), and the effect varies between iOS releases. The supported system status bar is the safer default for a form or dashboard. Test a fresh icon when you change modes.
+
+A [report for iOS 27.2.1](https://bugs.webkit.org/show_bug.cgi?id=301994#c20) describes system blur extending below the safe inset. In a translucent portrait window the frame adds up to 1.5rem of clearance above controls. This is a tunable design margin. Override `--juno-status-clearance` on the frame if testing suggests a different value. The extra clearance drops to zero when the reported top inset is zero. Setting the margin to zero raises the controls into the system effect. A page cannot reliably turn off the blur over an image behind the clock. For inspection use **Fit whole photo** and tap once to hide controls.
+
+On affected translucent portrait installs, the scaffold sizes the document to `min(100lvh, 100dvh + env(safe-area-inset-top, 0px))`. This let WebKit expose the missing area on both tested screens. The body still follows the dynamic height. The correction is confined to the standalone screen frame. Avoid hard-coded device offsets and leave ordinary Safari tabs alone. See [the before and after readings](./research/iphone.md).
+
+## 4. Let the app respond to rotation
+
+### Reuse the controls in landscape
+
+[Rotate the live examples](https://junoput.github.io/junoui/themes/showcase/landscape.html) with the iPhone 11 Pro and 17 Pro profiles. Pick a different photo, check a task or start a note before rotating. The preview loads the real starters and simulates device insets. Use a real Home Screen install to judge system overlays and gestures.
+
+![Landscape examples with simulated iPhone 11 Pro insets. Photos has a vertical filmstrip and right-hand controls. Flight log has a navigation column beside the route and trip details.](./landscape-preview.jpg)
+
+Add `.juno-frame--side-rail` to the screen frame in section 2. Keep the existing header, main, footer and focus order. The layout switches in landscape at widths of at least 480 CSS pixels when the height is at most 560 pixels or the primary pointer is coarse. This includes short browser windows and touch tablets. A tall desktop keeps the usual layout. The modifier is optional and works across themes.
+
+- **Flight log** uses the footer as a leading navigation column. A direct `nav` stacks vertically. The rail width defaults to `5.75rem` and accepts `--juno-frame-rail-width`. If vertical space runs out, the rail can scroll independently. Keep the main content in its own pane.
+- **Photos** adds `.juno-frame--bleed`. The footer becomes a transparent overlay that separates two groups. The thumbnail rail scrolls vertically. Actions sit on the other side, leaving the middle open for a horizontal swipe. The photo still reaches every edge. Keep the first and last header buttons clear of the rail.
+- **Both layouts** keep physical left and right insets on their own edges when content direction changes. Use logical properties for navigation and labels. The examples keep touch targets at least 44 × 44 CSS pixels. Use `@container juno-rail (height < 230px)` to adapt the contents of a short rail, such as arranging photo actions in two columns.
+
+### When one orientation is essential
+
+Start with `"orientation": "any"`. When a workflow needs a particular shape, the [web app manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/orientation) can request `"portrait"` or `"landscape"`. A supporting browser may also accept [`screen.orientation.lock()`](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock) after a user action, sometimes only in full screen. Feature-detect both lock and unlock, handle rejection and release the lock when leaving the task.
+
+The tested iPhone offered neither method in Safari or the installed app. CSS can display a prompt without changing the device orientation. Fit demonstrates the fallback with an **Either** control outside the guarded region.
+
+```html
+<section class="juno-orientation" data-juno-orientation="landscape">
+  <p class="juno-orientation__prompt">Turn your phone to see the wide view.</p>
+  <div class="juno-orientation__content">Wide view</div>
+</section>
+```
+
+The guard responds to the viewport's aspect ratio. It keeps the task in the DOM. Set the attribute to `any` or remove it to show the content again. Provide a usable alternative for mounted devices. [WCAG orientation guidance](https://www.w3.org/WAI/WCAG22/Understanding/orientation.html) allows restricting a view only when the orientation is essential. A web app cannot promise a hard lock on every iPhone.
+
+## 5. Test the actual icon
+
+1. From a checkout run `npm ci` and `npm run phone` on a trusted LAN. If there are multiple interfaces, supply the Mac's private IPv4 address with `npm run phone -- 192.168.1.12`. The preview prints four temporary links. **Screen check** opens Fit, **Photos · edge** opens Juno Photos, **Photos · system** opens Juno Clear and **Flight log** opens the scrolling app. The ordinary `npm run showcase` preview stays on localhost.
+2. Open **Screen check** in Safari. Confirm **Browser**. Run the scroll test, try horizontal swipes, focus the input, dismiss the keyboard and rotate both ways. Check that page offsets, horizontal overflow and bar drift return to zero.
+3. Use [Share → Add to Home Screen](https://support.apple.com/guide/iphone/turn-a-website-into-an-app-iphea86e5236/ios) with **Open as Web App** enabled. Launch the new icon and confirm **Home Screen**. Repeat the sequence. Try a fresh launch in landscape as well as rotating from portrait. Check the edges by eye and tap actual buttons.
+4. In portrait with a positive top inset, **Safe area → Extra space below the clock** moves the Fit header. Compare zero to the default, then find the smallest spacing at which the icon looks sharp. The export records `extraTop` in CSS pixels. The judgement about sharpness is visual. Choose **Use default spacing** when done.
+5. Install the intended example too. Check thumbnail navigation, controls over a bright photo, zoom back to normal, type a note, switch themes and resume after backgrounding. Test with larger text, reduced motion, VoiceOver and the target keyboard. A simulator complements a real phone.
+6. In Fit, **Save measurements** exports up to 50 recent readings. The export omits typed text, images and device identifiers. Record device model, OS, install mode and outcomes alongside it. Keep only small, reviewed samples in [research](./research/iphone.md).
+7. Stop the preview with Ctrl+C. The preview links and their icons are temporary. The read-only server exposes only the listed example assets under a random path. Anyone with the link and network access can load the samples. It uses plain HTTP. Use sample data only.
+
+### Offline and production
+
+For an enduring icon, host the built app at a stable HTTPS address. Use your own manifest name, icons, scope and start URL. [Service workers](https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers) need a secure context, with a localhost exception for development. A phone accessing your Mac by private HTTP address does not get that exception.
+
+The starter examples each register a worker within their own folder. They cache an explicit list of bundled assets and try the network first. Update `sw.js` and its file list when shipping an update. Verify an online launch before testing offline. Use the example storage only for demo data. The viewer uses object URLs for local files and keeps only sample favorite keys and the pinch preference in local storage. The flight log keeps checklist state and notes in that browser.

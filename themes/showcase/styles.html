@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <title>Styles · junoui</title>
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="demo-main">
+    <header class="demo-hero">
+      <h1>Compare styles</h1>
+      <p>Change a setting once to compare the same task across all four styles.</p>
+    </header>
+    <div class="looks"></div>
+    <template id="export-example">
+      <form class="art-form" aria-label="Export image">
+        <div class="art-heading">
+          <h2>Export image</h2>
+          <button class="juno-btn juno-btn--quiet juno-btn--icon juno-btn--sm" type="button" aria-label="Generate new landscape" title="Generate new landscape" data-regenerate>
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrows-clockwise"/></svg>
+          </button>
+        </div>
+        <div class="artwork"></div>
+        <div class="art-caption"><span>Alpine study</span><output name="dimensions">1600 × 720</output></div>
+        <div class="art-control">
+          <span>Format</span>
+          <fieldset class="juno-seg" aria-label="Format">
+            <label class="juno-seg__opt"><input type="radio" name="format" value="png" checked><span>PNG</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="format" value="jpeg"><span>JPG</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="format" value="svg"><span>SVG</span></label>
+          </fieldset>
+        </div>
+        <div class="art-control">
+          <span>Scale</span>
+          <fieldset class="juno-seg" aria-label="Scale">
+            <label class="juno-seg__opt"><input type="radio" name="scale" value="1"><span>1×</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="scale" value="2" checked><span>2×</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="scale" value="4"><span>4×</span></label>
+          </fieldset>
+        </div>
+        <label class="art-control juno-switch">
+          <span>Show sun</span>
+          <input class="juno-switch__input" type="checkbox" role="switch" name="sun" checked>
+          <span class="juno-switch__track"></span>
+        </label>
+        <button class="juno-btn" type="submit">
+          <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg>
+          <span>Download</span>
+        </button>
+        <span role="status" class="juno-sr-only"></span>
+      </form>
+    </template>
+  </main>
+  <script src="./starter/artwork.js"></script>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./styles.js"></script>
+</body>
+</html>

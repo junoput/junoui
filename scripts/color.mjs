@@ -36,3 +36,22 @@ export function oklchToHex(str) {
 
 // Any authored color → hex (#hex passes through, uppercased).
 export const toHex = (v) => (v.startsWith('#') ? v.toUpperCase() : (oklchToHex(v) ?? '#000000'));
+
+// Relative luminance and contrast for the same sRGB output used by the
+// native builds. Compare unrounded ratios at the pass/fail boundary.
+function luminance(color) {
+  const rgb = toHex(color)
+    .slice(1)
+    .match(/../g)
+    .map((byte) => {
+      const c = parseInt(byte, 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+
+export function contrastRatio(foreground, background) {
+  const a = luminance(foreground);
+  const b = luminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}

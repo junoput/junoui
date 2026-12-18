@@ -6,6 +6,14 @@ import { execFileSync } from 'node:child_process';
 
 const MUST_SHIP = [
   'dist/css/juno.css',
+  'dist/css/juno-scaffold.css',
+  'dist/themes/css/juno-scoped.css',
+  'dist/themes/icons/LICENSE.txt',
+  'dist/themes/fonts/Inter-LICENSE',
+  'dist/js/viewport.js',
+  'dist/js/visual-viewport.js',
+  'dist/js/visual-viewport.d.ts',
+  'dist/junoui-starter.zip',
   'dist/css/juno-tokens.css',
   'dist/css/juno-fonts.css',
   'dist/js/tokens.js',

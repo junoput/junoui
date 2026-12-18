@@ -1,0 +1,225 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  Component — Loaders (Arc · Beacon · Linear bar)
+ *
+ *  Indeterminate variants loop on their own (CSS only). Determinate
+ *  variants track real progress: set --juno-progress (0–100) on the
+ *  element, inline or from JS:
+ *      el.style.setProperty('--juno-progress', 63);
+ *  Color comes from --juno-role (default = active).
+ * ════════════════════════════════════════════════════════════════════ */
+
+@keyframes juno-arc-rot   { to { transform: rotate(360deg); } }
+
+@keyframes juno-beacon-pulse { 0% { transform: scale(0.28); opacity: 0.85; } 100% { transform: scale(1); opacity: 0; } }
+
+@keyframes juno-bar-slide { 0% { inset-inline-start: -42%; } 100% { inset-inline-start: 100%; } }
+
+/* ── ARC — circular ring ────────────────────────────────────────────── */
+.juno-arc {
+  --juno-role: var(--juno-active);
+  --juno-arc-size: 76px;
+  --juno-arc-width: 4px;
+
+  position: relative;
+  inline-size: var(--juno-arc-size);
+  block-size: var(--juno-arc-size);
+  border-radius: 50%;
+
+  /* determinate sweep: filled portion = progress */
+  background: conic-gradient(
+    var(--juno-role) calc(var(--juno-progress, 0) * 1%),
+    var(--juno-s3) 0
+  );
+
+  /* punch out the centre to leave a ring */
+  -webkit-mask: radial-gradient(farthest-side, #0000 calc(100% - var(--juno-arc-width)), #000 calc(100% - var(--juno-arc-width)));
+          mask: radial-gradient(farthest-side, #0000 calc(100% - var(--juno-arc-width)), #000 calc(100% - var(--juno-arc-width)));
+}
+
+.juno-arc--indeterminate {
+  background: conic-gradient(var(--juno-role) 0 70%, var(--juno-border) 70%);
+  animation: juno-arc-rot 950ms linear infinite;
+}
+
+/* Retained for existing markup. All indeterminate arcs now rotate smoothly. */
+.juno-arc--smooth.juno-arc--indeterminate {
+  animation-timing-function: linear;
+}
+
+/* Place a readout beside the masked arc in a positioned wrapper. */
+.juno-arc__label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--juno-font-family-mono);
+  font-weight: var(--juno-font-weight-bold);
+  font-size: var(--juno-font-size-13);
+  color: var(--juno-data);
+
+  /* the mask clips the ring, not this label: keep it on a sibling when
+     a value is shown — see loader.md */
+}
+
+/* ── BEACON — radiating pulse ───────────────────────────────────────── */
+.juno-beacon {
+  --juno-role: var(--juno-active);
+  --juno-beacon-size: 76px;
+
+  position: relative;
+  width: var(--juno-beacon-size);
+  height: var(--juno-beacon-size);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.juno-beacon__core {
+  width: 24%;
+  height: 24%;
+  border-radius: 50%;
+  background: var(--juno-role);
+}
+
+/* two pulse rings (staggered) */
+.juno-beacon::before,
+.juno-beacon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--juno-role);
+  animation: juno-beacon-pulse 1.9s ease-out infinite;
+}
+.juno-beacon::after { animation-delay: 0.95s; }
+
+/* determinate: fill grows centre → rim by progress, keeps pulsing + readout */
+.juno-beacon--determinate { --juno-beacon-fill-stop: calc(44% + 0.56% * var(--juno-progress, 0)); }
+
+.juno-beacon--determinate .juno-beacon__core,
+.juno-beacon--determinate::before,
+.juno-beacon--determinate::after { display: none; }
+
+.juno-beacon__track {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--juno-border);
+}
+
+.juno-beacon__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--juno-role);
+  -webkit-mask: radial-gradient(circle closest-side, #0000 0 44%, #000 44% var(--juno-beacon-fill-stop), #0000 var(--juno-beacon-fill-stop));
+          mask: radial-gradient(circle closest-side, #0000 0 44%, #000 44% var(--juno-beacon-fill-stop), #0000 var(--juno-beacon-fill-stop));
+}
+
+.juno-beacon__hub {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 42%; height: 42%;
+  border-radius: 50%;
+  background: var(--juno-s1);
+  border: 1px solid var(--juno-border);
+}
+
+.juno-beacon__label {
+  position: relative;
+  font-family: var(--juno-font-family-mono);
+  font-weight: var(--juno-font-weight-bold);
+  font-size: var(--juno-font-size-13);
+  color: var(--juno-data);
+}
+
+/* ── LINEAR BAR ─────────────────────────────────────────────────────── */
+.juno-bar {
+  --juno-role: var(--juno-active);
+
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: var(--juno-radius-3);
+  background: var(--juno-s2);
+  overflow: hidden;
+}
+
+.juno-bar__fill {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  height: 100%;
+  border-radius: var(--juno-radius-3);
+  background: var(--juno-role);
+  width: calc(var(--juno-progress, 0) * 1%);
+  transition: width var(--juno-motion-duration-quick) linear;
+}
+
+/* indeterminate: a 40% segment slides across */
+.juno-bar--indeterminate .juno-bar__fill {
+  width: 40%;
+  inset-inline-start: -42%;
+  transition: none;
+  animation: juno-bar-slide 1.3s ease-in-out infinite;
+}
+
+/* Small indicators for work of unknown length. */
+.juno-spinner,
+.juno-dots {
+  --juno-role: var(--juno-active);
+
+  display: inline-block;
+  flex-shrink: 0;
+  color: var(--juno-role);
+}
+
+.juno-spinner {
+  inline-size: 2.25em;
+  block-size: 2.25em;
+  border-radius: 50%;
+  background: conic-gradient(transparent, currentcolor);
+  mask: repeating-conic-gradient(#000 0deg 10deg, transparent 10deg 30deg), radial-gradient(closest-side, transparent 55%, #000 57%);
+  mask-composite: intersect;
+  animation: juno-arc-rot 1s steps(12) infinite;
+}
+
+.juno-dots,
+.juno-dots::before,
+.juno-dots::after {
+  border-radius: 50%;
+  inline-size: 0.48em;
+  block-size: 0.48em;
+  background-color: currentcolor;
+  animation: juno-dots-pulse 1.3s ease-in-out infinite;
+}
+
+.juno-dots { position: relative; margin-inline: 0.82em; animation-delay: -0.8s; }
+
+.juno-dots::before,
+.juno-dots::after { content: ''; position: absolute; inset-block-start: 0; }
+
+.juno-dots::before { inset-inline-end: 0.82em; animation-delay: -1s; }
+.juno-dots::after { inset-inline-start: 0.82em; animation-delay: -0.6s; }
+
+@keyframes juno-dots-pulse {
+  0%, 65%, 100% { opacity: 0.32; }
+  30% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .juno-bar--indeterminate .juno-bar__fill { animation: none; inset-inline-start: 30%; }
+}
+
+@media (forced-colors: active) {
+  .juno-arc, .juno-spinner, .juno-dots, .juno-beacon, .juno-bar {
+    forced-color-adjust: none;
+
+    --juno-role: CanvasText;
+    --juno-s2: GrayText;
+    --juno-s3: GrayText;
+    --juno-border: GrayText;
+  }
+}

@@ -1,0 +1,18 @@
+/* Local composition only. Styles for controls live in the replaceable theme. */
+.juno-frame { --juno-frame-width: 68rem; }
+.juno-frame__header { padding-block-end: 0; }
+.juno-frame__header h1 { display: inline-flex; align-items: center; gap: 0.6rem; }
+.juno-frame__header svg, button svg { vertical-align: middle; }
+.juno-frame__main { padding-block-start: 1.5rem; }
+#art { display: block; inline-size: 100%; block-size: auto; border-radius: var(--juno-radius-panel, 0); }
+.juno-frame__main .juno-card__body { gap: 1.25rem; }
+#export-form fieldset { display: flex; flex-wrap: wrap; gap: 0.2rem; inline-size: min(100%, 12rem); }
+#export-form .juno-seg__opt input + span { padding-inline: .4rem; }
+#export-form .juno-switch { display: flex; }
+#export-form .juno-field { display: flex; flex-direction: column; gap: .375rem; }
+#export-form fieldset label { flex: 1; white-space: nowrap; }
+#export-form :where(.juno-line) { gap: 0.5rem; }
+#export-form .juno-actions { gap: 0.5rem; }
+#export-form [type='submit'] { flex: 1; }
+#export-form [role='status']:empty { display: none; }
+#export-form [role='status'] { text-align: center; overflow-wrap: anywhere; }

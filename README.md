@@ -1,13 +1,30 @@
 # junoui — a modern, accessible UI foundation
 
-junoui is a design system for building interfaces that are **modern, futuristic and
-visually pleasing** while staying **highly readable and genuinely accessible** — for
-critical systems where legibility is a safety concern, and for everyday apps that
-simply deserve to feel good to use.
+[Try the component library](https://junoput.github.io/junoui/themes/showcase/) · [Compare styles](https://junoput.github.io/junoui/themes/showcase/styles.html) · [Rotate a phone](https://junoput.github.io/junoui/themes/showcase/landscape.html) · [Download the starter](https://junoput.github.io/junoui/dist/junoui-starter.zip)
 
-Mechanically, it is the single graphics source for your UIs: you build the UI
-skeleton; junoui defines color, spacing, typography, radii and sizing. Tokens are
-authored once and compiled to every platform.
+The starter works from disk. Enter a file name, switch between Ink, Mist, Graphite and Orbit, then pick **Scaffold only**. The same form keeps your input and keyboard focus. On a phone, try the Flight log and Photos examples in both orientations. The [mobile guide](./docs/mobile.md) covers safe areas, Home Screen installation, keyboard access and the [device results](./docs/research/iphone.md).
+
+## Choose a starting point
+
+The new web themes are opt-in. Existing apps can keep using `@junoput01/junoui/css` and the [original component reference](https://junoput.github.io/junoui/showcase/). For a new themed page, install `@junoput01/junoui` and load these entries.
+
+```js
+import '@junoput01/junoui/scaffold';
+import '@junoput01/junoui/themes';
+import '@junoput01/junoui/themes/fonts.css'; // optional
+import '@junoput01/junoui/themes/icons/inline'; // optional
+```
+
+| Style    | `data-juno-style` | `data-juno-palette` | `data-juno-mode` |
+| -------- | ----------------- | ------------------- | ---------------- |
+| Ink      | `ink`             | `mono`              | `light`          |
+| Mist     | `mist`            | `standard`          | `light`          |
+| Graphite | `graphite`        | `mono`              | `dark`           |
+| Orbit    | `orbit`           | `flight`            | `dark`           |
+
+Set all three attributes on `html`. Change them in place to preserve state. The scaffold only handles layout. For a single section, load `/scoped` in place of `/themes` and put the attributes on a `.juno-theme` wrapper. This requires CSS `@scope` support. Choose one inline icon sprite per document. The preset tokens are available from `/themes/tokens` and `/themes/tokens.json`.
+
+For an existing fixed app shell, [bind the visual viewport](./docs/mobile.md#existing-shells-and-dialog-portals) without changing the HTML. For a new app, the [starter](https://junoput.github.io/junoui/themes/showcase/starter.html) includes the complete layout, styles, accessible controls and gestures.
 
 ## Goals
 
@@ -28,7 +45,7 @@ authored once and compiled to every platform.
 **Semantic-first:** color encodes status, never decoration —
 every hue has one role (NOMINAL · ACTIVE · TARGET · CAUTION · WARNING).
 
-## Install
+## Install the original components
 
 ```sh
 npm install @junoput01/junoui
@@ -109,7 +126,8 @@ authority; this column is a reminder, not a second copy of it.
 * tools/         optional stateless enhancers, each with its own exports entry
 * dist/          built outputs (generated; gitignored in the repo, published)
 * docs/          guides + generated token reference
-  test/          node:test suite — no dependencies
+  themes/        optional web presets, phone examples and starter sources
+  test/          Node and Playwright tests
   scripts/       build helpers (css bundle, doc gen, color conversion)
   showcase/      interactive demo (repo-only — not in the npm package)
   design/        original Claude Design canvas source (reference)
@@ -121,13 +139,14 @@ authority; this column is a reminder, not a second copy of it.
 npm install          # installs deps and builds dist/ (prepare)
 npm run build        # tokens (Style Dictionary) + CSS bundle + icon sprite
 npm run gen-docs     # regenerate docs/tokens-reference.md
-npm run showcase     # build + serve the showcase at :8137
+npm run showcase     # serve /themes/showcase/ and /showcase/ at :8137
+npm run phone        # serve only the phone examples on a trusted LAN
 npm test             # build + node:test integrity suite
 npm run test:visual  # Playwright screenshot diff (needs `npx playwright install chromium`)
 ```
 
 Edit values in `tokens/`, rebuild, and every platform updates together.
-The interactive demo lives at `showcase/` and is excluded from the published package.
+The demos live in `themes/showcase/` and `showcase/`. The npm package includes the starter ZIP and compiled assets.
 
 ## Releasing
 

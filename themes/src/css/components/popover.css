@@ -1,0 +1,73 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  Component — Popover
+ *  Anchored, click-triggered surface for rich, interactive content (filters,
+ *  quick-edits, detail cards). Unlike a tooltip it holds focusable controls
+ *  and persists until dismissed.
+ *
+ *  Built on the native Popover API: the panel lives in the browser TOP LAYER,
+ *  so it is never clipped by an ancestor's overflow/transform and never fights
+ *  z-index. A `popovertarget` button is its implicit anchor; CSS anchor
+ *  positioning pins it below, inline-end aligned. Open/close, light-dismiss,
+ *  and ESC all come from the platform — zero JS.
+ *  Usage:
+ *    <button popovertarget="pf" aria-expanded="false">RANGE FILTER ▾</button>
+ *    <div class="juno-popover" id="pf" popover role="dialog">
+ *      …controls…
+ *      <span class="juno-popover__arrow"></span>
+ *    </div>
+ *  (Older engines without anchor positioning fall back to the app setting
+ *   inset on the `toggle` event — junoui ships the surface; the app may pin it.)
+ * ════════════════════════════════════════════════════════════════════ */
+
+/* legacy grouping wrapper — kept for layout; positioning no longer needs it */
+.juno-popover-anchor { position: relative; }
+
+.juno-popover {
+  position: fixed;
+  margin: 0;
+  inset: auto;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-block, flip-inline;
+  margin-block-start: var(--juno-space-12);
+  inline-size: 280px;
+  max-inline-size: calc(100vw - var(--juno-space-24));
+  background: var(--juno-s1);
+  color: var(--juno-data);
+  border: var(--juno-border-width-1) solid var(--juno-border);
+  border-radius: var(--juno-radius-panel);
+  box-shadow: var(--juno-shadow-2);
+  padding: var(--juno-pad-surface-block) var(--juno-pad-surface-inline);
+  opacity: 0;
+  transform: translateY(calc(-1 * var(--juno-space-4)));
+  transition:
+    opacity var(--juno-motion-duration-quick) var(--juno-motion-ease-decel),
+    transform var(--juno-motion-duration-quick) var(--juno-motion-ease-decel),
+    overlay var(--juno-motion-duration-quick) allow-discrete,
+    display var(--juno-motion-duration-quick) allow-discrete;
+}
+
+.juno-popover:popover-open {
+  opacity: 1;
+  transform: none;
+}
+
+@starting-style {
+  .juno-popover:popover-open {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--juno-space-4)));
+  }
+}
+
+/* arrow back to the anchor (top-end corner) */
+.juno-popover__arrow {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--juno-space-4) - var(--juno-border-width-1));
+  inset-inline-end: var(--juno-space-24);
+  inline-size: var(--juno-space-8);
+  block-size: var(--juno-space-8);
+  background: var(--juno-s1);
+  border: var(--juno-border-width-1) solid var(--juno-border);
+  border-block-end: none;
+  border-inline-end: none;
+  transform: rotate(45deg);
+}

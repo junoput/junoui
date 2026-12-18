@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Phone preview · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./landscape.css">
+  <script defer src="../dist/icons/inline-classic.js"></script>
+  <script defer src="./landscape.js"></script>
+</head>
+<body>
+  <header>
+    <a class="back" href="./mobile.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-left"/></svg>Mobile</a>
+    <h1>Phone preview</h1>
+    <a id="open" class="juno-btn" href="./starter/photos/"><span>Open Photos</span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg></a>
+  </header>
+  <main>
+    <div class="tools">
+      <fieldset class="juno-seg" aria-label="Example">
+        <label class="juno-seg__opt"><input type="radio" name="example" value="photos" checked><span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-images"/></svg>Photos</span></label>
+        <label class="juno-seg__opt"><input type="radio" name="example" value="flight"><span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-airplane-tilt"/></svg>Flight log</span></label>
+      </fieldset>
+      <div class="device-tools">
+        <label class="model">
+          <select id="model" aria-label="Screen size">
+            <option value="notch">iPhone 11 Pro</option>
+            <option value="island">iPhone 17 Pro</option>
+          </select>
+          <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-down"/></svg>
+        </label>
+        <button id="turn" type="button" class="juno-btn juno-btn--ghost">
+          <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-clockwise"/></svg>Rotate
+        </button>
+      </div>
+    </div>
+    <div class="stage">
+      <div id="device">
+        <div class="screen">
+          <iframe id="photos" title="Photos preview" src="./starter/photos/"></iframe>
+          <iframe id="flight" title="Flight log preview" src="./starter/mobile/" hidden></iframe>
+        </div>
+      </div>
+    </div>
+    <div class="caption">
+      <p id="hint">Choose a photo, then rotate to keep viewing it.</p>
+      <output aria-live="polite" aria-atomic="true"></output>
+    </div>
+    <noscript>Enable JavaScript to rotate the examples or open Photos directly.</noscript>
+  </main>
+</body>
+</html>

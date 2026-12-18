@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Badges and data · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Badges and data</h1>
+        <p>Start with the value or status. Put context and comparisons beside it.</p>
+      </header>
+
+      <section class="sample" id="badges">
+        <header><h2>Status badges</h2></header>
+        <p>A distinct symbol and short label keep every state readable in monochrome.</p>
+        <div class="sample__face sample__face--tight">
+          <span class="juno-badge juno--nominal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Published</span>
+          <span class="juno-badge juno-badge--soft juno--active"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-clock"/></svg> Scheduled</span>
+          <span class="juno-badge juno-badge--outline juno--caution"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-warning"/></svg> Needs review</span>
+          <span class="juno-badge juno-badge--soft juno--warning"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-warning-circle"/></svg> Failed</span>
+        </div>
+      </section>
+
+      <section class="sample" id="avatars">
+        <header><h2>Avatars</h2></header>
+        <div class="sample__face">
+          <span class="juno-avatar juno-avatar--lg" role="img" aria-label="Alex Morris">AM</span>
+          <span class="juno-avatar juno-avatar--lg juno-avatar--square" role="img" aria-label="Jamie Chen">JC</span>
+          <span class="juno-avatar-group" role="img" aria-label="Mia Adler, Eva King and three more">
+            <span class="juno-avatar juno-avatar--lg">MA</span>
+            <span class="juno-avatar juno-avatar--lg">EK</span>
+            <span class="juno-avatar juno-avatar--lg">+3</span>
+          </span>
+          <span class="juno-status juno--nominal"><span class="juno-status__dot"></span>Online</span>
+        </div>
+      </section>
+
+      <section class="sample" id="chips">
+        <header><h2>Filter chips</h2></header>
+        <p>Use a button to toggle a filter and a separate remove action for an applied tag.</p>
+        <div class="sample__face sample__face--tight">
+          <button type="button" class="juno-chip juno-chip--toggle" aria-pressed="true"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-images"/></svg> Photos</button>
+          <button type="button" class="juno-chip juno-chip--toggle" aria-pressed="false"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-video-camera"/></svg> Videos</button>
+          <span class="juno-chip">Favorites <button type="button" class="juno-chip__remove" aria-label="Remove favorites filter"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-x"/></svg></button></span>
+          <button type="button" class="juno-btn juno-btn--quiet juno-btn--sm" data-demo="restore-chip" hidden>Restore filter</button>
+        </div>
+      </section>
+
+      <section class="sample" id="charts">
+        <header><h2>Charts</h2></header>
+        <p>Switch the time range. Keep the total and trend available as text.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-card" id="visits">
+            <div class="juno-card__body">
+              <div class="juno-cluster" style="justify-content:space-between">
+                <div class="juno-stack" style="--juno-stack-space:6px" aria-live="polite">
+                  <span class="juno-label">Page views</span>
+                  <strong class="juno-readout__value">2,840</strong>
+                </div>
+                <fieldset class="juno-seg" aria-label="Time period">
+                  <label class="juno-seg__opt"><input type="radio" name="visits" value="Day"><span>Day</span></label>
+                  <label class="juno-seg__opt"><input type="radio" name="visits" value="Week" checked><span>Week</span></label>
+                  <label class="juno-seg__opt"><input type="radio" name="visits" value="Month"><span>Month</span></label>
+                </fieldset>
+              </div>
+              <svg class="juno-spark" style="block-size:clamp(90px,13vw,150px)" viewBox="0 0 400 94" preserveAspectRatio="none" role="img" aria-label="Page views rose 14% this week">
+                <polyline vector-effect="non-scaling-stroke" points="0,81 20,76 40,59 60,62 80,44 100,57 120,54 140,66 160,61 180,46 200,38 220,42 240,16 260,22 280,37 300,25 320,35 340,32 360,21 380,26 400,6"/>
+              </svg>
+              <p class="juno-label">Up 14% from last week</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="gauges">
+        <header><h2>Gauges</h2></header>
+        <p>Use a meter for a known range. Use a progress bar for work that finishes.</p>
+        <div class="sample__face sample__face--indicators">
+          <figure class="juno-stack" style="align-items:center;--juno-stack-space:8px">
+            <div class="juno-gauge juno-gauge--lg juno--active" style="--juno-gauge-value:64" role="meter" aria-label="Storage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64">
+              <span class="juno-gauge__value">64%</span>
+            </div>
+            <figcaption class="juno-gauge__label">Storage</figcaption>
+          </figure>
+          <figure class="juno-stack" style="align-items:center;--juno-stack-space:8px">
+            <div class="juno-gauge juno-gauge--lg juno--nominal" style="--juno-gauge-value:28" role="meter" aria-label="Bandwidth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="28">
+              <span class="juno-gauge__value">28%</span>
+            </div>
+            <figcaption class="juno-gauge__label">Bandwidth</figcaption>
+          </figure>
+          <figure class="juno-stack" style="align-items:center;--juno-stack-space:8px">
+            <div class="juno-gauge juno-gauge--lg juno--caution" style="--juno-gauge-value:82" role="meter" aria-label="Memory" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82">
+              <span class="juno-gauge__value">82%</span>
+            </div>
+            <figcaption class="juno-gauge__label">Memory</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="sample" id="readouts">
+        <header><h2>Key values</h2></header>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-grid-auto" style="--juno-grid-min:180px">
+            <div class="juno-readout">
+              <span class="juno-readout__label">Downloads</span>
+              <span class="juno-readout__value">1,425</span>
+              <span class="juno-readout__unit">Last 30 days</span>
+            </div>
+            <div class="juno-readout">
+              <span class="juno-readout__label">File size</span>
+              <span class="juno-readout__value">2.4 MB</span>
+              <span class="juno-readout__unit">Compressed</span>
+            </div>
+            <div class="juno-readout">
+              <span class="juno-readout__label">Storage left</span>
+              <span class="juno-readout__value">8 GB</span>
+              <span class="juno-readout__unit">Of 50 GB</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="cards">
+        <header><h2>Cards</h2></header>
+        <p>The rows stack when the card gets narrow, even on a wide screen.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-card">
+            <div class="juno-card__head">Project details <span class="juno-badge juno-badge--soft juno--nominal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Synced</span></div>
+            <div class="juno-card__body">
+              <div class="juno-card__row"><span class="juno-label">Name</span> Coast study</div>
+              <div class="juno-card__row"><span class="juno-label">Owner</span> Alex Morris</div>
+              <div class="juno-card__row"><span class="juno-label">Access</span> Team only</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./examples.js"></script>
+</body>
+</html>

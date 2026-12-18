@@ -1,0 +1,164 @@
+{
+  "font": {
+    "family": {
+      "$type": "fontFamily",
+      "sans": {
+        "$value": "'Inter Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
+        "$description": "Interface text, headings and tabular numerals. Inter is optional."
+      },
+      "mono": {
+        "$value": "'B612 Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace",
+        "$description": "Code, identifiers and fixed-width figures."
+      }
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "light": {
+        "$value": 300
+      },
+      "regular": {
+        "$value": 400
+      },
+      "medium": {
+        "$value": 500
+      },
+      "semibold": {
+        "$value": 600
+      },
+      "bold": {
+        "$value": 700
+      }
+    },
+    "size": {
+      "$type": "dimension",
+      "10": {
+        "$value": "10px",
+        "$description": "Optional annotations in compact data displays."
+      },
+      "11": {
+        "$value": "11px",
+        "$description": "Compact metadata."
+      },
+      "12": {
+        "$value": "12px",
+        "$description": "Short captions and badges."
+      },
+      "13": {
+        "$value": "13px",
+        "$description": "Helper text and compact controls."
+      },
+      "14": {
+        "$value": "14px",
+        "$description": "Labels, buttons and list rows."
+      },
+      "16": {
+        "$value": "16px",
+        "$description": "Emphasis body / brand mark."
+      },
+      "18": {
+        "$value": "18px",
+        "$description": "Section title."
+      },
+      "20": {
+        "$value": "20px",
+        "$description": "Heading — medium / value-md."
+      },
+      "28": {
+        "$value": "28px",
+        "$description": "Heading — large."
+      },
+      "32": {
+        "$value": "32px",
+        "$description": "Value — large."
+      },
+      "36": {
+        "$value": "36px",
+        "$description": "Display — small (page title)."
+      },
+      "38": {
+        "$value": "38px",
+        "$description": "Readout tile value."
+      },
+      "48": {
+        "$value": "48px",
+        "$description": "Value — extra large."
+      },
+      "52": {
+        "$value": "52px",
+        "$description": "Display — large hero value."
+      },
+      "15": {
+        "$value": "15px",
+        "$description": "Default body copy."
+      },
+      "24": {
+        "$value": "24px",
+        "$description": "Dialog title."
+      },
+      "60": {
+        "$value": "60px",
+        "$description": "Display heading."
+      }
+    },
+    "lineHeight": {
+      "$type": "number",
+      "none": {
+        "$value": 1
+      },
+      "tight": {
+        "$value": 1.1
+      },
+      "snug": {
+        "$value": 1.2
+      },
+      "normal": {
+        "$value": 1.4
+      },
+      "relaxed": {
+        "$value": 1.5
+      },
+      "loose": {
+        "$value": 1.7
+      }
+    },
+    "tracking": {
+      "$type": "dimension",
+      "tight": {
+        "$value": "-0.012em",
+        "$description": "Body and control text."
+      },
+      "normal": {
+        "$value": "0em",
+        "$description": "Small text."
+      },
+      "label": {
+        "$value": "0.005em",
+        "$description": "Labels and captions."
+      },
+      "wide": {
+        "$value": "0.02em",
+        "$description": "Short codes."
+      },
+      "caps": {
+        "$value": "0.05em",
+        "$description": "Short uppercase abbreviations."
+      },
+      "wider": {
+        "$value": "0.07em",
+        "$description": "Section accents."
+      },
+      "widest": {
+        "$value": "0.09em",
+        "$description": "Optional eyebrow."
+      },
+      "heading": {
+        "$value": "-0.03em",
+        "$description": "Headings."
+      },
+      "display": {
+        "$value": "-0.055em",
+        "$description": "Display headings."
+      }
+    }
+  }
+}

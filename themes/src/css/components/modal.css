@@ -1,0 +1,188 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  Component — Modal / Dialog
+ *  Style a native <dialog>. The app owns open/close (dialog.showModal() /
+ *  .close()) and focus-trapping; junoui ships the look + entry motion.
+ *  Centered, scrim-backed. Reserved for decisions that must block the deck.
+ *  Usage:
+ *    <dialog class="juno-modal">                 (or .juno-modal.juno--warning)
+ *      <div class="juno-modal__stripe"></div>
+ *      <div class="juno-modal__head">
+ *        <span class="juno-modal__tag">CONFIGURATION</span>
+ *        <button class="juno-modal__close" aria-label="Close">✕</button>
+ *      </div>
+ *      <div class="juno-modal__body">
+ *        <h2 class="juno-modal__title">Apply configuration change?</h2>
+ *        <p class="juno-modal__text">…</p>
+ *        <div class="juno-modal__foot">
+ *          <button class="juno-btn juno-btn--ghost">CANCEL</button>
+ *          <button class="juno-btn">APPLY</button>
+ *        </div>
+ *      </div>
+ *    </dialog>
+ * ════════════════════════════════════════════════════════════════════ */
+
+.juno-modal {
+  --juno-role: var(--juno-active);
+
+  inline-size: 440px;
+  margin: auto;
+  max-inline-size: calc(100% - var(--juno-space-32));
+  padding: 0;
+  background: var(--juno-s1);
+  color: var(--juno-data);
+  border: var(--juno-border-width-1) solid var(--juno-border);
+  border-radius: var(--juno-radius-panel);
+  overflow: hidden;
+  box-shadow: var(--juno-shadow-3);
+
+  /* enter: scale + rise, decelerating (deliberate — it blocks the deck) */
+  opacity: 0;
+  transform: translateY(var(--juno-space-12)) scale(0.97);
+  transition:
+    opacity var(--juno-motion-duration-deliberate) var(--juno-motion-ease-decel),
+    transform var(--juno-motion-duration-deliberate) var(--juno-motion-ease-decel),
+    overlay var(--juno-motion-duration-deliberate) allow-discrete,
+    display var(--juno-motion-duration-deliberate) allow-discrete;
+}
+
+.juno-modal[open] {
+  /* Column so __body can be the bounded scroll port: the surface caps its own
+     height (85dvh as a sheet) and clips, so without this a tall body is simply
+     cut off and unreachable. See 20260803-029. */
+  display: flex;
+  flex-direction: column;
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@starting-style {
+  .juno-modal[open] {
+    opacity: 0;
+    transform: translateY(var(--juno-space-12)) scale(0.97);
+  }
+}
+
+/* scrim — one at a time; dark wash + faint blur */
+.juno-modal::backdrop {
+  background: rgb(0 0 0);
+  opacity: var(--juno-opacity-scrim);
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+}
+
+/* status accent stripe across the top (role-colored) */
+.juno-modal__stripe {
+  block-size: var(--juno-border-width-3);
+  background: var(--juno-role);
+}
+
+.juno-modal__head {
+  display: flex;
+  align-items: center;
+  gap: var(--juno-space-8);
+  padding: var(--juno-space-16) var(--juno-pad-surface-inline) 0;
+}
+
+.juno-modal__head > form { margin-inline-start: auto; }
+
+.juno-modal__tag {
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-12);
+  letter-spacing: var(--juno-font-tracking-normal);
+  color: var(--juno-role);
+}
+
+.juno-modal__close {
+  margin-inline-start: auto;
+  inline-size: max(var(--juno-size-small), var(--juno-size-tap-min));
+  block-size: max(var(--juno-size-small), var(--juno-size-tap-min));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: var(--juno-border-width-1) solid transparent;
+  border-radius: var(--juno-radius-4);
+  color: var(--juno-label);
+  cursor: pointer;
+}
+
+.juno-modal__close:hover { background: var(--juno-s2); color: var(--juno-data); }
+
+.juno-modal__body {
+  padding: var(--juno-space-12) var(--juno-pad-surface-inline) var(--juno-pad-surface-inline);
+
+  /* The scroll port (the docs already promised it "scrolls on its own").
+     min-block-size:0 lets a flex item shrink below its content so overflow-y
+     actually engages. overscroll-behavior stops the scroll chaining to the page
+     behind once the body hits its end — the rubber-band-under-the-sheet effect
+     on iOS. NOTE: overscroll-behavior is community convention here, not Apple
+     guidance; no primary Apple source covers it. See 20260803-029. */
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.juno-modal__body:first-child { padding-block-start: var(--juno-pad-surface-block); }
+
+.juno-modal__title {
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-20);
+  letter-spacing: var(--juno-font-tracking-heading);
+  font-weight: var(--juno-font-weight-semibold);
+  line-height: var(--juno-font-lineHeight-snug);
+  color: var(--juno-data);
+  margin-block-end: var(--juno-space-12);
+}
+
+.juno-modal__text {
+  font-size: var(--juno-font-size-14);
+  line-height: var(--juno-font-lineHeight-loose);
+  color: var(--juno-label);
+}
+
+.juno-modal__foot {
+  display: flex;
+  gap: var(--juno-gap-control);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  margin-block-start: var(--juno-space-24);
+}
+
+/* ── narrow viewports — the centered dialog becomes a bottom sheet ──────
+   Phones get the native-feeling pattern: full-width, pinned to the bottom
+   edge, top corners rounded, sliding up. Drawers opt out (:not) — they
+   already pin themselves. Scoped to the viewport (not a container): a
+   modal always lives in the top layer, so the screen IS its container. */
+@media (width <= 639.98px) {
+  .juno-modal:not(.juno-drawer) {
+    inline-size: 100%;
+    max-inline-size: 100%;
+    max-block-size: 85dvh;
+    margin-block: auto 0;
+    margin-inline: 0;
+    border: none;
+    border-block-start: var(--juno-border-width-1) solid var(--juno-border);
+    border-start-start-radius: var(--juno-radius-20);
+    border-start-end-radius: var(--juno-radius-20);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    transform: translateY(100%);
+  }
+
+  .juno-modal:not(.juno-drawer)[open] { transform: translateY(0); }
+
+  @starting-style {
+    .juno-modal:not(.juno-drawer)[open] { transform: translateY(100%); }
+  }
+
+  /* keep the foot's actions above the home indicator.
+     The env() fallback MUST carry a unit: inside calc(), a unitless `0` is a
+     <number>, the addition is invalid, and the whole declaration is dropped —
+     silently losing the padding on every device without a safe area. */
+  .juno-modal:not(.juno-drawer) .juno-modal__body {
+    padding-block-end: calc(var(--juno-pad-surface-inline) + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* full-width actions read better on a sheet */
+  .juno-modal:not(.juno-drawer) .juno-modal__foot > .juno-btn { flex: 1; }
+}

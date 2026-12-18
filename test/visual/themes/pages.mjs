@@ -1,0 +1,17 @@
+export const PAGES = [
+  'index',
+  'foundations',
+  'buttons',
+  'forms',
+  'data-display',
+  'tables',
+  'loaders',
+  'overlays',
+  'alerts',
+  'tabs',
+  'icons',
+  'layout',
+  'mobile',
+  'styles',
+  'starter',
+];

@@ -108,9 +108,9 @@ test('every relative link in the shipped docs points at a file that exists', () 
  * Reads all of `src/css` rather than only `components/`, because a class can be
  * declared in `utilities.css` or `layout.css` and used in a component's doc.
  */
-function definedClasses() {
+function definedClasses(root = 'src/css') {
   let css = '';
-  for (const d of ['src/css', 'src/css/components']) {
+  for (const d of [root, join(root, 'components')]) {
     for (const f of readdirSync(d)) if (f.endsWith('.css')) css += readFileSync(join(d, f), 'utf8');
   }
   return new Set([...css.matchAll(/\.(juno-[a-zA-Z0-9_-]+)/g)].map((m) => m[1]));
@@ -160,6 +160,7 @@ function showcasePages() {
     }
   };
   walk('showcase');
+  walk('themes/showcase');
   return out;
 }
 
@@ -185,8 +186,15 @@ test('every PART or MODIFIER a doc example names exists in the CSS', () => {
   // it to exist would push a meaningless declaration into the stylesheet to
   // satisfy a test.
   const defined = definedClasses();
+  // Check examples against the CSS they actually load. A class in an
+  // unrelated bundle cannot hide a missing modifier.
+  const themed = definedClasses('themes/src/css');
   const missing = classesInExamples()
-    .filter(({ c }) => /--|__/.test(c) && !defined.has(c))
+    .filter(({ file, c }) => {
+      const classes =
+        file === join('docs', 'mobile.md') || file.startsWith('themes') ? themed : defined;
+      return /--|__/.test(c) && !classes.has(c);
+    })
     .map(({ file, c }) => `${file}: ${c}`);
   assert.deepEqual(
     missing,

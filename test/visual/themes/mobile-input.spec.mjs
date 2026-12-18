@@ -1,0 +1,156 @@
+import { test, expect } from '@playwright/test';
+
+test.use({ hasTouch: true, viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
+
+const frame = (page) =>
+  page.evaluate(
+    () =>
+      new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))),
+  );
+
+async function viewport(page, height, offsetTop, scale = 1) {
+  await page.evaluate(
+    (values) => {
+      Object.assign(window.probe, values);
+      window.probe.dispatchEvent(new Event('resize'));
+    },
+    { height, offsetTop, scale },
+  );
+  await frame(page);
+}
+
+test('a 280px keyboard window reveals clipped fields in a fixed shell and a portal only on request', async ({
+  page,
+}) => {
+  await page.goto('/dist/js/visual-viewport.js');
+  await page.setContent(`<!doctype html><html lang="en"><head>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+    <style>
+      body { margin:0; }
+      .pane { position:fixed; inset-inline:0; top:var(--juno-viewport-offset,0px); height:var(--juno-viewport-height,100dvh); display:flex; flex-direction:column; }
+      header { flex:none; padding-top:47px; block-size:44px }
+      .form {overflow:auto; overscroll-behavior:contain; flex:auto; padding-inline:12px}
+      .form::before, .form::after {content:'';display:block; height:234px}
+      input {display:block; box-sizing:border-box; font-size:16px; block-size:44px; width:100%; margin-block-end:20px}
+      [hidden] {display:none}
+    </style></head><body>
+    <div class="pane" id="app"><header>Account</header><main class="form">
+    <input name="base-url" inputmode="url" aria-label="Address"><input name="token" aria-label="Key"></main></div>
+    <section class="pane" id="portal" role="dialog" aria-label="Preferences" hidden>
+    <header>Preferences</header><div class="form"><input aria-label="Notes"></div></section>
+    </body></html>`);
+  await page.evaluate(async () => {
+    window.probe = Object.assign(new EventTarget(), { height: 568, offsetTop: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: window.probe, configurable: true });
+    const { bindViewport } = await import('/dist/js/visual-viewport.js');
+    window.measure = bindViewport();
+    window.enable = () =>
+      bindViewport(document.documentElement, {
+        revealFocus: true,
+        keyboardAttribute: 'data-app-keyboard',
+      });
+  });
+  const root = page.locator('html');
+  const pane = page.locator('main');
+  const address = page.getByLabel('Address');
+  const key = page.getByLabel('Key');
+  const position = () => pane.evaluate((e) => e.scrollTop);
+  await address.tap();
+  await viewport(page, 280, 35);
+  await expect(page.locator('#app')).toHaveCSS('height', '280px');
+  expect(await position()).toBe(0);
+  expect((await address.boundingBox()).y).toBeGreaterThan(315);
+  await expect(root).not.toHaveAttribute('data-app-keyboard', '');
+  await page.evaluate(() => {
+    window.stopFirst = window.enable();
+    window.stopSecond = window.enable();
+    window.stopFirst();
+  });
+  await frame(page);
+  await expect(root).toHaveAttribute('data-app-keyboard', '');
+  async function visible(field) {
+    const box = await field.boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(35 + 47 + 44);
+    expect(box.y + box.height).toBeLessThanOrEqual(315);
+    await expect(field).toBeFocused();
+  }
+  await visible(address);
+  await key.evaluate((e) => e.focus({ preventScroll: true }));
+  await frame(page);
+  await visible(key);
+  await pane.evaluate((e) => (e.scrollTop = 0));
+  await viewport(page, 280, 49);
+  expect(await position()).toBe(0);
+  await viewport(page, 260, 35, 1.5);
+  await expect(root).not.toHaveAttribute('data-app-keyboard', '');
+  expect(await position()).toBe(0);
+  await viewport(page, 568, 0);
+  await page.locator('#portal').evaluate((e) => (e.hidden = false));
+  const notes = page.getByLabel('Notes');
+  await notes.tap();
+  await viewport(page, 280, 35);
+  await visible(notes);
+  expect(await page.evaluate(() => [scrollX, scrollY, document.body.scrollWidth])).toEqual([
+    0, 0, 320,
+  ]);
+  await viewport(page, 280, 480);
+  await expect(page.locator('#portal')).toHaveCSS('top', '288px');
+  await page.evaluate(() => window.stopSecond());
+  await expect(root).not.toHaveAttribute('data-app-keyboard', '');
+  await viewport(page, 300, 21);
+  await expect(page.locator('#app')).toHaveCSS('top', '21px');
+  await page.evaluate(() => window.measure());
+  await expect(page.locator('#portal')).toHaveCSS('height', '568px');
+});
+
+test('all four points of each 44px corner belong to the right photo, including RTL and flush edges', async ({
+  page,
+  baseURL,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.setContent(`<!doctype html><html><head>
+    <link rel="stylesheet" href="${baseURL}/dist/css/juno-scaffold.css">
+    <style>
+      body { margin:0; display:grid; grid-template-columns:repeat(3,1fr) }
+      article { position:relative; overflow:clip; aspect-ratio:1; --juno-hit-inset:3px }
+      button { border:0; padding:0; border-radius:4px; inline-size:24px; block-size:24px; }
+      .photo { position:absolute; inset:0; width:100%;height:100%; }
+      .check { position:absolute; inset-block-start:3px; inset-inline-end:3px }
+      .rail { position:absolute; display:flex; inset-block-end:6px; inset-inline-start:6px; pointer-events:none }
+      .count { position:relative; margin:-3px; pointer-events:auto }
+    </style></head><body>
+      ${Array.from(
+        { length: 6 },
+        (_, i) => `<article>
+        <button class="photo">Photo ${i}</button>
+        <button class="check" data-juno-hit-corner="top-end">✔</button>
+        <div class="rail"><button class="count" data-juno-hit-corner="bottom-start">3</button></div>
+      </article>`,
+      ).join('')}
+    </body></html>`);
+  for (const dir of ['ltr', 'rtl']) {
+    await page.locator('html').evaluate((el, dir) => (el.dir = dir), dir);
+    await frame(page);
+    const misses = await page.evaluate(() => {
+      const failures = [];
+      for (const [i, tile] of [...document.querySelectorAll('article')].entries()) {
+        const r = tile.getBoundingClientRect();
+        for (const el of tile.querySelectorAll('[data-juno-hit-corner]')) {
+          const top = el.classList.contains('check');
+          const left = top === (document.documentElement.dir === 'rtl');
+          const x = left ? r.left : r.right - 44;
+          const y = top ? r.top : r.bottom - 44;
+          for (const dx of [1, 43])
+            for (const dy of [1, 43]) {
+              const hit = document.elementFromPoint(x + dx, y + dy);
+              if (!el.contains(hit)) failures.push([i, el.className, dx, dy, hit?.className]);
+            }
+          const beyond = document.elementFromPoint(x + (left ? 45 : -1), y + 22);
+          if (beyond !== tile.querySelector('.photo')) failures.push([i, 'stole adjacent tap']);
+        }
+      }
+      return failures;
+    });
+    expect(misses).toEqual([]);
+  }
+});

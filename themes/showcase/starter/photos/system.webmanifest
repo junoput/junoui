@@ -1,0 +1,16 @@
+{
+  "id": "./system.html",
+  "name": "Juno Clear",
+  "short_name": "Juno Clear",
+  "description": "Photo viewer with a solid system status area and high controls.",
+  "start_url": "./system.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#101114",
+  "theme_color": "#6a7eb1",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
