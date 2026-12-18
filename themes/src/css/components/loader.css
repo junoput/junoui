@@ -180,6 +180,7 @@
   inline-size: 2.25em;
   block-size: 2.25em;
   border-radius: 50%;
+
   /* Keep the cutout and spokes on separate layers. In WebKit a combined
    * mask can close the page while axe reads the computed styles. */
   mask: radial-gradient(closest-side, transparent 55%, #000 57%);
