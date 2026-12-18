@@ -15,7 +15,9 @@ Turn the phone sideways. The `.juno-frame--side-rail` modifier moves the Flight 
 
 Keep the directory structure intact. The examples use relative links and can run from disk. To install one on an iPhone, serve the unzipped directory, open the individual example in Safari, then choose Share → Add to Home Screen with **Open as Web App** enabled. Open the new icon. If you change the status-bar meta tag, test a fresh installation.
 
-Flight log and Juno Clear leave the status bar to iOS. Juno Photos requests a translucent status bar for full-bleed images. iOS may soften the image around the clock even when the controls are hidden. Use **Fit whole photo** for an unobscured view. Keep `viewport-fit=cover` and let the frame apply the insets exactly once. Don’t add fixed notch offsets. Change the app names and icons in each HTML file and manifest together. When replacing the opening photo, use a matching `theme_color` in `photos/system.webmanifest`, the theme-color meta tag and `--photo-edge` in `photos/system.html`. The supplied example starts with the blue of the Matterhorn sky.
+Flight log and Juno Clear leave the status bar to iOS. Juno Photos requests a translucent status bar for full-bleed images. iOS may soften the image around the clock even when the controls are hidden. Use **Fit whole photo** for an unobscured view. Keep `viewport-fit=cover` and let the frame apply the insets exactly once. Don’t add fixed notch offsets. Change the app names and icons in each HTML file and manifest together. Safari decides how the area around the camera looks. Both examples match the page colour and `theme-color` to the top of each bundled photo. Personal files, Fit and the library use a neutral colour.
+
+When replacing the opening photo, match `--photo-edge` and the `theme-color` meta tag in both photo HTML files to `theme_color` and `background_color` in both photo manifests. This gives Safari a colour before the first image loads. The example starts with the blue of the Matterhorn sky.
 
 For offline startup, serve the directory over HTTPS or localhost. Each service worker operates within its own directory and uses the file list in its `sw.js` with `offline.js`. Update that list if you rename or add assets. Wait for the first online load to finish and test again offline. Notes, tasks, gesture preferences and sample favorites are local to the browser. Use sample data. Photos you pick with + appear only during the current session. The example never uploads them. Sample credits are in `photos/CREDITS.md`.
 
@@ -35,6 +37,41 @@ const release = bindViewport(document.documentElement, {
 Both options work independently. Give the form pane `overflow-y: auto` and room to shrink. The helper scrolls only panes inside the bound root. A manual scroll or an offset change alone leaves the field where you put it. The optional attribute marks the root when an editable field has focus and the visible window shrinks at normal scale. Treat this as a layout hint, since browsers do not identify every keyboard.
 
 For a small button in a photo tile, use `data-juno-hit-corner="top-end"` or `"bottom-start"`. All four combinations of top or bottom with logical start or end work in either text direction. On touchscreens the scaffold uses the button’s `::before` to extend its target to 44 × 44 CSS pixels inside the tile. Set `--juno-hit-inset: 3px` if the button’s padding edge sits 3px from both edges. Keep the button’s overflow visible, clip the tile, and leave room for adjacent targets.
+
+### Floating controls in an existing shell
+
+Load the scaffold and put `data-juno-status-inset` on the toolbar. The attribute only defines `--juno-frame-top`. The example assumes a positioned viewer. Keep the photo and the controls as siblings so zoom affects only the photo.
+
+```html
+<header class="photo-tools" data-juno-status-inset>
+  <button type="button">Done</button>
+</header>
+```
+
+```css
+.photo-tools {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--juno-frame-top) + 8px);
+  padding-left: calc(var(--juno-safe-left, env(safe-area-inset-left, 0px)) + 1rem);
+  padding-right: calc(var(--juno-safe-right, env(safe-area-inset-right, 0px)) + 1rem);
+  pointer-events: none;
+}
+.photo-tools button {
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 99px;
+  padding-inline: 1rem;
+  color: white;
+  background: rgb(14 16 20 / 76%);
+}
+```
+
+Leave the toolbar and its pseudo-elements transparent so the gaps show the photo and pass gestures through. Put contrast behind each button or label. To share the value with a dialog portal, move `data-juno-status-inset` to `html`. A screen frame already defines this value.
+
+`--juno-frame-top` includes the top safe area. Only portrait, standalone, `black-translucent` windows get extra clearance, capped at the reported inset. Set `--juno-status-clearance` on the same element to adjust the default of `1.5rem`. Apply the inset once, and let the shell handle the keyboard offset.
 
 ## Make it your own
 

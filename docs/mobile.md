@@ -92,6 +92,41 @@ Both options work independently. Give the form pane `overflow-y: auto` and room 
 
 For a small button in a photo tile, use `data-juno-hit-corner="top-end"` or `"bottom-start"`. All four combinations of top or bottom with logical start or end work in either text direction. On touchscreens the scaffold uses the button’s `::before` to extend its target to 44 × 44 CSS pixels inside the tile. Set `--juno-hit-inset: 3px` if the button’s padding edge sits 3px from both edges. Keep the button’s overflow visible, clip the tile, and leave room for adjacent targets.
 
+### Floating controls in an existing shell
+
+Load the scaffold and put `data-juno-status-inset` on the toolbar. The attribute only defines `--juno-frame-top`. The example assumes a positioned viewer. Keep the photo and the controls as siblings so zoom affects only the photo.
+
+```html
+<header class="photo-tools" data-juno-status-inset>
+  <button type="button">Done</button>
+</header>
+```
+
+```css
+.photo-tools {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--juno-frame-top) + 8px);
+  padding-left: calc(var(--juno-safe-left, env(safe-area-inset-left, 0px)) + 1rem);
+  padding-right: calc(var(--juno-safe-right, env(safe-area-inset-right, 0px)) + 1rem);
+  pointer-events: none;
+}
+.photo-tools button {
+  pointer-events: auto;
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 99px;
+  padding-inline: 1rem;
+  color: white;
+  background: rgb(14 16 20 / 76%);
+}
+```
+
+Leave the toolbar and its pseudo-elements transparent so the gaps show the photo and pass gestures through. Put contrast behind each button or label. To share the value with a dialog portal, move `data-juno-status-inset` to `html`. A screen frame already defines this value.
+
+`--juno-frame-top` includes the top safe area. Only portrait, standalone, `black-translucent` windows get extra clearance, capped at the reported inset. Set `--juno-status-clearance` on the same element to adjust the default of `1.5rem`. Apply the inset once, and let the shell handle the keyboard offset.
+
 ## 3. Put a photo behind its controls
 
 The [starter](https://junoput.github.io/junoui/themes/showcase/starter.html) includes the full HTML, CSS and gesture code. For an existing app with the same markup, import `@junoput01/junoui/scaffold` and `@junoput01/junoui/gallery`. Set `class="juno-gallery juno-frame juno-frame--screen juno-frame--bleed juno-frame--side-rail"` on the screen. The scoped gallery CSS uses the starter’s element names and IDs, including `#viewer`, `#grid` and `#strip`. Supply your own gestures or adapt `photos/app.js` from the ZIP. The host controls the status bar.
@@ -143,9 +178,13 @@ The frame uses [`touch-action: manipulation`](https://webkit.org/blog/5610/more-
 
 [Compare the installed top edges](./research/status-bar.jpg) on the iPhone 17 Pro simulator. On the physical 11 Pro, the system bar kept the controls sharp **24 CSS pixels higher**. That came with a solid strip behind the clock. If the image needs to reach the very top, allow space for the system fade.
 
-**For a sharp header close to the clock**, open [`photos/system.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/system.html) in Safari and install it as **Juno Clear**. It omits the status-bar override. The clock has its own strip, with the buttons starting 8 CSS pixels below it at the default text size. A fixed surface supplies a solid background for the system to extend. The example matches it to the top edge of the selected sample photo. Local files, the library and Fit use a neutral background. Choose a solid `theme_color` close to your opening image in `photos/system.webmanifest`. The build uses it as the initial edge colour while the first image loads. [Independent tests](https://github.com/rexdotsh/ios-pwa-top-blur) describe how iOS samples a fixed surface. The exact result depends on WebKit. Flight log also leaves the status bar to iOS.
+**For a sharp header close to the clock**, open [`photos/system.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/system.html) in Safari and install it as **Juno Clear**. It omits the status-bar override. The clock has its own strip, with the buttons starting 8 CSS pixels below it at the default text size. Flight log also leaves the status bar to iOS.
 
 **For an image behind the clock**, install [`photos/index.html`](https://junoput.github.io/junoui/themes/showcase/starter/photos/) as **Juno Photos**. The two launch pages share one source, layout and app code. `npm run build:themes` generates `system.html` from `index.html`. Use the separate launch URLs and manifests when comparing the icons. The Home Screen can retain an earlier choice after a page reload.
+
+**In a Safari tab**, the browser controls the area around the camera. [WebKit can sample the page background](https://bugs.webkit.org/show_bug.cgi?id=319479) and may ignore the theme hint. Both examples match the document background, the fixed viewer and `theme-color` to the visible top of each bundled image. The library, Fit and local files use a neutral colour. A matching tint can soften a seam. It cannot extend the page outside Safari’s viewport.
+
+When replacing the opening image, set `--photo-edge` and the `theme-color` meta tag in `photos/index.html` to the same colour as `theme_color` and `background_color` in both photo manifests. This supplies the first frame before the image loads.
 
 Photos in edge-to-edge mode and Fit use this [Apple-specific status bar setting](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariHTMLRef/Articles/MetaTags.html).
 

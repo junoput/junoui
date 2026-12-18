@@ -51,18 +51,22 @@ for (const name of [
 }
 // iOS selects the status-bar mode at install time. Give each choice
 // a real HTML entry and a distinct manifest while sharing the whole UI.
-// iOS can sample the page before the first photo has decoded. Seed both
-// the browser and the fixed surface from the manifest's launch colour.
-const { theme_color: initialEdge } = JSON.parse(files.get('photos/system.webmanifest'));
-if (!/^#[a-f0-9]{6}$/i.test(initialEdge)) throw new Error('Expected a hex photo launch colour');
-const systemPhotos = files
-  .get('photos/index.html')
-  .toString()
+// WebKit can sample the page before the first image loads. Both launch
+// paths should supply the same colour in the document and their manifests.
+const photoPage = files.get('photos/index.html').toString();
+const launch = photoPage.match(
+  /<meta name="theme-color" data-fixed content="(#[a-f0-9]{6})"/i,
+)?.[1];
+const edge = photoPage.match(/--photo-edge:\s*(#[a-f0-9]{6})\s*;/i)?.[1];
+if (!launch || launch !== edge)
+  throw new Error('Set the initial photo edge and theme-color together');
+for (const name of ['manifest', 'system']) {
+  const manifest = JSON.parse(files.get(`photos/${name}.webmanifest`));
+  if (manifest.theme_color !== launch || manifest.background_color !== launch)
+    throw new Error(`Match the launch colours in photos/${name}.webmanifest to the opening photo`);
+}
+const systemPhotos = photoPage
   .replace(/\s*<meta name="apple-mobile-web-app-status-bar-style"[^>]*>/, '')
-  .replace(
-    '<meta name="theme-color" data-fixed content="#101114">',
-    `<meta name="theme-color" data-fixed content="${initialEdge}">\n  <style>html { --photo-edge: ${initialEdge}; }</style>`,
-  )
   .replace('content="Juno Photos"', 'content="Juno Clear"')
   .replace('./manifest.webmanifest', './system.webmanifest')
   .replace('<title>Photos ·', '<title>Photos with system bar ·');

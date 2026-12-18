@@ -128,6 +128,14 @@ test('a local file can be viewed and saved without a network upload or a persist
   page.on('request', (r) => {
     if (r.method() !== 'GET') requests.push(r.method());
   });
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    window.sampledLocalPhoto = false;
+    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+      if (source.src?.startsWith('blob:')) window.sampledLocalPhoto = true;
+      return draw.call(this, source, ...args);
+    };
+  });
   await page.goto(route);
   const image = await readFile('themes/showcase/starter/photos/images/forest.jpg');
   const name = 'Personal <example>.jpg';
@@ -137,6 +145,9 @@ test('a local file can be viewed and saved without a network upload or a persist
   const photo = page.locator('#viewer button[tabindex="0"] img');
   await expect(photo).toHaveAttribute('src', /^blob:/);
   await expect(photo).toBeInViewport();
+  await expect(photo).toHaveJSProperty('complete', true);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#101114');
+  expect(await page.evaluate(() => window.sampledLocalPhoto)).toBe(false);
   await page.locator('#heart').click();
   await page.locator('#info').click();
   const pending = page.waitForEvent('download');

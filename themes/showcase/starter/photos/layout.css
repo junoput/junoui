@@ -1,7 +1,9 @@
 /* The underlying page never scrolls. Each view has a single axis. */
 body { --juno-frame-gap: .625rem; }
 header { display:grid; align-items:center; gap:.5rem; grid-template-columns:auto minmax(0,1fr) auto; }
-header h1 { min-block-size:44px; display:flex; justify-content:center; flex-direction:column; margin:0; text-align:center; justify-self:center; max-inline-size:100%; pointer-events:none; }
+header h1 { min-block-size:44px; display:flex; justify-content:center; flex-direction:column; margin:0; text-align:center; justify-self:center; max-inline-size:100%; }
+/* Only the buttons own taps. Let touches through the title reach the photo. */
+.juno-frame--bleed > .juno-frame__header h1 { pointer-events:none; }
 header h1 span, header small { display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 #viewer, #grid { block-size:100%; }
 #viewer > button, #grid > button, #strip > button {

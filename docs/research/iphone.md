@@ -74,6 +74,18 @@ The simulator revealed a launch timing problem. Sampling the image after decode 
 
 To compare clearance without changing any other styling, open Fit in portrait from its Home Screen icon. In **Safe area**, adjust **Extra space below the clock**. At zero, the title sits close to the inset. Compare the icon and text at the default and record the smallest clear setting alongside the device and OS. This test changes placement only. The compositor effect cannot be measured from page CSS. The exported `extraTop` reports the spacing applied to the header.
 
+### Distinguish the page from the system overlay
+
+A dark strip in a Safari tab and a soft edge above a Home Screen app can have different causes. Start with the same bright, bundled photo and capture three states.
+
+1. **Safari**. Check the colour around the camera on a fresh load and after changing photos. The page supplies a colour immediately, then updates the document, the fixed viewer and `theme-color` from the upper crop of each bundled image. [Safari’s tinting behaviour](https://bugs.webkit.org/show_bug.cgi?id=319479) can vary. A page has no control over pixels outside its viewport.
+2. **Juno Photos**. Tap the image to hide the controls. If the clock area still looks soft, compare the translucent install with Juno Clear. Check that the image remains visible between buttons and that a swipe starting over the title reaches the photo.
+3. **Juno Clear**. Look for the transition from the reserved status area to the photo. There should be no second strip inside the viewer. A reserved area can stay visible even with a matching colour.
+
+In the revised sample the existing fixed page provides the background. The old 16px fixed strip is gone. The header and footer have no full-width fill or filter. Only the buttons, labels and their groups carry contrast. An app with its own toolbar can [reuse just the inset](../mobile.md#floating-controls-in-an-existing-shell).
+
+`test/visual/themes/status-inset.spec.mjs` exercises the CSS and gesture targets. It also checks both install manifests over HTTP. The browser tests verify the colour the page supplies. Assess the actual clock area separately in Safari and in each installed app.
+
 ## Scrolling, keyboard and orientation
 
 - **Scrolling.** In the corrected 11 Pro window the main pane moved 869px and returned. Page offsets and measured header and footer drift stayed at zero. A direct attempt to scroll the page by 80px in each direction left both offsets at zero.

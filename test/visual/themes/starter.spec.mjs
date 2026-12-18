@@ -95,11 +95,29 @@ async function extract(page, testInfo) {
 // the extracted project in a fresh offline page.
 async function fromDisk(gallery, context) {
   await gallery.close();
-  await context.setOffline(true);
+  const webkit = context.browser().browserType().name() === 'webkit';
+  // Playwright's offline emulation in WebKit also rejects file: navigation.
+  // Block HTTP(S) explicitly there. Any network request still fails the test.
+  if (webkit) await context.route(/^https?:/, (route) => route.abort('internetdisconnected'));
+  else await context.setOffline(true);
   const page = await context.newPage();
   const failures = [];
   page.on('pageerror', (error) => failures.push(error.message));
-  page.on('requestfailed', (request) => failures.push(request.url()));
+  page.on('requestfailed', (request) => {
+    // WebKit disallows installation manifests from a file: origin. Check
+    // these separately over HTTP, where an install is actually possible.
+    if (
+      webkit &&
+      /^file:.*\.webmanifest$/.test(request.url()) &&
+      request.failure()?.errorText.includes('Origin null is not allowed')
+    ) {
+      test
+        .info()
+        .annotations.push({ type: 'local manifest', description: request.failure().errorText });
+      return;
+    }
+    failures.push(request.url());
+  });
   page.on('request', (request) => {
     if (/^https?:/.test(request.url())) failures.push(request.url());
   });
@@ -153,29 +171,33 @@ for (const [label, key, mode] of [
   ['Orbit', 'orbit', 'dark'],
   ['Scaffold only', 'bare', 'light'],
 ]) {
-  test('download keeps preview choice for ' + label, async ({ page, context }, testInfo) => {
-    await page.goto('/themes/showcase/starter.html');
-    await page.locator('.preview-tools').getByText(label, { exact: true }).click();
-    const url = await extract(page, testInfo);
-    await context.setOffline(true);
-    for (const name of ['blank.html', 'index.html']) {
-      await page.goto(url(name));
-      await expect(page.locator('html')).toHaveAttribute('data-juno-style', key);
-      await expect(page.locator('html')).toHaveAttribute('data-juno-mode', mode);
-      await expect
-        .poll(() =>
-          page
-            .locator('link[data-theme]')
-            .last()
-            .evaluate((el) => el.disabled),
-        )
-        .toBe(key === 'bare');
-      await expect(page.locator('main')).toHaveCSS('container-type', 'inline-size');
-    }
-    await expect(page.locator('#theme')).toHaveValue(key);
-    await page.locator('#theme').selectOption('graphite');
-    await expect(page.locator('.juno-btn').first()).toHaveCSS('border-radius', '6px');
-  });
+  test(
+    'download keeps preview choice for ' + label,
+    async ({ page: gallery, context }, testInfo) => {
+      await gallery.goto('/themes/showcase/starter.html');
+      await gallery.locator('.preview-tools').getByText(label, { exact: true }).click();
+      const url = await extract(gallery, testInfo);
+      const { page, failures } = await fromDisk(gallery, context);
+      for (const name of ['blank.html', 'index.html']) {
+        await page.goto(url(name));
+        await expect(page.locator('html')).toHaveAttribute('data-juno-style', key);
+        await expect(page.locator('html')).toHaveAttribute('data-juno-mode', mode);
+        await expect
+          .poll(() =>
+            page
+              .locator('link[data-theme]')
+              .last()
+              .evaluate((el) => el.disabled),
+          )
+          .toBe(key === 'bare');
+        await expect(page.locator('main')).toHaveCSS('container-type', 'inline-size');
+      }
+      await expect(page.locator('#theme')).toHaveValue(key);
+      await page.locator('#theme').selectOption('graphite');
+      await expect(page.locator('.juno-btn').first()).toHaveCSS('border-radius', '6px');
+      expect(failures).toEqual([]);
+    },
+  );
 }
 
 test('the downloaded mobile examples still work directly from disk', async ({

@@ -57,8 +57,13 @@ html:has(> body.juno-frame--screen) {
   overscroll-behavior: none;
 }
 
-.juno-frame--screen {
+/* An existing shell or toolbar can read the same top inset without
+ * adopting a frame. This attribute only sets a custom property. */
+.juno-frame--screen, [data-juno-status-inset] {
   --juno-frame-top: var(--juno-safe-top, env(safe-area-inset-top, 0px));
+}
+
+.juno-frame--screen {
   --juno-frame-bottom: var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px));
 
   /* Fast taps on the whole app, including unstyled HTML controls. Keep
@@ -89,11 +94,15 @@ html:has(> body.juno-frame--screen) {
     /* A system blur can extend below the reported inset (WebKit 301994).
      * Keep important content clear. Leave full-bleed artwork edge to edge.
      * A zero top inset must not create a gap on an opaque install. */
-    :where(html:has(meta[name="apple-mobile-web-app-status-bar-style"][content="black-translucent"])) .juno-frame--screen {
-      --juno-frame-top: calc(var(--juno-safe-top, env(safe-area-inset-top, 0px)) + min(var(--juno-status-clearance, 1.5rem), var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+    :where(html:has(meta[name="apple-mobile-web-app-status-bar-style"][content="black-translucent"])) {
+      &[data-juno-status-inset], & :is(.juno-frame--screen, [data-juno-status-inset]) {
+        --juno-frame-top: calc(var(--juno-safe-top, env(safe-area-inset-top, 0px)) + clamp(0px, var(--juno-status-clearance, 1.5rem), var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+      }
 
       /* Count any remaining gap only once toward bottom clearance. */
-      --juno-frame-bottom: max(0px, var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)) - clamp(0px, 100lvh - 100dvh, var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+      & .juno-frame--screen {
+        --juno-frame-bottom: max(0px, var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)) - clamp(0px, 100lvh - 100dvh, var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+      }
     }
   }
 }

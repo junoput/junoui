@@ -184,17 +184,15 @@
     });
   }
 
-  // A system status bar can extend a flat page colour. Match the top
-  // of the visible crop so the strip joins the photo. Only sample the
-  // bundled, same-origin examples. User files retain the neutral edge.
-  const systemBar = !document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  // Safari may extend the page colour around the camera. Match the visible
+  // crop in either entry point. Only bundled examples go through canvas.
   const edgeTheme = document.querySelector('meta[name="theme-color"]');
   function setEdge(color = '#101114') {
-    document.documentElement.style.setProperty('--photo-edge', color);
+    const style = document.documentElement.style;
+    if (style.getPropertyValue('--photo-edge') !== color) style.setProperty('--photo-edge', color);
     if (edgeTheme && edgeTheme.content !== color) edgeTheme.content = color;
   }
   function matchEdge() {
-    if (!systemBar) return;
     const photo = photos[index];
     const img = photo.image;
     const w = viewer.clientWidth,

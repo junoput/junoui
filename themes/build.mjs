@@ -14,7 +14,6 @@ await import('./scripts/build-starter.mjs');
 const photoCss = ['layout', 'theme']
   .map((name) => readFileSync('showcase/starter/photos/' + name + '.css', 'utf8'))
   .join('\n')
-  .replace(/\/\* On the system-bar install,[\s\S]*$/, '')
   .replace('html, body, #viewer', 'body, #viewer')
   .replaceAll('[data-juno-style="orbit"] body', ':scope[data-juno-style="orbit"]')
   .replaceAll('[data-juno-style="orbit"] header', ':scope[data-juno-style="orbit"] header')

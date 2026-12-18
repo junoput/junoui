@@ -209,6 +209,10 @@ test('the starter contains local assets, permissions and the shipping viewport c
     for (const name of ['viewport.js', 'visual-viewport.js', 'visual-viewport.d.ts']) {
       assert.equal(await read(name), readFileSync('dist/js/' + name, 'utf8'));
     }
+    assert.equal(await read('scaffold.css'), readFileSync('dist/css/juno-scaffold.css', 'utf8'));
+    for (const name of ['photos/app.js', 'photos/layout.css', 'photos/theme.css']) {
+      assert.equal(await read(name), readFileSync('themes/showcase/starter/' + name, 'utf8'));
+    }
     for (const name of files.keys()) {
       assert.ok(!name.startsWith('/') && !name.split('/').includes('..'), name);
       const pattern = name.endsWith('.html')
