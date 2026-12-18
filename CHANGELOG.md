@@ -52,6 +52,8 @@
 
 ### Patch Changes
 
+- Fixed `junoui-doctor` silently skipping its checks when launched through npm’s executable link or from a path containing spaces. The checker now measures touch targets that extend inward from photo corners.
+
 - 9752c66: Docs: `docs/safe-area.md` now records that the anchored surfaces
   (`.juno-popover`, `.juno-menu`, `.juno-tooltip__bubble`) are **absent from the
   bucket table on purpose, and that this is not the same as being safe**. They read
