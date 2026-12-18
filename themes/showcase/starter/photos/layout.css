@@ -1,16 +1,5 @@
 /* The underlying page never scrolls. Each view has a single axis. */
 body { --juno-frame-gap: .625rem; }
-/* A fixed viewer left a dark band when Safari returned to the scrolling
-   library. Keep this viewer in flow and exactly one visible page tall.
-   An installed app keeps the scaffold's fixed, safe-area-aware frame. */
-@media (display-mode:browser) {
-  body.juno-frame--screen.juno-frame--bleed {
-    position:relative;
-    inset:auto;
-    block-size:100dvh;
-    overflow:clip;
-  }
-}
 header { display:grid; align-items:center; gap:.5rem; grid-template-columns:auto minmax(0,1fr) auto; }
 header h1 { min-block-size:44px; display:flex; justify-content:center; flex-direction:column; margin:0; text-align:center; justify-self:center; max-inline-size:100%; }
 /* Only the buttons own taps. Let touches through the title reach the photo. */

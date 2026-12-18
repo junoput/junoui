@@ -77,18 +77,15 @@ Start with `photos/library.html` for a gallery or feed. The page scrolls. The co
 - **Keep actions compact** with `position: sticky` and `inline-size: fit-content`. The scaffold handles positioning and physical insets. Put contrast on the individual controls. The photo grid belongs in your own layout stylesheet.
 - **Open a separate viewer** for pinch, pan and horizontal swiping. The example links only to its bundled images. A direct link to an unknown key opens the usual viewer. Back returns to the same library position, size and style when the browser restores the history entry.
 
-In a Safari tab, returning from a fixed viewer left a dark strip above the library in the iOS 26.3 test. `photos/layout.css` keeps the viewer in normal flow for browser tabs. Its controls stay anchored to the viewer. An installed window keeps the default fixed frame. Scope this rule to the photo viewer stylesheet.
+In the iOS 26.3 test, Safari left a dark strip above the library after returning from a fixed viewer. Put `data-juno-tab-viewer` on the viewer that opens from the library. In browser tabs the scaffold keeps this element in normal flow, sets its height to `100dvh` and clips overflow. Its controls stay anchored to the viewer. In a Home Screen window the attribute has no effect.
 
-```css
-@media (display-mode: browser) {
-  body.juno-frame--screen.juno-frame--bleed {
-    position: relative;
-    inset: auto;
-    block-size: 100dvh;
-    overflow: clip;
-  }
-}
+```html
+<body class="juno-frame juno-frame--screen juno-frame--bleed" data-juno-tab-viewer>
+  <!-- Put the photo and its controls here. -->
+</body>
 ```
+
+An existing viewer can use the attribute without the frame classes. Load the scaffold after any conflicting host rules and keep the page margin at zero. Reserve this layout for a full-screen media viewer with no text fields. Keep keyboard-aware forms on their own screen.
 
 In the [Safari experiment](./research/iphone.md#photos-under-safaris-bars), real photos continued behind both browser bars. The browser decides whether to draw that effect. Size controls using the visible viewport and safe areas. Leave the screen frame, root scroll lock and keyboard height binding off the scrolling page.
 

@@ -186,6 +186,32 @@ test('photo size, theme and place survive opening a slide and going back', async
   await expect(tile).toBeInViewport();
 });
 
+test('only an opted-in browser viewer takes one dynamic viewport', async ({ page }) => {
+  await page.setContent(`<!doctype html>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>body { margin:0 } section { position:fixed; inset:0; block-size:160px; overflow:hidden }</style>
+    <section><div style="height:200vh"></div></section>
+    <aside class="juno-frame juno-frame--screen juno-frame--bleed"></aside>`);
+  await page.addStyleTag({ content: readFileSync('dist/css/juno-scaffold.css', 'utf8') });
+  const stage = page.locator('section');
+  const other = page.locator('aside');
+  await expect(stage).toHaveCSS('position', 'fixed');
+  await expect(stage).toHaveCSS('height', '160px');
+  await stage.evaluate((el) => el.toggleAttribute('data-juno-tab-viewer', true));
+  for (const [width, height] of [safari.visible, [874, 296], [320, 568]]) {
+    await page.setViewportSize({ width, height });
+    await expect(stage).toHaveCSS('position', 'relative');
+    await expect(stage).toHaveCSS('overflow', 'clip');
+    await expect.poll(() => stage.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    await expect(other).toHaveCSS('position', 'fixed');
+    await expect(other).toHaveCSS('overflow', 'hidden');
+  }
+  await stage.evaluate((el) => el.removeAttribute('data-juno-tab-viewer'));
+  await expect(stage).toHaveCSS('position', 'fixed');
+  await expect(stage).toHaveCSS('height', '160px');
+  await expect(stage).toHaveCSS('overflow', 'hidden');
+});
+
 test('a browser viewer keeps its own bounds on repeated trips back to the library', async ({
   page,
 }) => {

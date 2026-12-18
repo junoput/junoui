@@ -123,6 +123,21 @@ html:has(> body.juno-frame--screen) {
   padding-block: clamp(1rem, 4%, 3rem);
 }
 
+/* A fixed photo viewer can leave a dark strip on return to the library
+ * in Safari. Opt in on the viewer alone. Installed windows and every
+ * other screen keep their existing positioning and keyboard offsets. */
+@media (display-mode: browser) {
+  @supports (height: 100dvh) and (overflow: clip) {
+    [data-juno-tab-viewer] {
+      position: relative;
+      inset: auto;
+      box-sizing: border-box;
+      block-size: 100dvh;
+      overflow: clip;
+    }
+  }
+}
+
 /* Full-bleed variant for photos, maps and video. Media fills the entire
  * surface. Overlay controls own the physical safe areas instead. */
 .juno-frame--screen.juno-frame--bleed {
