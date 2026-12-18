@@ -291,6 +291,48 @@ test('Flight log reopens offline and scopes the worker to its own folder', async
   expect(await offline.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
 });
 
+test('Fit records both camera edges when only the orientation angle changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const rotation = new EventTarget();
+    rotation.type = 'landscape-primary';
+    rotation.angle = 90;
+    Object.defineProperty(screen, 'orientation', { value: rotation });
+    Object.defineProperty(window, 'orientation', { get: () => (rotation.angle === 90 ? 90 : -90) });
+  });
+  await page.setViewportSize({ width: 874, height: 402 });
+  await page.goto(fit + '#rotation');
+  await page.getByText('Rotation readings').click();
+  await expect(page.locator('#screenAngle')).toHaveText('90°');
+  await expect(page.locator('#windowAngle')).toHaveText('90°');
+  await page.getByRole('button', { name: 'Left', exact: true }).click();
+  await expect(page.locator('#side-result')).toContainText('Left');
+  await page.evaluate(() => {
+    screen.orientation.angle = 270;
+    screen.orientation.type = 'landscape-secondary';
+    screen.orientation.dispatchEvent(new Event('change'));
+  });
+  await expect(page.locator('#screenAngle')).toHaveText('270°');
+  await expect(page.locator('#windowAngle')).toHaveText('-90°');
+  await expect(page.locator('#side-result')).toBeEmpty();
+  await page.getByRole('button', { name: 'Right', exact: true }).click();
+  await expect(page.locator('#side-result')).toContainText('Right');
+  await page.setViewportSize({ width: 402, height: 874 });
+  await expect(page.locator('#mark-side')).toBeHidden();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save measurements' }).click();
+  const samples = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  const sides = samples.filter((s) => s.reason.startsWith('camera-'));
+  expect(sides).toMatchObject([
+    { reason: 'camera-left', screenType: 'landscape-primary', screenAngle: 90, windowAngle: 90 },
+    {
+      reason: 'camera-right',
+      screenType: 'landscape-secondary',
+      screenAngle: 270,
+      windowAngle: -90,
+    },
+  ]);
+});
+
 test('orientation prompt preserves the task on rotation and releases a granted lock', async ({
   page,
 }) => {

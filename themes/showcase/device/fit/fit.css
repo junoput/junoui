@@ -35,6 +35,18 @@ form { display: flex; gap: .5rem; }
 form .juno-input { font-size: max(16px, 1rem); flex: 1 1 auto; }
 form .juno-btn { flex: none; white-space: nowrap; }
 form .juno-btn, form .juno-input, section button.juno-btn { min-block-size: 44px; }
+#direction { margin-block-start: .5rem; }
+#direction summary {
+  font-weight: 550;
+  line-height: 1.4;
+  padding-block: .75rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#mark-side [role="group"] { display: flex; gap: .625rem; direction: ltr; }
+#mark-side button { min-block-size: 44px; }
+#side-result { color: var(--juno-active); }
 /* Measure the browser's actual values in an isolated, zero-sized box. */
 #probes { position: absolute; inset: 0 auto auto 0; overflow: hidden; inline-size: 0; block-size: 0; visibility: hidden; pointer-events: none; }
 #probes i { display: block; }

@@ -8,6 +8,15 @@
   const probes = byId('probes');
   const clearance = byId('clearance');
   const samples = [];
+  const angleLabel = (n) => (n == null ? 'Unavailable' : n + '°');
+  const cleanAngle = (n) => (Number.isFinite(n) ? n : null);
+  const types = [
+    'landscape-primary',
+    'landscape-secondary',
+    'portrait-primary',
+    'portrait-secondary',
+  ];
+  let lastRotation;
   const round = (n) => Math.round(n * 100) / 100;
   const size = (w, h) => `${w} × ${h}`;
   const pair = (a, b) => `${a} / ${b}`;
@@ -30,6 +39,9 @@
       standalone: Number(home()),
       lockApi: Number(typeof screen.orientation?.lock === 'function'),
       landscape: Number(matchMedia('(orientation: landscape)').matches),
+      screenType: types.includes(screen.orientation?.type) ? screen.orientation.type : null,
+      screenAngle: cleanAngle(screen.orientation?.angle),
+      windowAngle: cleanAngle(window.orientation),
       screenWidth: screen.width,
       screenHeight: screen.height,
       dpr: devicePixelRatio,
@@ -91,6 +103,9 @@
       bottom: s.bottom,
       left: s.left,
       screen: size(s.screenWidth, s.screenHeight),
+      screenType: s.screenType ?? 'Unavailable',
+      screenAngle: angleLabel(s.screenAngle),
+      windowAngle: angleLabel(s.windowAngle),
       layout: size(s.layoutWidth, s.layoutHeight),
       offset: s.visualTop + ' px',
       heights: pair(s.vh, s.dvh),
@@ -101,6 +116,11 @@
     for (const [key, value] of Object.entries(entries)) {
       if (byId(key).textContent !== String(value)) byId(key).textContent = value;
     }
+    byId('mark-side').hidden = !s.landscape;
+    byId('turn-sideways').hidden = Boolean(s.landscape);
+    const direction = [s.landscape, s.screenType, s.screenAngle, s.windowAngle].join('/');
+    if (direction !== lastRotation) byId('side-result').textContent = '';
+    lastRotation = direction;
     // The system effect is composited outside the page. Let a person
     // compare the same header at different positions on the actual screen.
     const adjustable = Boolean(s.standalone && !s.landscape && s.top > 0);
@@ -143,7 +163,15 @@
   for (const event of ['resize', 'scroll', 'focusin', 'focusout', 'orientationchange', 'pageshow'])
     window.addEventListener(event, refresh);
   for (const event of ['resize', 'scroll']) viewport?.addEventListener(event, refresh);
+  // A half turn can leave both viewport dimensions unchanged.
+  screen.orientation?.addEventListener?.('change', refresh);
   main.addEventListener('scroll', refresh);
+  for (const button of document.querySelectorAll('[data-camera]'))
+    button.addEventListener('click', () => {
+      if (!matchMedia('(orientation: landscape)').matches) return;
+      record('camera-' + button.dataset.camera);
+      byId('side-result').textContent = button.textContent + ' edge recorded.';
+    });
   clearance.addEventListener('input', () => {
     document.body.style.setProperty('--juno-status-clearance', clearance.value + 'px');
     render(read());
@@ -194,7 +222,7 @@
   const orientation = screen.orientation;
   const supported =
     typeof orientation?.lock === 'function' && typeof orientation?.unlock === 'function';
-  const buttons = [...byId('rotation').querySelectorAll('button')];
+  const buttons = [...byId('rotation').querySelectorAll('.juno-seg button')];
   const guard = document.querySelector('.juno-orientation');
   const status = byId('lock');
   const idle = supported

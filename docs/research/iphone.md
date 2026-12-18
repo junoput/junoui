@@ -78,6 +78,8 @@ To compare clearance without changing any other styling, open Fit in portrait fr
 
 In an installed photo client on the 17 Pro simulator, iOS 26.3 kept reporting a screen of 402 × 874 after rotation. The **window** was 874 × 402 and the bottom inset was 20px. Comparing only the two heights incorrectly removed that space. Both side insets were 62px, so their values alone cannot identify the camera side.
 
+To measure the camera side, use **Orientation → Rotation readings** in Fit. Mark **Left** or **Right** in each landscape orientation, then use **Save measurements**. Look for `camera-left` and `camera-right` rows. Compare `screenType`, `screenAngle` and the older `windowAngle`. Missing values are recorded as `null`. The side is a manual observation. Fit does not use the camera or any motion sensors.
+
 The [optional example](./letterbox.js) is for a full-width phone app where you have already verified that a short **portrait** window leaves the home indicator below the page. It checks the layout viewport at launch and on resize, resume and rotation. Full-height portrait, landscape, tabs, unknown dimensions and partial-width windows all clear the flag. A keyboard can shrink the visual viewport without changing the layout height. Avoid using the visual height for this decision.
 
 Keep a system status bar distinct from a missing bottom strip. A 375 × 768 window on the 11 Pro could also mean 44px reserved **above** the app. Screen dimensions cannot distinguish these cases by themselves. Leave the flag off when the home indicator is still inside the app window. The photo starter uses the scaffold’s own inset calculations and does not load this example.

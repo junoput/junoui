@@ -89,6 +89,23 @@
         <p class="juno-orientation__prompt">Rotate to <strong id="requested"></strong> or select Either.</p>
       </div>
       <p id="lock" role="status"></p>
+      <details id="direction">
+        <summary>Rotation readings</summary>
+        <dl>
+          <div><dt>Screen type</dt><dd id="screenType"></dd></div>
+          <div><dt>Screen angle</dt><dd id="screenAngle"></dd></div>
+          <div><dt>Window angle</dt><dd id="windowAngle"></dd></div>
+        </dl>
+        <p id="turn-sideways">Turn the phone sideways to record the camera side.</p>
+        <div id="mark-side" hidden>
+          <p id="side-label">Which edge has the notch or Dynamic Island?</p>
+          <div role="group" aria-labelledby="side-label">
+            <button type="button" class="juno-btn juno-btn--ghost" data-camera="left">Left</button>
+            <button type="button" class="juno-btn juno-btn--ghost" data-camera="right">Right</button>
+          </div>
+          <p id="side-result" role="status"></p>
+        </div>
+      </details>
     </section>
     <section aria-labelledby="procedure">
       <h2 id="procedure">Try it on your phone</h2>
