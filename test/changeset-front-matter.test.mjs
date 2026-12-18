@@ -24,34 +24,26 @@
 // once before a release and would catch it a day late.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { extname, join } from 'node:path';
 
 const PKG = JSON.parse(readFileSync('package.json', 'utf8')).name;
 const BUMPS = new Set(['patch', 'minor', 'major']);
 
 /** Every changeset file — `README.md` is changesets' own explainer, not one. */
-const files = () =>
-  readdirSync('.changeset')
+const files = (directory = '.changeset') =>
+  readdirSync(directory)
     .filter((f) => f.endsWith('.md') && f !== 'README.md')
-    .map((f) => join('.changeset', f));
+    .map((f) => join(directory, f));
 
 /**
  * The `'<package>': <bump>` lines of one changeset's front matter.
  *
  * Front matter is the block between the first two `---` lines.
  *
- * SCOPING TO IT IS DEFENSIVE AND IS NOT LOAD-BEARING TODAY — measured, not
- * assumed: mutating this to parse the whole file leaves the suite GREEN,
- * because no current changeset body contains a line shaped like
- * `'something': word`. It stays because a body easily could — a changeset
- * describing this very defect would quote `'junoui': patch` and be read as a
- * second declaration — and because `declared-token-fallback.test.mjs` hit
- * exactly that: it flagged the comment that explained it.
- *
- * Stated rather than claimed as a catch, because a mutation that survives is
- * the honest result and hiding it would make the next reader trust the scoping
- * for a reason that is not yet true.
+ * A changeset describing a package typo can quote a declaration in the
+ * body. Only declarations inside the first block count.
  */
 function parseFrontMatter(text) {
   const m = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
@@ -67,13 +59,41 @@ function declarations(file) {
   return parseFrontMatter(readFileSync(file, 'utf8')).map((d) => ({ ...d, file }));
 }
 
-test('the changeset directory was really read, and the predicate discriminates', () => {
-  // Floors first: an empty selector or a front-matter regex that matches nothing
-  // reports a clean sweep, which is this project's most-repeated failure shape.
+test('discover zero, one and many changesets throughout a release cycle', (t) => {
+  // Versioning consumes every pending file. Exercise discovery and parsing
+  // with a known inventory even when the real queue has just been emptied.
+  const dir = mkdtempSync(join(tmpdir(), 'junoui-changesets-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(join(dir, 'README.md'), 'About changesets');
+  writeFileSync(join(dir, 'config.json'), '{}');
+  assert.deepEqual(files(dir), []);
+
+  const expected = [];
+  for (let i = 0; i < 23; i++) {
+    const file = join(dir, 'change-' + String(i).padStart(2, '0') + '.md');
+    const bump = ['patch', 'minor', 'major'][i % 3];
+    const source = [
+      '---',
+      "'" + PKG + "': " + bump,
+      '---',
+      '',
+      'Example in the body',
+      "'junoui': patch",
+    ];
+    writeFileSync(file, source.join(i % 2 ? '\r\n' : '\n'));
+    expected.push({ file, pkg: PKG, bump });
+    if (i === 0) assert.deepEqual(files(dir).flatMap(declarations), expected);
+  }
+  assert.deepEqual(files(dir).sort().flatMap(declarations), expected);
+});
+
+test('the live queue accounts for every Markdown file and validates its declarations', () => {
   const all = files();
-  assert.ok(all.length >= 20, `only ${all.length} changesets found`);
-  const decls = all.flatMap(declarations);
-  assert.ok(decls.length >= 20, `only ${decls.length} package declarations parsed`);
+  const markdown = readdirSync('.changeset')
+    .filter((name) => extname(name) === '.md')
+    .map((name) => join('.changeset', name));
+  assert.deepEqual([...all, join('.changeset', 'README.md')].sort(), markdown.sort());
+  assert.ok(all.flatMap(declarations).length >= all.length);
 
   // And the control: the predicate must REJECT the name that caused this, or
   // "every changeset names the package" is satisfied by a check that accepts
