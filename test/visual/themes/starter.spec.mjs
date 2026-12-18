@@ -116,7 +116,7 @@ async function fromDisk(gallery, context) {
         .annotations.push({ type: 'local manifest', description: request.failure().errorText });
       return;
     }
-    failures.push(request.url());
+    failures.push(request.url() + ' ' + request.failure()?.errorText);
   });
   page.on('request', (request) => {
     if (/^https?:/.test(request.url())) failures.push(request.url());
@@ -221,6 +221,15 @@ test('the downloaded mobile examples still work directly from disk', async ({
   await expect(page.locator('#title')).toHaveText('Tide line');
   await page.getByRole('button', { name: 'Back to Landscapes' }).click();
   await expect(page.getByRole('link', { name: 'Tide line' })).toBeVisible();
+  // A visible link can arrive before the file font. Wait for the page to
+  // finish using it before navigating again. Keep every request failure.
+  const interLoaded = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].some(
+      (face) => face.family.includes('Inter Variable') && face.status === 'loaded',
+    );
+  });
+  expect(interLoaded).toBe(true);
   await page.goto(url('photos/index.html'));
   await expect(page.locator('html')).toHaveAttribute('data-juno-style', 'orbit');
   await expect(page.locator('#viewer')).toHaveCSS('scroll-snap-type', 'x mandatory');

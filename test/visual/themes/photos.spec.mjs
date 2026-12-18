@@ -200,6 +200,8 @@ test('the offline viewer caches the supplied gallery and no personal files', asy
   await page.locator('#files').setInputFiles('themes/showcase/starter/mobile/icon-192.png');
   await expect(page.locator('#title')).toHaveText('icon-192.png');
   await page.evaluate(async () => {
+    const rail = await caches.match(new URL('../../../dist/js/rail-edge.js', location.href));
+    if (!rail?.ok) throw Error('Missing offline rail module');
     for (const name of await caches.keys()) {
       const entries = await (await caches.open(name)).keys();
       if (
