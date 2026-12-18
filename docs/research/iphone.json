@@ -271,6 +271,22 @@
       "fieldVisible": true
     }
   ],
+  "landscapeCamera": {
+    "device": "simulator",
+    "context": "Separate photo client launched from the Home Screen",
+    "screen": [402, 874],
+    "layout": [874, 402],
+    "safe": [0, 62, 20, 62],
+    "turns": [
+      { "camera": "left", "screenAngle": 90, "screenType": "landscape-primary", "windowAngle": 90 },
+      {
+        "camera": "right",
+        "screenAngle": 270,
+        "screenType": "landscape-secondary",
+        "windowAngle": -90
+      }
+    ]
+  },
   "heightTrial": [
     {
       "name": "before",

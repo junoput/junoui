@@ -20,11 +20,11 @@ const icons = 'apple-touch-icon.png icon-192.png icon-512.png manifest.webmanife
 const files = new Set();
 for (const [dir, names] of [
   ['showcase/device/fit', icons + ' fit.css fit.js'],
-  ['showcase/starter', 'offline.js'],
+  ['showcase/starter', 'offline.js rail.js'],
   [
     'showcase/starter/photos',
     icons +
-      ' system.html system.webmanifest layout.css theme.css app.js sw.js library.html library-layout.css library-theme.css library.js',
+      ' system.html system.webmanifest layout.css rail.css theme.css app.js sw.js library.html library-layout.css library-theme.css library.js',
   ],
   [
     'showcase/starter/photos/images',

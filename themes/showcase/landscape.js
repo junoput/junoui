@@ -11,7 +11,11 @@
     island: { short: 402, long: 874, side: 62, top: 62, curve: 60 },
   };
   const examples = [byId('photos'), byId('flight')];
+  const actions = byId('actions');
+  const flip = byId('flip');
   const options = new URLSearchParams(location.search);
+  let cameraRight = options.get('camera') === 'right';
+  if (options.get('actions') === 'side') actions.value = 'side';
   let portrait = options.get('orientation') === 'portrait';
   if (options.get('phone') === '17') model.value = 'island';
   if (options.get('app') === 'flight') document.querySelector('[value="flight"]').checked = true;
@@ -20,6 +24,8 @@
     const { short, long, side, top, curve } = profiles[model.value];
     const [w, h] = portrait ? [short, long] : [long, short];
     device.toggleAttribute('data-portrait', portrait);
+    device.toggleAttribute('data-camera-right', cameraRight);
+    flip.disabled = portrait;
     device.toggleAttribute('data-island', model.value === 'island');
     device.style.setProperty('--curve', curve + 'px');
     device.style.setProperty('--w', w + 'px');
@@ -37,6 +43,11 @@
     for (const frame of examples) {
       const body = frame.contentDocument?.body;
       if (!body) continue;
+      // The simulated device owns this edge. Do not read the outer
+      // computer or phone's angle from the embedded preview.
+      body.removeAttribute('data-juno-auto-rail');
+      if (portrait) body.removeAttribute('data-juno-rail-edge');
+      else body.dataset.junoRailEdge = cameraRight ? 'left' : 'right';
       const values = portrait ? [top, 0, 34, 0] : [0, side, 20, side];
       ['top', 'right', 'bottom', 'left'].forEach((edge, i) =>
         body.style.setProperty('--juno-safe-' + edge, values[i] + 'px'),
@@ -45,28 +56,57 @@
         body.style.setProperty('--juno-frame-top', top + 24 + 'px');
       else body.style.removeProperty('--juno-frame-top');
     }
-    const label =
-      (portrait ? 'Portrait' : 'Landscape') + ' · ' + w + ' × ' + h + ' · Simulated insets';
+    const position = portrait ? 'Portrait' : cameraRight ? 'Camera right' : 'Camera left';
+    const label = position + ' · ' + w + ' × ' + h + ' · Simulated insets';
     const out = document.querySelector('output');
     if (out.value !== label) out.value = label;
+  }
+
+  function selectActions() {
+    const box = byId('photos').contentDocument?.getElementById('bottom');
+    if (!box) return;
+    box.checked = actions.value === 'bottom';
+    box.dispatchEvent(new Event('change'));
   }
 
   function show() {
     const id = document.querySelector('[name="example"]:checked').value;
     for (const frame of examples) frame.hidden = frame.id !== id;
-    byId('open').href = byId(id).src;
+    byId('placement').hidden = id !== 'photos';
+    byId('open').href = byId(id).src + (id === 'photos' ? '?actions=' + actions.value : '');
     byId('open').querySelector('span').textContent =
       id === 'flight' ? 'Open Flight log' : 'Open Photos';
     byId('hint').textContent =
       id === 'flight'
         ? 'Check a task or start a note, then rotate.'
-        : 'Choose a photo, then rotate to keep viewing it.';
+        : portrait
+          ? 'Rotate to compare action layouts.'
+          : actions.value === 'bottom'
+            ? 'Flip to move thumbnails. Actions stay at the bottom.'
+            : 'Choose Bottom actions to move the thumbnail rail on flip.';
     measure();
   }
   for (const frame of examples) frame.addEventListener('load', measure);
+  function syncSelection(event) {
+    actions.value = event.target.checked ? 'bottom' : 'side';
+    show();
+  }
+  function connectPhotos() {
+    const box = byId('photos').contentDocument?.getElementById('bottom');
+    if (!box) return;
+    box.addEventListener('change', syncSelection);
+    selectActions();
+  }
+  byId('photos').addEventListener('load', connectPhotos);
+  connectPhotos();
+  actions.addEventListener('change', selectActions);
+  flip.addEventListener('click', () => {
+    cameraRight = !cameraRight;
+    measure();
+  });
   byId('turn').addEventListener('click', () => {
     portrait = !portrait;
-    measure();
+    show();
   });
   document.querySelector('fieldset').addEventListener('change', show);
   model.addEventListener('change', measure);

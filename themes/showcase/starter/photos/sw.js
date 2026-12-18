@@ -8,6 +8,8 @@ offlineFiles([
   './system.html',
   './system.webmanifest',
   './layout.css',
+  './rail.css',
+  '../rail.js',
   './theme.css',
   './app.js',
   '../mobile/style.js',

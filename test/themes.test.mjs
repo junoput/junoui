@@ -216,6 +216,8 @@ test('the starter contains local assets, permissions and the shipping viewport c
     for (const name of [
       'photos/app.js',
       'photos/layout.css',
+      'photos/rail.css',
+      'rail.js',
       'photos/theme.css',
       'photos/library-layout.css',
       'photos/library-theme.css',

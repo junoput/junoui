@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-const { fit } = JSON.parse(readFileSync('docs/research/iphone.json', 'utf8'));
+const { fit, landscapeCamera } = JSON.parse(readFileSync('docs/research/iphone.json', 'utf8'));
 const phone = fit.find((r) => r.device === 'phone' && r.name === 'landscape');
 const island = fit.find((r) => r.device === 'simulator' && r.name === 'landscape');
 const safari = fit.find((r) => r.name === 'safariLandscape');
@@ -245,6 +245,159 @@ test('the phone preview changes orientation and profile without reloading either
     await expect(page.locator('#device')).toBeInViewport({ ratio: 0.99 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+// Replay the installed 17 Pro observations. A half turn fires a change
+// event without requiring a resize or unequal physical safe insets.
+async function phoneAngles(page, legacy = false) {
+  await page.addInitScript(
+    ({ turn, legacy }) => {
+      const screenData = new EventTarget();
+      screenData.type = turn.screenType;
+      screenData.angle = turn.screenAngle;
+      Object.defineProperty(screen, 'orientation', { value: legacy ? undefined : screenData });
+      Object.defineProperty(window, 'orientation', { value: turn.windowAngle, writable: true });
+    },
+    { turn: landscapeCamera.turns[0], legacy },
+  );
+}
+
+async function flipTo(page, turn) {
+  await page.evaluate(({ screenAngle, screenType, windowAngle }) => {
+    window.orientation = windowAngle;
+    if (screen.orientation) {
+      screen.orientation.angle = screenAngle;
+      screen.orientation.type = screenType;
+      screen.orientation.dispatchEvent(new Event('change'));
+    } else window.dispatchEvent(new Event('orientationchange'));
+  }, turn);
+}
+
+test('a direct half turn moves the photo rail and preserves the physical bottom action row', async ({
+  page,
+}) => {
+  await phoneAngles(page);
+  await page.goto(photos + 'index.html?actions=bottom');
+  await page.locator('#next').click();
+  await expect(page.locator('#title')).toHaveText('Tide line');
+  const actions = page.locator('.controls');
+  const selected = page.locator('#strip [aria-current]');
+  for (const dir of ['ltr', 'rtl']) {
+    await turn(page, island, dir);
+    let last;
+    for (const sample of landscapeCamera.turns) {
+      await flipTo(page, sample);
+      const right = sample.camera === 'left';
+      await expect(page.locator('body')).toHaveAttribute(
+        'data-juno-rail-edge',
+        right ? 'right' : 'left',
+      );
+      await expect(actions).toHaveCSS('flex-direction', 'row');
+      const boxes = await targets(
+        page,
+        '#library,#add,#strip [aria-current],.controls button',
+        island,
+      );
+      const {
+        visible: [width, height],
+        safe: [, , bottom],
+      } = island;
+      for (const item of boxes.slice(0, 3)) expect(item.left > width / 2).toBe(right);
+      await expect(selected).toBeInViewport({ ratio: 1 });
+      const row = await actions.boundingBox();
+      expect(row.x + row.width / 2).toBe(width / 2);
+      expect(height - row.y - row.height).toBe(bottom + 8);
+      if (last) expect(row).toEqual(last);
+      last = row;
+      await expect(page.locator('#title')).toHaveText('Tide line');
+      await page.locator('#library').click();
+      await targets(page, '#library,#add,.filters button,#grid button', island);
+      await page.keyboard.press('Escape');
+    }
+  }
+  await turn(page, upright);
+  await expect(page.locator('body')).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+  await expect(page.locator('#strip')).toHaveCSS('flex-direction', 'row');
+  await expect(page.locator('#title')).toHaveText('Tide line');
+});
+
+test('bottom actions are optional, keep 44px targets on short screens and survive reopening', async ({
+  page,
+}) => {
+  await phoneAngles(page);
+  await page.goto(photos);
+  await turn(page, phone);
+  const controls = page.locator('.controls');
+  await expect(controls).toHaveCSS('flex-direction', 'column');
+  await page.locator('#info').click();
+  await page.getByText('Bottom actions in landscape').click();
+  await page.getByRole('button', { name: 'Close details' }).click();
+  await expect(controls).toHaveCSS('flex-direction', 'row');
+  await page.reload();
+  await expect(controls).toHaveCSS('flex-direction', 'row');
+  for (const sample of [
+    phone,
+    safari,
+    { visible: [568, 236], safe: [0, 0, 0, 0] },
+    { visible: [480, 230], safe: [0, 44, 20, 44] },
+  ]) {
+    await turn(page, sample);
+    await targets(page, '#library,#add,.controls button', sample);
+    await expect(controls).toHaveCSS('flex-direction', 'row');
+    expect(await controls.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await page.goto(photos + '?actions=side');
+  await expect(controls).toHaveCSS('flex-direction', 'column');
+});
+
+test('legacy angles move flight and library navigation independently of text direction', async ({
+  page,
+}) => {
+  await phoneAngles(page, true);
+  for (const [url, selector] of [
+    [flight, 'footer'],
+    [photos + 'library.html', 'nav'],
+  ]) {
+    await page.goto(url);
+    for (const dir of ['ltr', 'rtl']) {
+      await turn(page, island, dir);
+      for (const sample of landscapeCamera.turns) {
+        await flipTo(page, sample);
+        const rail = await page.locator(selector).boundingBox();
+        expect(rail.x > island.visible[0] / 2).toBe(sample.camera === 'left');
+        await targets(page, selector + ' a, ' + selector + ' button', island);
+      }
+    }
+    await flipTo(page, { windowAngle: 0 });
+    await expect(page.locator('body')).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+  }
+});
+
+test('the preview flips both phone profiles and switches layout without remounting the photo', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1170, height: 860 });
+  await page.goto(photos + '../../landscape.html?phone=17');
+  const gallery = page.frameLocator('#photos');
+  await gallery.locator('#next').click();
+  await expect(gallery.locator('#title')).toHaveText('Tide line');
+  for (const profile of ['island', 'notch']) {
+    await page.getByLabel('Screen size').selectOption(profile);
+    for (const edge of ['right', 'left']) {
+      await expect(gallery.locator('body')).toHaveAttribute('data-juno-rail-edge', edge);
+      await expect(page.locator('output')).toContainText(
+        edge === 'left' ? 'Camera right' : 'Camera left',
+      );
+      await page.getByRole('button', { name: 'Flip' }).click();
+    }
+  }
+  await page.getByLabel('Landscape actions').selectOption('side');
+  await expect(gallery.locator('.controls')).toHaveCSS('flex-direction', 'column');
+  await page.getByLabel('Landscape actions').selectOption('bottom');
+  await expect(gallery.locator('.controls')).toHaveCSS('flex-direction', 'row');
+  await page.getByRole('button', { name: 'Rotate' }).click();
+  await expect(page.getByRole('button', { name: 'Flip' })).toBeDisabled();
+  await expect(gallery.locator('#title')).toHaveText('Tide line');
 });
 
 test('a vertical swipe on thumbnails and a horizontal swipe on the photo stay independent', async ({

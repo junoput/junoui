@@ -24,6 +24,13 @@
         <label class="juno-seg__opt"><input type="radio" name="example" value="photos" checked><span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-images"/></svg>Photos</span></label>
         <label class="juno-seg__opt"><input type="radio" name="example" value="flight"><span><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-airplane-tilt"/></svg>Flight log</span></label>
       </fieldset>
+      <label class="model" id="placement">
+        <select id="actions" aria-label="Landscape actions">
+          <option value="bottom">Bottom actions</option>
+          <option value="side">Side actions</option>
+        </select>
+        <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-down"/></svg>
+      </label>
       <div class="device-tools">
         <label class="model">
           <select id="model" aria-label="Screen size">
@@ -32,8 +39,11 @@
           </select>
           <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-down"/></svg>
         </label>
-        <button id="turn" type="button" class="juno-btn juno-btn--ghost">
-          <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-clockwise"/></svg>Rotate
+        <button id="turn" type="button" class="juno-btn juno-btn--ghost" aria-label="Rotate" title="Rotate">
+          <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-clockwise"/></svg><span>Rotate</span>
+        </button>
+        <button id="flip" type="button" class="juno-btn juno-btn--ghost" aria-label="Flip" title="Flip the phone to the other landscape orientation">
+          <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrows-left-right"/></svg><span>Flip</span>
         </button>
       </div>
     </div>

@@ -208,6 +208,15 @@ html:has(> body.juno-frame--screen) {
       / var(--juno-frame-rail-width, 5.75rem) minmax(0, 1fr);
   }
 
+  /* A host can supply a physical edge even if the two safe insets match.
+   * Reverse just the grid tracks when the rail is opposite inline start. */
+  .juno-frame--screen.juno-frame--side-rail:not(.juno-frame--bleed):has(> .juno-frame__footer:not([hidden])):is([data-juno-rail-edge="right"]:dir(ltr), [data-juno-rail-edge="left"]:dir(rtl)) {
+    grid-template:
+      "header rail" auto
+      "main rail" minmax(0, 1fr)
+      / minmax(0, 1fr) var(--juno-frame-rail-width, 5.75rem);
+  }
+
   .juno-frame--side-rail:not(.juno-frame--bleed) > .juno-frame__header { grid-area: header; }
   .juno-frame--side-rail:not(.juno-frame--bleed) > .juno-frame__main { grid-area: main; }
 
@@ -248,6 +257,21 @@ html:has(> body.juno-frame--screen) {
     padding-left: calc(1rem + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
     padding-right: calc(1rem + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
     overflow: visible;
+  }
+
+  /* Leave the side open for vertical navigation. A marked group of
+   * actions stays centred above the physical home indicator. */
+  .juno-frame--side-rail.juno-frame--bleed > .juno-frame__footer > [data-juno-bottom-actions] {
+    position: absolute;
+    inset-block-end: calc(0.5rem + var(--juno-frame-bottom, 0px));
+    left: calc(0.5rem + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
+    right: calc(0.5rem + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
+    margin-inline: auto;
+    inline-size: fit-content;
+    display: flex;
+    flex-direction: row;
+    max-block-size: none;
+    overflow: auto hidden;
   }
 }
 
@@ -303,6 +327,14 @@ html:has(> body.juno-frame--screen) {
   .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen) > .juno-frame__footer {
     place-self: start end;
     inset-block: calc(0.5rem + var(--juno-frame-top, var(--juno-safe-top, env(safe-area-inset-top, 0px)))) auto;
+  }
+
+  .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen)[data-juno-rail-edge="left"] > .juno-frame__footer {
+    justify-self: left;
+  }
+
+  .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen)[data-juno-rail-edge="right"] > .juno-frame__footer {
+    justify-self: right;
   }
 }
 

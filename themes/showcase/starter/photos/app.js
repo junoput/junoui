@@ -342,8 +342,36 @@
     glyph(id('fit'), fitting ? 'arrows-out' : 'bounding-box');
   });
 
-  // An explicit library link opens a bundled photo. Ignore unknown keys.
   const params = new URLSearchParams(location.search);
+  // The photo stays mounted when the action row moves. A preview URL can
+  // demonstrate either layout without overwriting the installed preference.
+  const bottom = id('bottom');
+  const layoutKey = 'junoui:landscape-actions';
+  const requested = params.get('actions');
+  if (requested === 'bottom' || requested === 'side') bottom.checked = requested === 'bottom';
+  else {
+    try {
+      bottom.checked = localStorage.getItem(layoutKey) === 'bottom';
+    } catch {
+      /* optional */
+    }
+  }
+  function positionActions() {
+    for (const group of [controls, filters])
+      group.toggleAttribute('data-juno-bottom-actions', bottom.checked);
+  }
+  positionActions();
+  bottom.addEventListener('change', () => {
+    positionActions();
+    if (window !== window.top) return;
+    try {
+      localStorage.setItem(layoutKey, bottom.checked ? 'bottom' : 'side');
+    } catch {
+      /* The choice is still usable for this visit. */
+    }
+  });
+
+  // An explicit library link opens a bundled photo. Ignore unknown keys.
   const entry = photos.findIndex((photo) => photo.key === params.get('photo'));
   const libraryButton = id('library');
   if (entry >= 0) {
@@ -368,6 +396,8 @@
     // A direct link or new tab has no previous library entry.
     destination.searchParams.set('style', document.documentElement.dataset.junoStyle);
     if (params.get('size') === 'large') destination.searchParams.set('size', 'large');
+    if (requested === 'bottom' || requested === 'side')
+      destination.searchParams.set('actions', bottom.checked ? 'bottom' : 'side');
     destination.hash = photos[index].key || photos[entry].key;
     location.replace(destination.href);
   }

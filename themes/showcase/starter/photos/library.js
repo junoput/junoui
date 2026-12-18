@@ -11,6 +11,8 @@
     for (const tile of tiles) {
       const target = new URL('./index.html', location.href);
       target.searchParams.set('photo', tile.id);
+      const actions = params.get('actions');
+      if (actions === 'bottom' || actions === 'side') target.searchParams.set('actions', actions);
       target.searchParams.set('style', document.documentElement.dataset.junoStyle);
       if (wall.classList.contains('large')) target.searchParams.set('size', 'large');
       tile.href = target.href;

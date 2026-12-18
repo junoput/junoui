@@ -249,6 +249,22 @@ Add `.juno-frame--side-rail` to the screen frame in section 2. Keep the existing
 - **Photos** adds `.juno-frame--bleed`. The footer becomes a transparent overlay that separates two groups. The thumbnail rail scrolls vertically. Actions sit on the other side, leaving the middle open for a horizontal swipe. The photo still reaches every edge. Keep the first and last header buttons clear of the rail.
 - **Both layouts** keep physical left and right insets on their own edges when content direction changes. Use logical properties for navigation and labels. The examples keep touch targets at least 44 × 44 CSS pixels. Use `@container juno-rail (height < 230px)` to adapt the contents of a short rail, such as arranging photo actions in two columns.
 
+**Compare both photo layouts.** In the preview choose **Bottom actions** and use **Flip**. Navigation and the filmstrip move across the photo. The action row stays above the home indicator. Choose **Side actions** to restore the two vertical groups. In the viewer itself use **Photo details → Bottom actions in landscape**. The viewer remembers this setting locally when storage is available. The query `?actions=bottom` or `?actions=side` opens a particular view.
+
+**Use physical edges when needed.** Set `data-juno-rail-edge="left"` or `"right"` on the frame to position the navigation column or the scrolling library’s tools. Without this attribute, document direction sets the default. The starter’s optional `rail.js` reads orientation changes on a frame marked `data-juno-auto-rail`. It uses the [measured phone mapping](./research/iphone.md#landscape-camera-placement), so confirm the camera position on other devices or supply the edge yourself. Always keep both side insets.
+
+```html
+<!-- Inside the full-bleed screen frame, in the same footer as the rail -->
+<footer class="juno-frame__footer">
+  <nav aria-label="Thumbnails"><!-- Photo buttons --></nav>
+  <div role="group" aria-label="Photo actions" data-juno-bottom-actions>
+    <!-- Use one short row of buttons with 44px targets. -->
+  </div>
+</footer>
+```
+
+In a full-bleed landscape frame, `data-juno-bottom-actions` anchors a group at the physical bottom. Keep the actions compact so they clear the rail on a small screen. The sample’s `photos/rail.css` positions the two corner buttons and the thumbnails together. Its layout works with either skin.
+
 ### When one orientation is essential
 
 Start with `"orientation": "any"`. When a workflow needs a particular shape, the [web app manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/orientation) can request `"portrait"` or `"landscape"`. A supporting browser may also accept [`screen.orientation.lock()`](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock) after a user action, sometimes only in full screen. Feature-detect both lock and unlock, handle rejection and release the lock when leaving the task.

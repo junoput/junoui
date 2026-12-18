@@ -2,6 +2,7 @@ importScripts('../offline.js');
 offlineFiles([
   './index.html',
   './layout.css',
+  '../rail.js',
   './theme.css',
   './app.js',
   './style.js',

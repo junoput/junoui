@@ -84,6 +84,36 @@ The [optional example](./letterbox.js) is for a full-width phone app where you h
 
 Keep a system status bar distinct from a missing bottom strip. A 375 × 768 window on the 11 Pro could also mean 44px reserved **above** the app. Screen dimensions cannot distinguish these cases by themselves. Leave the flag off when the home indicator is still inside the app window. The photo starter uses the scaffold’s own inset calculations and does not load this example.
 
+### Landscape camera placement
+
+The two images below replay the measured geometry in JunoUI’s browser preview.
+The photo and bottom actions stay put. The navigation rail changes sides.
+
+![Preview with the camera on the left and thumbnails on the right.](./island-left.jpg)
+![Preview of the same photo with the camera on the right and thumbnails on the left.](./island-right.jpg)
+
+The same installed 17 Pro simulator app was turned directly between both
+landscape orientations. The layout stayed 874 × 402. The browser continued
+reporting 62px on each horizontal edge and 20px at the bottom.
+
+| Observed Dynamic Island | `screen.orientation.angle` | `screen.orientation.type` | `window.orientation` | Navigation rail |
+| ----------------------- | -------------------------: | ------------------------- | -------------------: | --------------- |
+| Left                    |                        90° | `landscape-primary`       |                  90° | Right           |
+| Right                   |                       270° | `landscape-secondary`     |                 −90° | Left            |
+
+These readings are from a separate photo client on iOS 26.3. The angles
+describe rotation relative to the [natural screen orientation](https://www.w3.org/TR/screen-orientation/).
+They do not report camera hardware. The example assumes a portrait-native
+phone with a camera at the portrait top. Validate this assumption on each
+target, particularly on tablets. An unrecognised angle leaves the CSS default.
+
+Watch for the orientation change itself. A half turn can leave the viewport
+size and both safe insets unchanged. Move the navigation rail without swapping
+the left and right inset values. Bottom actions still use the bottom inset.
+The [preview](../mobile.md#reuse-the-controls-in-landscape) replays the two
+positions. `landscapeCamera` in the [readings](./iphone.json) records the
+observations, and the tests check both text directions and the legacy angle.
+
 ### Photos under Safari’s bars
 
 On 18 December 2026 a separate photo client was tested on an iPhone 17 Pro simulator, iOS 26.3, in dark Safari. A capture at rest showed parts of the photo grid behind the clock and Dynamic Island and behind the bottom address bar. The visible window still measured 714 CSS pixels high on an 874px screen. Top and bottom safe insets were both zero. Seeing media behind browser controls does not add usable space for buttons.
