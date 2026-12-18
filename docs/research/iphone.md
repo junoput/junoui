@@ -114,6 +114,19 @@ The [preview](../mobile.md#reuse-the-controls-in-landscape) replays the two
 positions. `landscapeCamera` in the [readings](./iphone.json) records the
 observations, and the tests check both text directions and the legacy angle.
 
+### Comparing rail spacing
+
+The 17 Pro browser preview uses a simulated camera cutout and the recorded 874 × 402 layout. It supplies both 62px side insets and the 20px bottom inset in all three layouts. Only the centred controls move toward the unused edge.
+
+| Distance from the outside of the window | Safe inset | 20px setting | 16px setting |
+| --------------------------------------- | ---------: | -----------: | -----------: |
+| Flight log button                       |       70px |         20px |         16px |
+| Thumbnail strip                         |       80px |         20px |         16px |
+| Photo corner buttons                    |       82px |         82px |         82px |
+| Bottom action row from the bottom edge  |       28px |         28px |         28px |
+
+With 20px the Flight log content gains 50px in width. The Photos rail starts 75px from the top and ends 95px above the bottom. The default still applies to compact windows under 375px tall, to the keyboard layout and when no physical edge is supplied. Rotation and hit tests cover the positions and 44px targets in the browser. Check system edge gestures and rounded display corners on hardware before opting in. An angle or window size alone cannot establish the available edge space.
+
 ### Photos under Safari’s bars
 
 On 18 December 2026 a separate photo client was tested on an iPhone 17 Pro simulator, iOS 26.3, in dark Safari. A capture at rest showed parts of the photo grid behind the clock and Dynamic Island and behind the bottom address bar. The visible window still measured 714 CSS pixels high on an 874px screen. Top and bottom safe insets were both zero. Seeing media behind browser controls does not add usable space for buttons.

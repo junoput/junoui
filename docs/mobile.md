@@ -265,6 +265,10 @@ Add `.juno-frame--side-rail` to the screen frame in section 2. Keep the existing
 
 In a full-bleed landscape frame, `data-juno-bottom-actions` anchors a group at the physical bottom. Keep the actions compact so they clear the rail on a small screen. The sample’s `photos/rail.css` positions the two corner buttons and the thumbnails together. Its layout works with either skin.
 
+**Spacing on a verified phone.** In the 17 Pro preview compare the normal safe inset with the 20px and 16px options. The optional `--juno-rail-inset` is the total distance from the outer edge to a centred navigation rail. The preview sets it only on the selected landscape profile. The scaffold applies it to the navigation column. The photo sample uses it for the thumbnail strip when the actions are at the bottom. Neither changes the safe-area variables.
+
+Leave this property unset on unknown devices and rails that reach a corner. Check the hardware side and the usable vertical range before reducing a system inset. For a custom overlay, read the property on the short centred group alone, and leave your toolbar, dialog and bottom controls on the normal insets. See the [measured comparison](./research/iphone.md#comparing-rail-spacing).
+
 ### When one orientation is essential
 
 Start with `"orientation": "any"`. When a workflow needs a particular shape, the [web app manifest](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/orientation) can request `"portrait"` or `"landscape"`. A supporting browser may also accept [`screen.orientation.lock()`](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock) after a user action, sometimes only in full screen. Feature-detect both lock and unlock, handle rejection and release the lock when leaving the task.

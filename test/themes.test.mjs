@@ -86,6 +86,7 @@ test('the standalone scaffold only owns layout', () => {
     new Set([
       '--juno-frame-width',
       '--juno-frame-rail-width',
+      '--juno-rail-inset',
       '--juno-hit-inset',
       '--juno-frame-gap',
       '--juno-tools-width',

@@ -366,6 +366,10 @@ test('legacy angles move flight and library navigation independently of text dir
         const rail = await page.locator(selector).boundingBox();
         expect(rail.x > island.visible[0] / 2).toBe(sample.camera === 'left');
         await targets(page, selector + ' a, ' + selector + ' button', island);
+        if (selector === 'nav') {
+          const title = await page.locator('h1').boundingBox();
+          expect(title.x > island.visible[0] / 2).toBe(sample.camera === 'right');
+        }
       }
     }
     await flipTo(page, { windowAngle: 0 });
@@ -398,6 +402,87 @@ test('the preview flips both phone profiles and switches layout without remounti
   await page.getByRole('button', { name: 'Rotate' }).click();
   await expect(page.getByRole('button', { name: 'Flip' })).toBeDisabled();
   await expect(gallery.locator('#title')).toHaveText('Tide line');
+});
+
+test('a measured inset moves only the centred rail on the selected phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 890 });
+  await page.goto(photos + '../../landscape.html?phone=17&inset=20');
+  const inset = page.getByLabel('Rail spacing');
+  const flip = page.getByRole('button', { name: 'Flip' });
+  for (const id of ['photos', 'flight']) {
+    if (id === 'flight') await page.getByText('Flight log', { exact: true }).click();
+    const frame = page.frameLocator('#' + id);
+    const rail = frame.locator(id === 'photos' ? '#strip' : 'nav');
+    for (const gap of [20, 16, 'safe']) {
+      await inset.selectOption(String(gap));
+      const expected = gap === 'safe' ? (id === 'photos' ? 80 : 70) : gap;
+      for (const edge of ['right', 'left']) {
+        // A size container can finish layout on the frame after the attribute changes.
+        await expect
+          .poll(() =>
+            rail.evaluate((el, edge) => {
+              const box = el.getBoundingClientRect();
+              return edge === 'left' ? box.left : innerWidth - box.right;
+            }, edge),
+          )
+          .toBe(expected);
+        const metrics = await rail.evaluate((el, edge) => {
+          const rect = (node) => node.getBoundingClientRect();
+          const gap = (box) => (edge === 'left' ? box.left : innerWidth - box.right);
+          const inside = (node) => {
+            const box = rect(node);
+            return box.top >= rect(el).top && box.bottom <= rect(el).bottom;
+          };
+          const buttons = Array.from(el.querySelectorAll('button,a')).filter(inside);
+          const hit = buttons.every((node) => {
+            const { x, y, width, height } = rect(node);
+            return (
+              width >= 44 &&
+              height >= 44 &&
+              y >= 62 &&
+              y + height <= innerHeight - 62 &&
+              [0.12, 0.5, 0.88].every((f) =>
+                node.contains(document.elementFromPoint(x + width * f, y + height / 2)),
+              )
+            );
+          });
+          const style = getComputedStyle(document.body);
+          const physical = ['left', 'right', 'bottom'].map((k) =>
+            style.getPropertyValue('--juno-safe-' + k),
+          );
+          const corners = Array.from(document.querySelectorAll('#library,#add'), (node) =>
+            gap(rect(node)),
+          );
+          const actions = document.querySelector('.controls');
+          return {
+            physical,
+            hit,
+            count: buttons.length,
+            corners,
+            bottom: actions && innerHeight - rect(actions).bottom,
+          };
+        }, edge);
+        expect(metrics.physical).toEqual(['62px', '62px', '20px']);
+        expect(metrics.count).toBeGreaterThanOrEqual(3);
+        expect(metrics.hit).toBe(true);
+        if (id === 'photos') {
+          expect(metrics.corners).toEqual([82, 82]);
+          expect(metrics.bottom).toBe(28);
+        }
+        await flip.click();
+      }
+    }
+  }
+  await inset.selectOption('16');
+  await page.getByLabel('Screen size').selectOption('notch');
+  await expect(inset).toBeHidden();
+  const frame = page.frameLocator('#flight');
+  await expect(frame.locator('body')).toHaveCSS('--juno-rail-inset', '');
+  await expect
+    .poll(() =>
+      frame.locator('nav').evaluate((el) => innerWidth - el.getBoundingClientRect().right),
+    )
+    .toBe(52);
 });
 
 test('a vertical swipe on thumbnails and a horizontal swipe on the photo stay independent', async ({

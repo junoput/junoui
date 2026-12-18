@@ -13,8 +13,10 @@
   const examples = [byId('photos'), byId('flight')];
   const actions = byId('actions');
   const flip = byId('flip');
+  const inset = byId('inset');
   const options = new URLSearchParams(location.search);
   let cameraRight = options.get('camera') === 'right';
+  if (['16', '20'].includes(options.get('inset'))) inset.value = options.get('inset');
   if (options.get('actions') === 'side') actions.value = 'side';
   let portrait = options.get('orientation') === 'portrait';
   if (options.get('phone') === '17') model.value = 'island';
@@ -26,6 +28,10 @@
     device.toggleAttribute('data-portrait', portrait);
     device.toggleAttribute('data-camera-right', cameraRight);
     flip.disabled = portrait;
+    // Test a narrower centred rail only on this explicitly selected
+    // profile. Never infer hardware from a live browser's dimensions.
+    const measured = !portrait && model.value === 'island';
+    byId('spacing').hidden = !measured || (!byId('photos').hidden && actions.value === 'side');
     device.toggleAttribute('data-island', model.value === 'island');
     device.style.setProperty('--curve', curve + 'px');
     device.style.setProperty('--w', w + 'px');
@@ -48,6 +54,9 @@
       body.removeAttribute('data-juno-auto-rail');
       if (portrait) body.removeAttribute('data-juno-rail-edge');
       else body.dataset.junoRailEdge = cameraRight ? 'left' : 'right';
+      if (measured && inset.value !== 'safe')
+        body.style.setProperty('--juno-rail-inset', inset.value + 'px');
+      else body.style.removeProperty('--juno-rail-inset');
       const values = portrait ? [top, 0, 34, 0] : [0, side, 20, side];
       ['top', 'right', 'bottom', 'left'].forEach((edge, i) =>
         body.style.setProperty('--juno-safe-' + edge, values[i] + 'px'),
@@ -110,6 +119,7 @@
   });
   document.querySelector('fieldset').addEventListener('change', show);
   model.addEventListener('change', measure);
+  inset.addEventListener('change', measure);
   window.addEventListener('resize', measure);
   show();
 })();

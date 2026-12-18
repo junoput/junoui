@@ -93,6 +93,12 @@ test('the initial HTML reserves a real scrolling page before JS and photos load'
 test('only the document scrolls while the narrow controls stay put through rotation', async ({
   page,
 }) => {
+  // Exercise the logical fallback. The angle-driven physical edges
+  // have separate coverage in landscape.spec.mjs.
+  await page.addInitScript(() => {
+    Object.defineProperty(screen, 'orientation', { value: undefined });
+    Object.defineProperty(window, 'orientation', { value: undefined });
+  });
   await page.goto(library);
   for (const {
     visible: [width, height],
