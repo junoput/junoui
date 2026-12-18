@@ -25,13 +25,14 @@
     .selection { transform: translateX(76px); }
     /* The still frame works without motion. One short pass shows the shared controls. */
     @media (prefers-reduced-motion: no-preference) {
-      :target { --duration: 4.6s; }
-      .small { animation: before var(--duration,0s) steps(1) both; }
-      .large { animation: after var(--duration,0s) steps(1) both; }
-      .selection { animation: scale var(--duration,0s) ease both; }
-      .sun, .enabled { animation: sun var(--duration,0s) ease both; }
-      .thumb { animation: thumb var(--duration,0s) ease both; }
-      .cursor { animation: point var(--duration,0s) ease-in-out both; }
+      /* Give the repository file list and the heading time to appear first. */
+      :target { --timing: 4.6s 2.6s; }
+      .small { animation: before var(--timing, 0s) steps(1) both; }
+      .large { animation: after var(--timing, 0s) steps(1) both; }
+      .selection { animation: scale var(--timing, 0s) ease both; }
+      .sun, .enabled { animation: sun var(--timing, 0s) ease both; }
+      .thumb { animation: thumb var(--timing, 0s) ease both; }
+      .cursor { animation: point var(--timing, 0s) ease-in-out both; }
     }
     @keyframes before { 0% {opacity:1} 26%,100% {opacity:0} }
     @keyframes after { 0% {opacity:0} 26%,100% {opacity:1} }
