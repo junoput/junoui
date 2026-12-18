@@ -79,16 +79,6 @@
     </section>
     <section id="rotation" aria-labelledby="rotation-title">
       <h2 id="rotation-title">Orientation</h2>
-      <div class="juno-seg" role="group" aria-label="Requested orientation">
-        <button type="button" class="juno-seg__opt" value="any" aria-pressed="true">Either</button>
-        <button type="button" class="juno-seg__opt" value="portrait" aria-pressed="false">Portrait</button>
-        <button type="button" class="juno-seg__opt" value="landscape" aria-pressed="false">Landscape</button>
-      </div>
-      <div class="juno-orientation" aria-live="polite">
-        <p class="juno-orientation__content">This window fits the requested orientation.</p>
-        <p class="juno-orientation__prompt">Rotate to <strong id="requested"></strong> or select Either.</p>
-      </div>
-      <p id="lock" role="status"></p>
       <details id="direction">
         <summary>Rotation readings</summary>
         <div class="readings">
@@ -108,6 +98,16 @@
           </dl>
         </div>
       </details>
+      <div class="juno-seg" role="group" aria-label="Requested orientation">
+        <button type="button" class="juno-seg__opt" value="any" aria-pressed="true">Either</button>
+        <button type="button" class="juno-seg__opt" value="portrait" aria-pressed="false">Portrait</button>
+        <button type="button" class="juno-seg__opt" value="landscape" aria-pressed="false">Landscape</button>
+      </div>
+      <div class="juno-orientation" aria-live="polite">
+        <p class="juno-orientation__content">This window fits the requested orientation.</p>
+        <p class="juno-orientation__prompt">Rotate to <strong id="requested"></strong> or select Either.</p>
+      </div>
+      <p id="lock" role="status"></p>
     </section>
     <section aria-labelledby="procedure">
       <h2 id="procedure">Try it on your phone</h2>

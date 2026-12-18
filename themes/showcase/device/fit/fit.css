@@ -35,7 +35,7 @@ form { display: flex; gap: .5rem; }
 form .juno-input { font-size: max(16px, 1rem); flex: 1 1 auto; }
 form .juno-btn { flex: none; white-space: nowrap; }
 form .juno-btn, form .juno-input, section button.juno-btn { min-block-size: 44px; }
-#direction { margin-block-start: .5rem; }
+#direction { margin-block-end: .5rem; }
 #direction summary {
   font-weight: 550;
   line-height: 1.4;
