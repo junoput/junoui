@@ -1,0 +1,192 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  junoui — layout layer (intrinsic & responsive)
+ *
+ *  Composition primitives that reflow by the space available — no media
+ *  queries, no per-app config. Wrap a region in one of these and it adapts
+ *  on resize. Every knob is a custom property with a token default, so you
+ *  override per instance: <div class="juno-grid-auto" style="--juno-grid-min:280px">.
+ *
+ *  Pattern vocabulary follows the well-known "Every Layout" primitives
+ *  (stack / cluster / sidebar / switcher / grid) for familiarity.
+ * ════════════════════════════════════════════════════════════════════ */
+
+/* Center — page/section wrapper with a max measure and fluid gutters. */
+.juno-center {
+  box-sizing: content-box;
+  max-width: var(--juno-measure, var(--juno-bp-xl));
+  margin-inline: auto;
+  padding-inline: clamp(var(--juno-space-16), 4vw, var(--juno-space-40));
+}
+
+/* Stack — vertical rhythm. Gap between siblings only. */
+.juno-stack {
+  display: flex;
+  flex-direction: column;
+}
+.juno-stack > * { margin-block: 0; }
+.juno-stack > * + * { margin-block-start: var(--juno-stack-space, var(--juno-space-16)); }
+
+/* Cluster — wrapping inline group (toolbars, tag rows, button groups). */
+.juno-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: var(--juno-cluster-align, center);
+  gap: var(--juno-cluster-space, var(--juno-space-8));
+}
+
+/* Grid-auto — responsive cards. Columns collapse on their own; no breakpoints.
+   Each column is at least --juno-grid-min, then as many as fit. */
+.juno-grid-auto {
+  display: grid;
+  gap: var(--juno-grid-space, var(--juno-space-16));
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--juno-grid-min, 240px), 100%), 1fr));
+}
+
+/* Tiles — a grid-auto wired to the density layer: min size + gap follow
+   [data-juno-density], so a whole media wall re-densifies from the one
+   attribute. auto-fill keeps tile size honest when few items remain. */
+.juno-grid-auto--tiles {
+  gap: var(--juno-grid-space, var(--juno-gap-content));
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--juno-grid-min, var(--juno-tile-min)), 100%), 1fr));
+}
+
+/* Sidebar — a fixed-ish aside next to fluid content; stacks when the content
+   would get narrower than --juno-sidebar-content-min. No media query. */
+.juno-sidebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--juno-sidebar-space, var(--juno-space-24));
+}
+
+.juno-sidebar > .juno-sidebar__aside {
+  flex-grow: 1;
+  flex-basis: var(--juno-sidebar-width, 280px);
+}
+
+.juno-sidebar > .juno-sidebar__main {
+  flex-grow: 999;
+  flex-basis: 0;
+  min-inline-size: var(--juno-sidebar-content-min, 60%);
+}
+
+/* Switcher — N children side by side, or all stacked, flipping at a threshold
+   container width (--juno-switcher-threshold). Pure flex-basis math. */
+.juno-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--juno-switcher-space, var(--juno-space-16));
+}
+
+.juno-switcher > * {
+  flex-grow: 1;
+  flex-basis: calc((var(--juno-switcher-threshold, var(--juno-bp-sm)) - 100%) * 999);
+}
+
+/* Scroller — bare scroll-container primitive underneath every scrolling
+   region in the library (.juno-reel, .juno-app-shell__main, tab strips…).
+   Three knobs, each a custom prop with the sane-default fallback: overflow
+   axis, overscroll containment, and snap type — so a consumer opts into
+   containment/snap without re-deriving them, and opts OUT (snap: none is
+   the default here) without fighting a hardcoded value. `--x`/`--y` pick a
+   single scroll axis; `--bare` hides the scrollbar cross-browser; a
+   `.juno-snap` child opts into the snap stop once the container snaps.
+     <div class="juno-scroller juno-scroller--y">…</div>
+     <div class="juno-scroller juno-scroller--x juno-scroller--bare"
+          style="--juno-scroller-snap:x proximity">
+       <div class="juno-snap">…</div>
+     </div> */
+.juno-scroller {
+  overflow: var(--juno-scroller-overflow, auto);
+  overscroll-behavior: var(--juno-scroller-overscroll, contain);
+  scroll-snap-type: var(--juno-scroller-snap, none);
+}
+.juno-scroller--x { overflow: auto hidden; }
+.juno-scroller--y { overflow: hidden auto; }
+.juno-scroller--bare { scrollbar-width: none; }
+.juno-scroller--bare::-webkit-scrollbar { display: none; }
+.juno-scroller > .juno-snap { scroll-snap-align: var(--juno-snap-align, start); }
+
+/* Reel — horizontal scroll row (overflowing chips, timelines). A
+   .juno-scroller preset: single inline axis, mandatory snap by default —
+   override the mode per instance with --juno-scroller-snap (e.g. `inline
+   proximity` for a softer magnet, or `none` to opt out and keep only the
+   containment + layout). Default output is unchanged from before. */
+.juno-reel {
+  display: flex;
+  gap: var(--juno-reel-space, var(--juno-space-12));
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: var(--juno-scroller-snap, inline mandatory);
+}
+.juno-reel > * { scroll-snap-align: start; flex: 0 0 auto; }
+
+/* App shell — the standard product frame, as classes instead of the
+   copy-pasted \3c style> block every consumer used to hand-roll. A rail beside
+   a body column; the body holds an optional topbar, a scrolling main region,
+   and a dock/pillbar pinned at its foot. The MAIN region is the scroller
+   (not the page), so the dock never needs sticky/fixed to stay put and the
+   mobile address bar can't clip it. Height is 100dvh (dynamic viewport) so
+   it fills the visible area under shrinking browser chrome. Pairs with the
+   viewport helpers below to swap rail↔dock across md; see docs/layout.md#app-shell.
+     <div class="juno-app-shell">
+       <nav class="juno-rail juno-rail--responsive" aria-label="Primary">…</nav>
+       <div class="juno-app-shell__body">
+         <header class="juno-app-shell__topbar">…</header>
+         <main class="juno-app-shell__main">…</main>
+         <nav class="juno-dock juno-hide-from-md" aria-label="Primary">…</nav>
+       </div>
+     </div> */
+.juno-app-shell {
+  display: flex;
+  block-size: 100dvh;
+  overflow: hidden; /* the main region scrolls, not the shell */
+
+  /* The cutout stays on the same physical edge in RTL. */
+  padding-left: var(--juno-safe-left, env(safe-area-inset-left, 0));
+  padding-right: var(--juno-safe-right, env(safe-area-inset-right, 0));
+}
+
+.juno-app-shell__body {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0; /* let __main shrink and scroll instead of the shell */
+}
+
+.juno-app-shell__topbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--juno-space-12);
+  min-block-size: calc(var(--juno-app-shell-topbar-size, 46px) + var(--juno-safe-top, env(safe-area-inset-top, 0px)));
+  padding-inline: var(--juno-pad-surface-inline);
+  padding-block-start: var(--juno-safe-top, env(safe-area-inset-top, 0));
+  background: var(--juno-s1);
+  border-block-end: var(--juno-border-width-1) solid var(--juno-border);
+}
+
+.juno-app-shell__main {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--juno-pad-surface-block) var(--juno-pad-surface-inline);
+}
+
+/* Hide/show by viewport breakpoint — the rare case an intrinsic primitive
+   can't express (e.g. swap a nav for a menu button). `hide-below-X` hides
+   under breakpoint X; `hide-from-X` hides at X and up. `show-*` are the
+   readable inverse aliases (show-from-X ≡ hide-below-X, show-below-X ≡
+   hide-from-X) — same media rule, name whichever reads clearer at the site. */
+@media (width <= 639.98px) { .juno-hide-below-sm, .juno-show-from-sm  { display: none !important; } }
+
+@media (width >= 640px)    { .juno-hide-from-sm,  .juno-show-below-sm { display: none !important; } }
+
+@media (width <= 767.98px) { .juno-hide-below-md, .juno-show-from-md  { display: none !important; } }
+
+@media (width >= 768px)    { .juno-hide-from-md,  .juno-show-below-md { display: none !important; } }
+
+@media (width <= 1023.98px) { .juno-hide-below-lg, .juno-show-from-lg  { display: none !important; } }
+
+@media (width >= 1024px)    { .juno-hide-from-lg,  .juno-show-below-lg { display: none !important; } }

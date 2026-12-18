@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Components · junoui</title>
+  <meta name="description" content="Try the junoui controls, copy accessible HTML examples and download a working starter.">
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./gallery.css">
+</head>
+<body>
+  <main class="demo-main">
+    <header class="gallery-intro">
+      <div>
+        <h1>Component library</h1>
+        <p>Try a control, then copy its HTML.</p>
+        <div class="demo-row">
+          <a class="juno-btn" href="./starter.html">Open starter <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg></a>
+          <a class="juno-btn juno-btn--ghost" href="./styles.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg>Compare styles</a>
+        </div>
+      </div>
+      <svg class="gallery-art" aria-hidden="true" viewBox="-240 -130 480 260" fill="none" stroke="currentColor"></svg>
+    </header>
+    <div class="gallery-toolbar">
+      <div class="gallery-filters" role="group" aria-label="Component category"></div>
+      <label class="gallery-select">
+        <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-funnel"/></svg>
+        <select aria-label="Component category"></select>
+        <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-down"/></svg>
+      </label>
+      <div class="juno-seg juno-seg--sm gallery-mode" role="group" aria-label="View">
+        <button class="juno-seg__opt" aria-label="Grid view" title="Grid view" data-view="grid"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-squares-four"/></svg></button>
+        <button class="juno-seg__opt" aria-label="List view" title="List view" data-view="list"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-list"/></svg></button>
+      </div>
+    </div>
+    <div class="gallery" id="gallery"></div>
+    <p class="juno-sr-only" id="gallery-count" role="status"></p>
+    <noscript><p>Use the <a href="./buttons.html">buttons</a>, <a href="./forms.html">forms</a> or <a href="./loaders.html">loaders</a> examples without JavaScript.</p></noscript>
+    <dialog class="juno-modal" aria-labelledby="title-new" id="new-folder">
+      <form class="juno-modal__body" id="create-folder">
+        <h2 class="juno-modal__title" id="title-new">New folder</h2>
+        <label class="juno-field">
+          <span class="juno-field__label">Folder name</span>
+          <input class="juno-input" name="folder" placeholder="My folder" required pattern=".*\S.*" maxlength="50" autofocus>
+        </label>
+        <div class="juno-modal__foot">
+          <button class="juno-btn juno-btn--ghost" type="button" value="cancel" data-cancel>Cancel</button>
+          <button class="juno-btn" type="submit" value="create">Create folder</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog class="juno-modal" aria-labelledby="title-share" id="share-library">
+      <div class="juno-modal__body">
+        <h2 class="juno-modal__title" id="title-share">Share this page</h2>
+        <label class="juno-field"><span class="juno-field__label">Library link</span>
+          <input class="juno-input" id="share-url" readonly>
+        </label>
+        <form class="juno-modal__foot" method="dialog">
+          <button class="juno-btn juno-btn--ghost">Close</button>
+          <button class="juno-btn" type="button" data-copy-link><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-link"/></svg>Copy link</button>
+        </form>
+      </div>
+    </dialog>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

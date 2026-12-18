@@ -1,0 +1,62 @@
+/* The route graphic inherits its ink, surfaces and markers from this palette. */
+html { background:var(--juno-s0); }
+body { --readout: var(--juno-font-family-sans); }
+[data-juno-style="orbit"] body { --readout: var(--juno-font-family-mono); }
+header { border-block-end: 1px solid var(--juno-border); }
+h1 { font-size: var(--juno-font-size-20); font-weight: 630; letter-spacing: -.045em; }
+h1 svg, .route { color:var(--juno-active); }
+h2 { font-size: clamp(1.4rem, 6cqi, 1.875rem); font-weight:550; line-height:1.25; letter-spacing:-.04em; }
+h3 { font-size:var(--juno-font-size-16); font-weight:560; letter-spacing:-.02em; }
+.status { color:var(--juno-nominal); font-weight:510; font-size:var(--juno-font-size-14); }
+.course { border:1px solid var(--juno-border); border-radius:var(--juno-radius-panel); box-shadow:var(--juno-shadow-panel); background-color:var(--juno-s1); }
+.city-pair { color:var(--juno-label); font-size:var(--juno-font-size-14); }
+.city-pair strong { font: 550 clamp(1.875rem, 10cqi, 2.5rem)/1.1 var(--readout); letter-spacing:-.055em; color:var(--juno-data); }
+.city-pair > span { color:var(--juno-active); }
+.city-pair .juno-icon { --juno-icon-size:1.625rem; }
+.times { font-size:var(--juno-font-size-13); }
+dt, .caption { color:var(--juno-label); }
+.times dd { font: 500 clamp(1rem, 5cqi, 1.375rem)/1.35 var(--readout); letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
+.times div:nth-child(2) dd { color:var(--juno-active); }
+.info dd { font-weight:510; }
+.details > div, .next, li { border-block-end:1px solid var(--juno-border); }
+.next { color:var(--juno-data); font-weight:520; text-decoration:none; }
+.next > svg:first-child { color:var(--juno-active); }
+.next svg:last-child, .next [data-count] { color:var(--juno-label); }
+.next:hover { color:var(--juno-active); }
+.caption { font-size:var(--juno-font-size-13); }
+#progress { accent-color:var(--juno-active); }
+.tasks label { font-size:var(--juno-font-size-16); }
+.tasks label:has(input:checked) { color:var(--juno-label); text-decoration:line-through; }
+#new-note input { font-size:max(16px,1rem); }
+button.juno-btn { --juno-btn-size:44px; }
+#new-note button { min-block-size: 44px; }
+footer { border-block-start: 1px solid var(--juno-border); }
+nav a { font-size:var(--juno-font-size-13); font-weight:520; color:var(--juno-label); border-radius:var(--juno-radius-control); text-decoration:none; }
+nav a[aria-current] { color:var(--juno-active); background-color:color-mix(in srgb,var(--juno-active) 7%,transparent); }
+nav a .juno-icon { --juno-icon-size:1.375rem; }
+nav a:hover { background-color:var(--juno-s2); }
+[data-juno-style="orbit"] nav a[aria-current] { box-shadow:inset 0 2px var(--juno-active); }
+:where(nav a,.next,button) { touch-action:manipulation; }
+main:focus-visible { outline-offset:-2px; }
+h2:focus:not(:focus-visible) { outline:none; }
+@media (forced-colors:active) { nav a[aria-current] { outline:2px solid; } }
+
+@media (orientation:landscape) and (width >= 480px) and ((height <= 560px) or (pointer:coarse)) {
+  footer { border-block-start:0; border-inline-end:1px solid var(--juno-border); }
+  [data-juno-style="orbit"] nav a[aria-current] { box-shadow:inset 2px 0 var(--juno-active); }
+  [data-juno-style="orbit"]:dir(rtl) nav a[aria-current] { box-shadow:inset -2px 0 var(--juno-active); }
+  @container flight (height < 30rem) {
+    h2 { font-size:1.375rem; }
+    .city-pair strong { font-size:2rem; }
+    .times dd { font-size:1.125rem; }
+  }
+  @container flight (height < 20rem) {
+    h2 { font-size:1.25rem; }
+    .city-pair strong { font-size:1.625rem; }
+    .times dd { font-size:1rem; }
+  }
+  @container (width < 34rem) {
+    .details, .next { font-size:.875rem; }
+    .times dd { font-size:1rem; }
+  }
+}

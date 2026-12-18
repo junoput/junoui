@@ -1,0 +1,55 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  Component — Badge / status indicator
+ *  Usage:  <span class="juno-badge juno--nominal">Published</span>
+ *          <span class="juno-badge juno-badge--outline juno--caution">…</span>
+ *  Color comes from --juno-role (set by an .juno--<role> class).
+ * ════════════════════════════════════════════════════════════════════ */
+
+.juno-badge {
+  --juno-role: var(--juno-label);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--juno-space-4);
+  line-height: var(--juno-font-lineHeight-normal);
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-12);
+  font-weight: var(--juno-font-weight-medium);
+  letter-spacing: var(--juno-font-tracking-normal);
+  padding: var(--juno-space-4) var(--juno-space-10);
+  border-radius: var(--juno-radius-full);
+  border: var(--juno-border-width-1) solid transparent;
+  white-space: nowrap;
+
+  /* filled (default) */
+  background: var(--juno-role);
+  color: var(--juno-s0);
+}
+
+.juno-badge--outline {
+  background: transparent;
+  color: var(--juno-role);
+  border-color: var(--juno-role);
+}
+
+/* micro — data-UI atom below the badge scale: provenance/kind tags, model
+   names, threshold values. Mono, outline-only, 11px type. Role via juno--* as usual. */
+.juno-badge--micro {
+  font-family: var(--juno-font-family-mono);
+  font-size: var(--juno-font-size-11);
+  font-weight: var(--juno-font-weight-semibold);
+  letter-spacing: var(--juno-font-tracking-normal);
+  padding: var(--juno-space-2) var(--juno-space-4);
+  border-radius: var(--juno-radius-4);
+  background: transparent;
+  color: var(--juno-role);
+  border-color: color-mix(in srgb, var(--juno-role) 55%, transparent);
+}
+
+/* soft — low-fill chip: role text on a tinted wash + faint role border.
+   Quieter than filled; ideal for in-table status (a phase/state per row). */
+.juno-badge--soft {
+  background: color-mix(in srgb, var(--juno-role) 7%, var(--juno-s1));
+  color: var(--juno-role);
+  border-color: color-mix(in srgb, var(--juno-role) 10%, transparent);
+}

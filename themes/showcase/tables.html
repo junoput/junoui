@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tables · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Tables</h1>
+        <p>Keep the comparison easy to scan. Reveal bulk actions only after a selection.</p>
+      </header>
+
+      <section class="sample" id="projects">
+        <header><h2>Project files</h2></header>
+        <p>Sort by a column, select files or choose a name to edit. Changes stay on this page.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-card" id="files">
+            <div class="juno-table__toolbar">
+              <div class="juno-input-wrap">
+                <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-magnifying-glass"/></svg>
+                <input type="search" class="juno-input" aria-label="Search files" placeholder="Search files" aria-controls="file-table">
+              </div>
+              <label class="juno-switch">
+                <input class="juno-switch__input" type="checkbox" role="switch" id="zebra">
+                <span class="juno-switch__track"></span>
+                Striped rows
+              </label>
+            </div>
+            <div class="juno-table__bulk" hidden>
+              <span class="juno-table__bulk-count" role="status"></span>
+              <div class="juno-cluster">
+                <button type="button" class="juno-btn juno-btn--sm" data-bulk="publish">Publish</button>
+                <button type="button" class="juno-btn juno-btn--sm juno-btn--ghost" data-bulk="draft">Move to drafts</button>
+                <button type="button" class="juno-btn juno-btn--sm juno-btn--quiet" data-bulk="clear">Clear</button>
+              </div>
+            </div>
+            <div class="juno-table-scroll" tabindex="0" role="region" aria-label="Scrollable project files">
+              <table class="juno-table juno-table--sticky" id="file-table" aria-label="Project files">
+                <thead>
+                  <tr>
+                    <th scope="col" class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select this page"></label></th>
+                    <th scope="col" aria-sort="ascending"><button type="button" class="juno-table__sort">Name</button></th>
+                    <th scope="col"><button type="button" class="juno-table__sort">Status</button></th>
+                    <th scope="col" class="juno-table__num"><button type="button" class="juno-table__sort">Size</button></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Atlas"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Atlas"><span>Atlas</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--soft juno--nominal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Published</span></td>
+                    <td class="juno-table__num">312 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Bridges"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Bridges"><span>Bridges</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--outline juno--muted"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-pencil"/></svg> Draft</span></td>
+                    <td class="juno-table__num">840 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Coast"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Coast"><span>Coast</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--soft juno--nominal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Published</span></td>
+                    <td class="juno-table__num">128 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Delta"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Delta"><span>Delta</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--soft juno--nominal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Published</span></td>
+                    <td class="juno-table__num">475 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Echo"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Echo"><span>Echo</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--outline juno--muted"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-pencil"/></svg> Draft</span></td>
+                    <td class="juno-table__num">298 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Forest"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Forest"><span>Forest</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--outline juno--muted"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-pencil"/></svg> Draft</span></td>
+                    <td class="juno-table__num">184 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Glacier"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Glacier"><span>Glacier</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--soft juno--nominal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Published</span></td>
+                    <td class="juno-table__num">219 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Horizon"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Horizon"><span>Horizon</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--outline juno--muted"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-pencil"/></svg> Draft</span></td>
+                    <td class="juno-table__num">72 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Islands"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Islands"><span>Islands</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--soft juno--nominal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Published</span></td>
+                    <td class="juno-table__num">894 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Luna"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Luna"><span>Luna</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--outline juno--muted"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-pencil"/></svg> Draft</span></td>
+                    <td class="juno-table__num">480 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select Meadow"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename Meadow"><span>Meadow</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--soft juno--nominal"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Published</span></td>
+                    <td class="juno-table__num">644 KB</td>
+                  </tr>
+                  <tr aria-selected="false">
+                    <td class="juno-table__check"><label class="juno-choice"><input type="checkbox" class="juno-checkbox" aria-label="Select North"></label></td>
+                    <td class="juno-table__editable"><button type="button" class="juno-table__mark" aria-label="Rename North"><span>North</span><svg class="juno-icon juno-icon--sm" aria-hidden="true"><use href="#juno-i-pencil-simple"/></svg></button></td>
+                    <td><span class="juno-badge juno-badge--outline juno--muted"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-pencil"/></svg> Draft</span></td>
+                    <td class="juno-table__num">324 KB</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="juno-table__empty" hidden>
+              <svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-magnifying-glass"/></svg>
+              <p>No matching files.</p>
+              <button type="button" class="juno-btn juno-btn--ghost juno-btn--sm">Clear search</button>
+            </div>
+            <div class="juno-table__foot">
+              <div class="juno-cluster">
+                <label for="page-size" class="juno-label">Rows</label>
+                <div class="juno-select">
+                  <select id="page-size" class="juno-input">
+                    <option value="5">5</option><option value="10">10</option><option value="all">All</option>
+                  </select>
+                </div>
+              </div>
+              <div class="juno-cluster">
+                <span class="juno-label" role="status" id="range"></span>
+                <button type="button" class="juno-btn juno-btn--sm juno-btn--ghost juno-btn--icon" aria-label="Previous page"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-left"/></svg></button>
+                <button type="button" class="juno-btn juno-btn--sm juno-btn--ghost juno-btn--icon" aria-label="Next page"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-caret-right"/></svg></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="responsive">
+        <header><h2>Stacked rows</h2></header>
+        <p>Below 480 pixels, column headers move beside each value.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-table-scroll" role="region" aria-label="Scrollable file details" tabindex="0">
+            <table class="juno-table juno-table--stack" aria-label="File details">
+              <thead><tr><th scope="col">Name</th><th scope="col">Owner</th><th scope="col">Format</th><th scope="col" class="juno-table__num">Size</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td data-label="Name">Coast</td>
+                  <td data-label="Owner">Alex Morris</td>
+                  <td data-label="Format">SVG</td>
+                  <td class="juno-table__num" data-label="Size">128 KB</td>
+                </tr>
+                <tr>
+                  <td data-label="Name">Glacier</td>
+                  <td data-label="Owner">Mia Adler</td>
+                  <td data-label="Format">PNG</td>
+                  <td class="juno-table__num" data-label="Size">219 KB</td>
+                </tr>
+                <tr>
+                  <td data-label="Name">Luna</td>
+                  <td data-label="Owner">Eva King</td>
+                  <td data-label="Format">JPG</td>
+                  <td class="juno-table__num" data-label="Size">480 KB</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="meters">
+        <header><h2>Usage by folder</h2></header>
+        <p>Align numbers to the end of the column. Include values next to compact bars.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-table-scroll" tabindex="0" role="region" aria-label="Folder storage">
+            <table class="juno-table juno-table--compact" aria-label="Folder usage">
+              <thead><tr><th scope="col">Folder</th><th scope="col" class="juno-table__num">Storage</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-folder"/></svg> Photos</td>
+                  <td class="juno-table__num">
+                    <span class="juno-table__meter">
+                      <span class="juno-table__meter-track"><span class="juno-table__meter-fill" style="--juno-table-fill:68"></span></span>
+                      <span class="juno-table__meter-val">68%</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-folder"/></svg> Notes</td>
+                  <td class="juno-table__num">
+                    <span class="juno-table__meter">
+                      <span class="juno-table__meter-track"><span class="juno-table__meter-fill" style="--juno-table-fill:24"></span></span>
+                      <span class="juno-table__meter-val">24%</span>
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-folder"/></svg> Drafts</td>
+                  <td class="juno-table__num">
+                    <span class="juno-table__meter">
+                      <span class="juno-table__meter-track"><span class="juno-table__meter-fill" style="--juno-table-fill:8"></span></span>
+                      <span class="juno-table__meter-val">8%</span>
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="loading">
+        <header><h2>Loading rows</h2></header>
+        <div class="sample__face sample__face--flush">
+          <table class="juno-table" aria-label="Loading project files" aria-busy="true">
+            <thead><tr><th scope="col">Project</th><th scope="col">Owner</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              <tr><td><div class="juno-table__skeleton" style="inline-size:76%"></div></td><td><div class="juno-table__skeleton" style="inline-size:56%"></div></td><td><div class="juno-table__skeleton" style="inline-size:42%"></div></td></tr>
+              <tr><td><div class="juno-table__skeleton" style="inline-size:58%"></div></td><td><div class="juno-table__skeleton" style="inline-size:56%"></div></td><td><div class="juno-table__skeleton" style="inline-size:42%"></div></td></tr>
+              <tr><td><div class="juno-table__skeleton" style="inline-size:89%"></div></td><td><div class="juno-table__skeleton" style="inline-size:56%"></div></td><td><div class="juno-table__skeleton" style="inline-size:42%"></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./tables.js"></script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Icons · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+  <link rel="stylesheet" href="./reference.css">
+</head>
+<body>
+  <main class="demo-main">
+    <article>
+      <header class="demo-hero">
+        <h1>Icons</h1>
+        <p>Choose an icon to copy it. Use text beside any symbol that could be misunderstood.</p>
+      </header>
+
+      <div class="icon-tools">
+        <div class="juno-input-wrap">
+          <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-magnifying-glass"/></svg>
+          <input type="search" autocomplete="off" class="juno-input" id="find-icon" placeholder="Search icons" aria-label="Search icons">
+        </div>
+        <div class="juno-cluster">
+          <span class="juno-label">Size</span>
+          <fieldset class="juno-seg" aria-label="Icon size">
+            <label class="juno-seg__opt"><input type="radio" name="size" value="16"><span>16</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="size" value="24" checked><span>24</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="size" value="32"><span>32</span></label>
+          </fieldset>
+        </div>
+        <div class="juno-cluster">
+          <span class="juno-label">Copy as</span>
+          <fieldset class="juno-seg" aria-label="Copy as">
+            <label class="juno-seg__opt"><input type="radio" name="format" value="HTML" checked><span>HTML</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="format" value="SVG"><span>SVG</span></label>
+          </fieldset>
+        </div>
+      </div>
+      <div class="reference-tools icon-info">
+        <span class="juno-label" id="icon-count" role="status"></span>
+        <a class="demo-inline" href="./foundations.html#setup" id="icon-help">Set up the sprite <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg></a>
+        <span class="juno-label" id="svg-help" hidden>Standalone SVG</span>
+      </div>
+      <div id="icon-gallery"></div>
+      <div class="juno-empty" id="no-icons" hidden>
+        <svg class="juno-icon juno-icon--lg" aria-hidden="true"><use href="#juno-i-magnifying-glass"/></svg>
+        <p>No matching icons.</p>
+        <button class="juno-btn juno-btn--ghost" type="button">Clear search</button>
+      </div>
+      <div class="reference-tools icon-footer">
+        <p class="guide-caption">Phosphor Icons · Regular · <a href="../dist/icons/LICENSE.txt">MIT license</a></p>
+        <a href="../dist/icons/juno-icons.svg" download class="juno-btn juno-btn--ghost"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg> Download sprite</a>
+      </div>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./icons.js"></script>
+</body>
+</html>

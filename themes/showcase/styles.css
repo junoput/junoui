@@ -1,0 +1,116 @@
+/* Each preview renders the same template. The form's layout is shared. */
+.looks {
+  display: grid;
+  gap: clamp(16px, 1.45vw, 28px);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.look {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-inline-size: 0;
+  gap: 18px;
+  container-type: inline-size;
+}
+
+.look__title {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: var(--juno-font-size-18);
+  font-weight: 560;
+  letter-spacing: var(--juno-font-tracking-heading);
+}
+
+.look__title span { font-size: var(--juno-font-size-13); font-family: var(--juno-font-family-mono); color: var(--juno-muted); }
+.look__apply { justify-self: center; }
+.look__stage {
+  display: grid;
+  min-inline-size: 0;
+  padding: clamp(10px, 5cqi, 24px);
+  border-radius: var(--juno-radius-20);
+  background: var(--juno-s2);
+  color: var(--juno-data);
+  color-scheme: light;
+}
+
+.look__stage[data-juno-style='mist'] { background: linear-gradient(145deg, #e6eaf2, #e6f0ff 52%, #f1ebfe); }
+.look__stage[data-juno-style='graphite'], .look__stage[data-juno-style='orbit'] { background: var(--juno-s0); color-scheme: dark; }
+
+.art-form {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: clamp(14px, 5.6cqi, 28px);
+  border: 1px solid var(--juno-border);
+  border-radius: var(--juno-radius-panel);
+  background: var(--juno-s1);
+  box-shadow: var(--juno-shadow-panel);
+  container-type: inline-size;
+}
+
+.art-heading, .art-control, .art-caption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.art-heading h2 { font-size: var(--juno-font-size-20); font-weight: 590; letter-spacing: var(--juno-font-tracking-heading); }
+.artwork {
+  display: flex;
+  margin-block: 18px 9px;
+  overflow: hidden;
+  border-radius: var(--juno-radius-control);
+  aspect-ratio: 20 / 9;
+  box-shadow: 0 0 0 1px var(--juno-border);
+}
+.artwork svg { inline-size: 100%; block-size: auto; }
+.art-caption {
+  flex-grow: 1;
+  align-items: flex-start;
+  font-size: var(--juno-font-size-13);
+  color: var(--juno-label);
+  margin-block-end: 14px;
+}
+.art-caption output { font-variant-numeric: tabular-nums; }
+.art-control { min-block-size: 65px; font-size: var(--juno-font-size-14); padding-block: 10px; font-weight: 460; }
+.art-control + .art-control { border-block-start: 1px solid var(--juno-border); }
+.art-control .juno-seg { width: 60%; }
+.art-control .juno-seg__opt, .art-control .juno-seg__opt input + span { flex: 1; }
+.art-control .juno-seg__opt input + span { padding-inline: 4px; }
+.art-form button[type='submit'] { margin-block-start: 14px; min-block-size: 44px; }
+
+[data-juno-style='mist'] > .art-form {
+  background: rgb(255 255 255 / 0.88);
+  border-color: #fff;
+  border-radius: 26px;
+}
+[data-juno-style='mist'] .art-control + .art-control { border-color: transparent; }
+[data-juno-style='mist'] .art-form .juno-seg { background: #eef1f7; }
+[data-juno-style='mist'] .art-form button[type='submit'] { box-shadow: 0 3px 8px color-mix(in srgb, var(--juno-active) 20%, transparent); }
+[data-juno-style='graphite'] .art-caption output { font-family: var(--juno-font-family-mono); font-size: var(--juno-font-size-12); }
+
+@container (width < 265px) {
+  .art-control:not(.juno-switch) { flex-direction: column; align-items: stretch; }
+  .art-control .juno-seg { width: 100%; }
+}
+@media (width >= 1170px) {
+  :root { --demo-width: 1460px; --demo-gutter: clamp(36px, 4vw, 80px); }
+  .look__stage { padding: clamp(10px, 4cqi, 20px); }
+  .art-form { padding: clamp(12px, 5cqi, 24px); }
+}
+.look__stage[data-juno-style='orbit'] .art-caption output {
+  color:var(--juno-active); font-family:var(--juno-font-family-mono);
+}
+.look__stage[data-juno-style='orbit'] .artwork {
+  background: var(--juno-s2); box-shadow: 0 0 0 1px var(--juno-border);
+}
+.look__stage[data-juno-style='orbit'] { border-radius:var(--juno-radius-panel); }
+@media (width < 1170px) {
+  .looks { grid-template-columns: repeat(2,minmax(0, 1fr)); }
+  .look { inline-size: min(100%, 480px); justify-self: center; }
+}
+
+@media (width < 704px) { .looks { gap: 36px; grid-template-columns: minmax(0, 1fr); } }

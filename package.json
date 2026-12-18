@@ -30,7 +30,10 @@
   "types": "./dist/js/tokens.d.ts",
   "sideEffects": [
     "**/*.css",
-    "./dist/icons/inline.js"
+    "./dist/icons/inline.js",
+    "./dist/themes/icons/inline.js",
+    "./dist/js/viewport.js",
+    "./tools/viewport.mjs"
   ],
   "bin": {
     "junoui-doctor": "./tools/doctor.mjs"
@@ -70,7 +73,31 @@
     "./range": "./tools/range.mjs",
     "./identity": "./dist/js/identity.js",
     "./component-contract.json": "./dist/json/component-contract.json",
-    "./component-contract-rust": "./dist/rust/juno_component_contract.rs"
+    "./component-contract-rust": "./dist/rust/juno_component_contract.rs",
+    "./scaffold": "./dist/css/juno-scaffold.css",
+    "./visual-viewport": {
+      "types": "./dist/js/visual-viewport.d.ts",
+      "import": "./dist/js/visual-viewport.js",
+      "default": "./dist/js/visual-viewport.js"
+    },
+    "./viewport": {
+      "types": "./dist/js/visual-viewport.d.ts",
+      "import": "./tools/viewport.mjs",
+      "default": "./tools/viewport.mjs"
+    },
+    "./starter.zip": "./dist/junoui-starter.zip",
+    "./themes": "./dist/themes/css/juno.css",
+    "./scoped": "./dist/themes/css/juno-scoped.css",
+    "./themes/fonts.css": "./dist/themes/css/juno-fonts.css",
+    "./themes/icons": "./dist/themes/icons/juno-icons.svg",
+    "./themes/icons/inline": "./dist/themes/icons/inline.js",
+    "./themes/tokens": {
+      "types": "./dist/themes/js/tokens.d.ts",
+      "import": "./dist/themes/js/tokens.js",
+      "default": "./dist/themes/js/tokens.js"
+    },
+    "./gallery": "./dist/themes/css/juno-gallery.css",
+    "./themes/tokens.json": "./dist/themes/json/tokens.json"
   },
   "files": [
     "dist",
@@ -88,11 +115,11 @@
     "build:css": "node scripts/bundle-css.mjs",
     "build:classes": "node scripts/build-classes.mjs",
     "build:identity": "node scripts/build-identity.mjs",
-    "build": "npm run build:tokens && npm run build:rules && npm run build:component-contract && npm run build:icons && npm run build:css && npm run build:classes && npm run build:identity",
+    "build": "npm run build:tokens && npm run build:rules && npm run build:component-contract && npm run build:icons && npm run build:css && npm run build:classes && npm run build:themes && npm run build:identity",
     "gen-docs": "node scripts/gen-docs.mjs",
-    "clean": "node -e \"import('node:fs').then(fs=>fs.rmSync('dist',{recursive:true,force:true}))\"",
-    "lint:css": "stylelint \"src/css/**/*.css\"",
-    "lint:css:fix": "stylelint \"src/css/**/*.css\" --fix",
+    "clean": "node -e \"import('node:fs').then(fs=>['dist','themes/dist','themes/showcase/starter/photos/system.html'].forEach(path=>fs.rmSync(path,{recursive:true,force:true})))\"",
+    "lint:css": "stylelint \"src/css/**/*.css\" \"themes/src/css/**/*.css\"",
+    "lint:css:fix": "stylelint \"src/css/**/*.css\" \"themes/src/css/**/*.css\" --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "npm run lint:css && npm run format:check",
@@ -107,11 +134,15 @@
     "release": "npm run build && changeset publish",
     "build:rules": "node scripts/build-rules.mjs",
     "build:component-contract": "node scripts/build-component-contract.mjs",
-    "test:rust": "node scripts/test-rust.mjs"
+    "test:rust": "node scripts/test-rust.mjs",
+    "build:themes": "node themes/build.mjs",
+    "phone": "npm run build:themes && cd themes && node scripts/phone.mjs"
   },
   "devDependencies": {
     "@changesets/cli": "^2.31.0",
     "@playwright/test": "^1.61.1",
+    "@zip.js/zip.js": "2.8.26",
+    "axe-core": "^4.14.1",
     "prettier": "^3.8.4",
     "style-dictionary": "^4.4.0",
     "stylelint": "^17.13.0",

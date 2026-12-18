@@ -1,0 +1,92 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  Component — Chip / Tag  ·  compact interactive token
+ *  A pill that represents a discrete entity: a filter, a selected value,
+ *  a removable tag. Unlike a badge (a static status label), a chip is
+ *  interactive — selectable and/or dismissible. Reads --juno-role for its
+ *  accent. Use a <button> for a toggle chip; add a remove button for a
+ *  dismissible one. Zero JS — the app owns selection / removal.
+ *  Usage:
+ *    <span class="juno-chip">us-east-1</span>
+ *    <button class="juno-chip juno-chip--toggle" aria-pressed="true">Active</button>
+ *    <span class="juno-chip juno--active">
+ *      filter:prod
+ *      <button class="juno-chip__remove" aria-label="Remove">
+ *        <svg class="juno-icon juno-icon--sm"><use href="…#juno-i-x" /></svg>
+ *      </button>
+ *    </span>
+ * ════════════════════════════════════════════════════════════════════ */
+
+.juno-chip {
+  --juno-role: var(--juno-data);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--juno-space-8);
+  min-block-size: max(var(--juno-size-small), var(--juno-size-tap-min));
+  padding-inline: var(--juno-space-12);
+  border: var(--juno-border-width-1) solid var(--juno-border);
+  border-radius: var(--juno-radius-full);
+  background: var(--juno-control-surface);
+  color: var(--juno-data);
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-13);
+  letter-spacing: var(--juno-font-tracking-tight);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Status tags take a light tint. */
+.juno-chip.juno--nominal,
+.juno-chip.juno--active,
+.juno-chip.juno--target,
+.juno-chip.juno--caution,
+.juno-chip.juno--warning {
+  border-color: var(--juno-role);
+  color: var(--juno-role);
+  background: color-mix(in srgb, var(--juno-role) 6%, var(--juno-control-surface));
+}
+
+/* toggle chip — a real <button>; pressed = filled accent */
+button.juno-chip {
+  cursor: pointer;
+  transition:
+    border-color var(--juno-motion-duration-quick) var(--juno-motion-ease-standard),
+    background-color var(--juno-motion-duration-quick) var(--juno-motion-ease-standard);
+}
+
+.juno-chip--toggle[aria-pressed='true'] {
+  border-color: var(--juno-role);
+  background: var(--juno-role);
+  color: var(--juno-s0);
+}
+
+.juno-chip:focus-visible {
+  outline: var(--juno-border-width-2) solid var(--juno-active);
+  outline-offset: var(--juno-space-2);
+}
+
+/* remove affordance — a tiny inset button at the trailing edge */
+.juno-chip__remove {
+  display: inline-grid;
+  place-content: center;
+  min-inline-size: var(--juno-size-tap-min);
+  min-block-size: var(--juno-size-tap-min);
+  margin-inline-end: calc(var(--juno-space-4) * -1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  opacity: var(--juno-opacity-muted);
+  cursor: pointer;
+}
+
+.juno-chip__remove:hover,
+.juno-chip__remove:focus-visible {
+  opacity: 1;
+}
+
+.juno-chip:disabled,
+.juno-chip[aria-disabled='true'] {
+  opacity: var(--juno-opacity-disabled);
+  cursor: not-allowed;
+}

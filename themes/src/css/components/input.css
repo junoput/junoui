@@ -1,0 +1,68 @@
+/* Preserve the user's text color on error. Pair aria-invalid with a
+ * field error and aria-describedby. Opt into mono with .juno-mono. */
+.juno-input {
+  --juno-role: var(--juno-control-edge-strong);
+
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: max(var(--juno-control-height), var(--juno-size-tap-min));
+  background: var(--juno-control-surface);
+  border: var(--juno-border-width-1) solid var(--juno-role);
+  border-radius: var(--juno-radius-control);
+  padding: var(--juno-pad-control-block) var(--juno-space-12);
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-14);
+  letter-spacing: var(--juno-font-tracking-tight);
+  line-height: var(--juno-font-lineHeight-snug);
+  color: var(--juno-data);
+  transition: border-color var(--juno-motion-duration-quick), box-shadow var(--juno-motion-duration-quick);
+}
+
+.juno-input--sans { font-family: var(--juno-font-family-sans); }
+.juno-input::placeholder { color: var(--juno-muted); opacity: 1; }
+.juno-input:hover { border-color: var(--juno-label); }
+
+.juno-input:focus-visible {
+  outline: var(--juno-border-width-2) solid var(--juno-active);
+  outline-offset: var(--juno-space-2);
+  border-color: var(--juno-active);
+}
+
+.juno-input[aria-invalid='true'] {
+  border-color: var(--juno-warning);
+  box-shadow: inset 0 0 0 var(--juno-border-width-1) var(--juno-warning);
+}
+
+.juno-input:disabled {
+  background: var(--juno-s2);
+  border-color: var(--juno-border);
+  color: var(--juno-muted);
+  cursor: not-allowed;
+}
+
+textarea.juno-input {
+  min-block-size: var(--juno-space-96);
+  resize: vertical;
+  line-height: var(--juno-font-lineHeight-relaxed);
+}
+
+.juno-input-wrap {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-inline-size: 0;
+  color: var(--juno-muted);
+}
+
+.juno-input-wrap > .juno-icon {
+  position: absolute;
+  inset-inline-start: var(--juno-space-12);
+  pointer-events: none;
+}
+
+.juno-input-wrap > .juno-input { padding-inline-start: var(--juno-space-40); }
+
+@media (pointer: coarse) {
+  .juno-input { font-size: max(16px, var(--juno-font-size-16)); }
+}

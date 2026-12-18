@@ -17,11 +17,20 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.woff': 'font/woff',
+  '.jpg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
+  '.zip': 'application/zip',
+  '.txt': 'text/plain; charset=utf-8',
 };
 
 createServer(async (req, res) => {
   let path = decodeURIComponent(req.url.split('?')[0]);
-  if (path === '/') path = '/showcase/index.html';
+  if (path === '/' || path === '/showcase' || path === '/themes/showcase') {
+    res.writeHead(302, { location: path === '/' ? '/themes/showcase/' : path + '/' }).end();
+    return;
+  }
+  if (path.endsWith('/')) path += 'index.html';
   // contain to ROOT; reject path traversal
   const file = join(ROOT, normalize(path).replace(/^(\.\.[/\\])+/, ''));
   if (!file.startsWith(ROOT)) {
@@ -36,8 +45,10 @@ createServer(async (req, res) => {
     res.writeHead(404).end('Not found');
   }
 })
-  .listen(PORT, () => {
-    console.log(`\n  junoui showcase → http://localhost:${PORT}/showcase/index.html\n`);
+  .listen(PORT, process.env.HOST || 'localhost', () => {
+    console.log(
+      `\n  junoui showcase → http://localhost:${PORT}/showcase/index.html\n  Themes and mobile → http://localhost:${PORT}/themes/showcase/\n`,
+    );
   })
   .on('error', (err) => {
     if (err.code === 'EADDRINUSE') {

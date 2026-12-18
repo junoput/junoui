@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Alerts and toasts · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Alerts and toasts</h1>
+        <p>Keep decisions on screen. Use a toast for a quick confirmation.</p>
+      </header>
+
+      <section class="sample" id="toast">
+        <header><h2>Toasts</h2></header>
+        <p>Try a message. Hover or focus it to pause the four-second timer.</p>
+        <div class="sample__face sample__face--tight">
+          <button type="button" class="juno-btn" data-toast="nominal" data-msg="Changes saved."><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg> Saved</button>
+          <button type="button" class="juno-btn juno-btn--ghost" data-toast="active" data-msg="An update is available."><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-info"/></svg> Update</button>
+          <button type="button" class="juno-btn juno-btn--ghost" data-toast="warning" data-msg="Unable to sync. Try again."><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-warning-circle"/></svg> Failed</button>
+          <template data-source>
+            <div class="juno-toast-stack" aria-live="polite">
+              <div class="juno-toast juno--nominal" role="status">
+                <span class="juno-toast__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg></span>
+                <span class="juno-toast__text">Changes saved.</span>
+                <button class="juno-toast__close" aria-label="Dismiss"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-x"/></svg></button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <section class="sample" id="inline">
+        <header><h2>Inline alert</h2></header>
+        <p>Put information near the setting or action it affects.</p>
+        <div class="sample__face sample__face--flow">
+          <div class="juno-alert juno--active" role="status">
+            <span class="juno-alert__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-cloud-check"/></svg></span>
+            <div class="juno-alert__body">
+              <span class="juno-alert__title">Offline access is on</span>
+              <p class="juno-alert__text">Your changes will sync when you reconnect.</p>
+            </div>
+            <button type="button" class="juno-alert__close" aria-label="Dismiss message"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-x"/></svg></button>
+          </div>
+          <button type="button" class="juno-btn juno-btn--ghost juno-btn--sm" data-demo="restore-alert" hidden>Show message again</button>
+        </div>
+      </section>
+
+      <section class="sample" id="states">
+        <header><h2>Status and severity</h2></header>
+        <p>Pair each state with its own symbol and a clear description.</p>
+        <div class="sample__face sample__face--flow sample__face--tight">
+          <div class="juno-alert juno--nominal" role="status">
+            <span class="juno-alert__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check-circle"/></svg></span>
+            <div class="juno-alert__body">
+              <span class="juno-alert__title">Import complete</span>
+              <p class="juno-alert__text">All 28 photos are ready to view.</p>
+            </div>
+          </div>
+          <div class="juno-alert juno--caution" role="status">
+            <span class="juno-alert__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-warning"/></svg></span>
+            <div class="juno-alert__body">
+              <span class="juno-alert__title">Storage almost full</span>
+              <p class="juno-alert__text">You have 240 MB left.</p>
+            </div>
+          </div>
+          <div class="juno-alert juno--warning" role="alert">
+            <span class="juno-alert__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-warning-circle"/></svg></span>
+            <div class="juno-alert__body">
+              <span class="juno-alert__title">Import failed</span>
+              <p class="juno-alert__text">The file is too large. Choose a file under 10 MB.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="action">
+        <header><h2>Recovery action</h2></header>
+        <p>Offer a way to recover while the problem is still in context.</p>
+        <div class="sample__face sample__face--flow">
+          <div class="juno-alert juno--warning" role="alert">
+            <span class="juno-alert__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-cloud"/></svg></span>
+            <div class="juno-alert__body">
+              <span class="juno-alert__title">Sync paused</span>
+              <p class="juno-alert__text">We couldn’t reach the server. Your edits are safe on this device.</p>
+              <div class="juno-alert__actions"><button type="button" class="juno-btn juno-btn--sm" data-demo="sync">Retry sync</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="contrast">
+        <header><h2>High emphasis</h2></header>
+        <p>Reserve a solid background for a message that changes what people can do.</p>
+        <div class="sample__face sample__face--flow">
+          <div class="juno-alert juno--active juno-alert--solid" role="status">
+            <span class="juno-alert__icon"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-info"/></svg></span>
+            <div class="juno-alert__body">
+              <span class="juno-alert__title">Read-only mode</span>
+              <p class="juno-alert__text">Editing is unavailable while the workspace updates.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./examples.js"></script>
+</body>
+</html>

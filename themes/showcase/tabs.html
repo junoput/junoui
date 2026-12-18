@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tabs and disclosure · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Tabs and disclosure</h1>
+        <p>Show related views one at a time. Keep the active section easy to find.</p>
+      </header>
+
+      <section class="sample" id="tabs">
+        <header><h2>Tabs</h2></header>
+        <p>Use the left and right arrows to move between tabs. Home and End jump to the first and last.</p>
+        <div class="sample__face sample__face--flow">
+          <div class="juno-tabs">
+            <div class="juno-tabs__list" role="tablist" aria-label="Project">
+              <button type="button" class="juno-tabs__tab" role="tab" id="tab-0" aria-controls="panel-0" aria-selected="true">Overview</button>
+              <button type="button" class="juno-tabs__tab" role="tab" id="tab-1" aria-controls="panel-1" aria-selected="false" tabindex="-1">Files</button>
+              <button type="button" class="juno-tabs__tab" role="tab" id="tab-2" aria-controls="panel-2" aria-selected="false" tabindex="-1">Activity</button>
+            </div>
+            <div class="juno-tabs__panel" role="tabpanel" id="panel-0" aria-labelledby="tab-0" tabindex="0">
+              <p>A shared collection of artwork, layouts and type studies.</p>
+            </div>
+            <div class="juno-tabs__panel" role="tabpanel" id="panel-1" aria-labelledby="tab-1" tabindex="0" hidden>
+              <p>3 files · Cover.svg, Notes.pdf and Mockup.png</p>
+            </div>
+            <div class="juno-tabs__panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" tabindex="0" hidden>
+              <p>Maya added Cover.svg to the collection yesterday.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="segments">
+        <header><h2>Segmented control</h2></header>
+        <p>Use a short set of choices to change a setting within one view.</p>
+        <div class="sample__face">
+          <fieldset class="juno-seg" aria-label="Time period">
+            <label class="juno-seg__opt"><input type="radio" name="period" value="Day"><span>Day</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="period" value="Week" checked><span>Week</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="period" value="Month"><span>Month</span></label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="sample" id="accordion">
+        <header><h2>Accordion</h2></header>
+        <p>Group native details elements with the same name to open one at a time.</p>
+        <div class="sample__face sample__face--flush">
+          <div class="juno-accordion">
+            <details name="starter" class="juno-accordion__item" open>
+              <summary class="juno-accordion__summary">What does the starter include?</summary>
+              <div class="juno-accordion__body">A blank layout, a working export form, two phone apps and four styles.</div>
+            </details>
+            <details name="starter" class="juno-accordion__item">
+              <summary class="juno-accordion__summary">Can I use my own CSS?</summary>
+              <div class="juno-accordion__body">Yes. Keep the scaffold stylesheet and point the theme link at your own CSS.</div>
+            </details>
+            <details name="starter" class="juno-accordion__item">
+              <summary class="juno-accordion__summary">Do I need a framework?</summary>
+              <div class="juno-accordion__body">The starter opens as plain HTML. Your app can use any framework that renders that markup.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

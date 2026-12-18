@@ -1,0 +1,292 @@
+/* Standalone structural layer. No reset outside the frame, tokens,
+ * colors, typefaces, JavaScript, or dependency on a particular skin.
+ * Use native elements so the scaffold also works with browser defaults. */
+:where(.juno-frame, .juno-frame *, .juno-frame *::before, .juno-frame *::after) {
+  box-sizing: border-box;
+  min-inline-size: 0;
+}
+
+.juno-frame {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+
+  /* Physical insets stay on the same edge when the text direction changes. */
+  padding-left: var(--juno-safe-left, env(safe-area-inset-left, 0));
+  padding-right: var(--juno-safe-right, env(safe-area-inset-right, 0));
+  overflow-wrap: anywhere;
+}
+
+.juno-frame__header, .juno-frame__main, .juno-frame__footer {
+  inline-size: min(100%, var(--juno-frame-width, 72rem));
+  padding-inline: clamp(1rem, 4%, 3rem);
+  margin-inline: auto;
+}
+
+.juno-frame__header {
+  padding-block: calc(1rem + var(--juno-safe-top, env(safe-area-inset-top, 0px))) 1rem;
+}
+
+.juno-frame__main {
+  flex: 1;
+  padding-block: clamp(1rem, 4%, 3rem) calc(2rem + var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)));
+  container-type: inline-size;
+}
+
+.juno-frame__footer {
+  padding-block: 1rem calc(1rem + var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+/* A document frame can omit either bar. Leave each inset to one owner. */
+.juno-frame > .juno-frame__main:not(.juno-frame__header ~ *) {
+  padding-block-start: calc(clamp(1rem, 4%, 3rem) + var(--juno-safe-top, env(safe-area-inset-top, 0px)));
+}
+
+.juno-frame > .juno-frame__main:has(~ .juno-frame__footer) {
+  padding-block-end: 2rem;
+}
+
+/* Opt in on body for an app with one vertical scroll area. Keep both bars
+ * in normal flow outside main. The frame owns the hardware insets, even
+ * with a missing bar. No scroll lock on a document-style frame. */
+html:has(> body.juno-frame--screen) {
+  block-size: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.juno-frame--screen {
+  --juno-frame-top: var(--juno-safe-top, env(safe-area-inset-top, 0px));
+  --juno-frame-bottom: var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px));
+
+  /* Fast taps on the whole app, including unstyled HTML controls. Keep
+   * pinch zoom on readable content. A media canvas can own its gestures. */
+  touch-action: manipulation;
+  position: fixed;
+  inset-inline: 0;
+  inset-block-start: var(--juno-viewport-offset, 0);
+  min-block-size: 0;
+  block-size: 100vh;
+  block-size: var(--juno-viewport-height, 100dvh);
+  overflow: hidden;
+  overscroll-behavior: none;
+  padding-block: var(--juno-frame-top) var(--juno-frame-bottom);
+}
+
+/* In a translucent Home Screen window WebKit can report a viewport
+ * one status bar too short. Sizing the document can restore the missing
+ * area. Keep the actual app and controls on 100dvh either way. Limit
+ * the extra height to the reported top inset so an older icon with an
+ * opaque status bar cannot gain a scrollable strip. */
+@media (display-mode: standalone) and (orientation: portrait) {
+  @supports (height: 100lvh) {
+    html:has(> body.juno-frame--screen):has(meta[name="apple-mobile-web-app-status-bar-style"][content="black-translucent"]) {
+      block-size: min(100lvh, 100dvh + env(safe-area-inset-top, 0px));
+    }
+
+    /* A system blur can extend below the reported inset (WebKit 301994).
+     * Keep important content clear. Leave full-bleed artwork edge to edge.
+     * A zero top inset must not create a gap on an opaque install. */
+    :where(html:has(meta[name="apple-mobile-web-app-status-bar-style"][content="black-translucent"])) .juno-frame--screen {
+      --juno-frame-top: calc(var(--juno-safe-top, env(safe-area-inset-top, 0px)) + min(var(--juno-status-clearance, 1.5rem), var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+
+      /* Count any remaining gap only once toward bottom clearance. */
+      --juno-frame-bottom: max(0px, var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)) - clamp(0px, 100lvh - 100dvh, var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+    }
+  }
+}
+
+.juno-frame--screen[data-juno-keyboard] { padding-block-end: 0; }
+
+.juno-frame--screen > :is(.juno-frame__header, .juno-frame__footer) {
+  flex: none;
+  padding-block: 0.5rem;
+}
+
+.juno-frame.juno-frame--screen > .juno-frame__main {
+  position: relative;
+  flex: 1 1 0;
+  min-block-size: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  padding-block: clamp(1rem, 4%, 3rem);
+}
+
+/* Full-bleed variant for photos, maps and video. Media fills the entire
+ * surface. Overlay controls own the physical safe areas instead. */
+.juno-frame--screen.juno-frame--bleed {
+  padding: 0;
+}
+
+.juno-frame--screen.juno-frame--bleed > .juno-frame__main {
+  inline-size: 100%;
+  padding: 0;
+}
+
+.juno-frame--screen.juno-frame--bleed > :is(.juno-frame__header, .juno-frame__footer) {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  inline-size: 100%;
+  padding-left: calc(1rem + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
+  padding-right: calc(1rem + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
+  pointer-events: none;
+}
+
+.juno-frame--bleed > .juno-frame__header {
+  inset-block-start: 0;
+  padding-block-start: calc(0.5rem + var(--juno-frame-top));
+}
+
+.juno-frame--bleed > .juno-frame__footer {
+  inset-block-end: 0;
+  padding-block-end: calc(0.5rem + var(--juno-frame-bottom));
+}
+
+.juno-frame--bleed[data-juno-keyboard] > .juno-frame__footer { padding-block-end: 0.5rem; }
+
+.juno-frame--bleed > :is(.juno-frame__header, .juno-frame__footer) > * { pointer-events: auto; }
+
+/* A compact check or count may sit a few pixels inside a flush photo.
+ * Anchor its touch rectangle at the tile's corner and grow inward. Set
+ * --juno-hit-inset to the distance from the control's padding edge to
+ * the tile edge. Reserve ::before and clip overflow on the tile itself. */
+@media (any-pointer: coarse) {
+  :where([data-juno-hit-corner]) {
+    position: relative;
+    touch-action: manipulation;
+  }
+
+  [data-juno-hit-corner]::before {
+    content: "";
+    position: absolute;
+    inline-size: 44px;
+    block-size: 44px;
+  }
+
+  [data-juno-hit-corner^="top-"]::before { inset-block-start: calc(-1 * var(--juno-hit-inset, 0px)); }
+  [data-juno-hit-corner^="bottom-"]::before { inset-block-end: calc(-1 * var(--juno-hit-inset, 0px)); }
+  [data-juno-hit-corner$="-start"]::before { inset-inline-start: calc(-1 * var(--juno-hit-inset, 0px)); }
+  [data-juno-hit-corner$="-end"]::before { inset-inline-end: calc(-1 * var(--juno-hit-inset, 0px)); }
+}
+
+/* Compact landscape and touch tablets. Keep the same footer and focus
+ * order when the device turns. The document stays still. Physical insets
+ * belong to the screen on a workspace and to the overlays on full media. */
+@media (orientation: landscape) and (width >= 480px) and ((height <= 560px) or (pointer: coarse)) {
+  .juno-frame--screen.juno-frame--side-rail:not(.juno-frame--bleed):has(> .juno-frame__footer:not([hidden])) {
+    display: grid;
+    grid-template:
+      "rail header" auto
+      "rail main" minmax(0, 1fr)
+      / var(--juno-frame-rail-width, 5.75rem) minmax(0, 1fr);
+  }
+
+  .juno-frame--side-rail:not(.juno-frame--bleed) > .juno-frame__header { grid-area: header; }
+  .juno-frame--side-rail:not(.juno-frame--bleed) > .juno-frame__main { grid-area: main; }
+
+  .juno-frame--screen.juno-frame--side-rail > .juno-frame__footer {
+    container: juno-rail / size;
+    min-block-size: 0;
+    inline-size: 100%;
+    padding: 0.5rem;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    grid-area: rail;
+  }
+
+  .juno-frame--side-rail > .juno-frame__footer > nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Unstyled links and buttons still need a usable touch area. A skin
+   * can supply its own geometry without raising specificity. */
+  :where(.juno-frame--side-rail > .juno-frame__footer > nav > :is(a, button)) {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* An overlay is a pair of rails, with space in between for the image.
+   * At the edges only interactive children receive pointer events. */
+  .juno-frame--screen.juno-frame--side-rail.juno-frame--bleed > .juno-frame__footer {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    inset-block: 0;
+    padding-block: calc(0.5rem + var(--juno-frame-top)) calc(0.5rem + var(--juno-frame-bottom));
+    padding-left: calc(1rem + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
+    padding-right: calc(1rem + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
+    overflow: visible;
+  }
+}
+
+/* Each item occupies one page. Only this track accepts horizontal
+ * scrolling. Keep native touch, keyboard scrolling and pinch zoom. */
+.juno-pager {
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: auto hidden;
+  overscroll-behavior: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.juno-pager::-webkit-scrollbar { display: none; }
+
+.juno-pager > * {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* For tasks that genuinely require one viewport shape. This preserves
+ * the content node and its state while showing a rotate hint. The browser
+ * still owns device rotation. Put an escape control outside the guard. */
+.juno-orientation > .juno-orientation__prompt { display: none; }
+
+@media (orientation: portrait) {
+  .juno-orientation[data-juno-orientation="landscape"] > .juno-orientation__prompt { display: block; }
+  .juno-orientation[data-juno-orientation="landscape"] > .juno-orientation__content { display: none; }
+}
+
+@media (orientation: landscape) {
+  .juno-orientation[data-juno-orientation="portrait"] > .juno-orientation__prompt { display: block; }
+  .juno-orientation[data-juno-orientation="portrait"] > .juno-orientation__content { display: none; }
+}
+
+:where(.juno-split) {
+  display: grid;
+  gap: var(--juno-frame-gap, clamp(1rem, 3cqi, 2rem));
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+/* A content well with optional tools beside it. Reflows on its own
+ * container even inside an inspector or split screen. */
+@container (inline-size >= 44rem) {
+  :where(.juno-split:has(> :nth-child(2))) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(45%, var(--juno-tools-width, 22rem)));
+  }
+}
+
+:where(.juno-flow, .juno-line, .juno-actions) {
+  display: flex;
+  gap: var(--juno-frame-gap, 1rem);
+}
+
+:where(.juno-flow) { flex-direction: column; }
+:where(.juno-line, .juno-actions) { align-items: center; flex-wrap: wrap; }
+:where(.juno-line) { justify-content: space-between; }
+:where(.juno-actions) { justify-content: flex-end; }
+:where(.juno-flow > *, .juno-line > *, .juno-actions > *, .juno-split > *) { margin: 0; max-inline-size: 100%; }
+:where(.juno-frame :is(img, video, svg, input, select, textarea)) { max-inline-size: 100%; }
+:where(.juno-frame) [hidden] { display: none !important; }

@@ -1,0 +1,131 @@
+{
+  "color": {
+    "standard": {
+      "$type": "color",
+      "dark": {
+        "nominal": {
+          "$value": "oklch(78% 0.14 155)",
+          "$description": "Normal / OK state. Nominal readings, confirmed-good, success."
+        },
+        "active": {
+          "$value": "oklch(77% 0.115 245)",
+          "$description": "Selected items, actions and keyboard focus."
+        },
+        "target": {
+          "$value": "oklch(78% 0.13 302)",
+          "$description": "Managed / computed goal, automated set-point. Use sparingly."
+        },
+        "caution": {
+          "$value": "oklch(81% 0.135 78)",
+          "$description": "Abnormal but not critical. Approaching limits, degraded, watch."
+        },
+        "warning": {
+          "$value": "oklch(76% 0.14 25)",
+          "$description": "Limit exceeded / critical. Immediate action. Reserve strictly."
+        },
+        "data": {
+          "$value": "#F7F7F7",
+          "$description": "Primary text and live values."
+        },
+        "label": {
+          "$value": "#BDBDBD",
+          "$description": "Secondary text and field descriptions."
+        },
+        "muted": {
+          "$value": "#AAAAAA",
+          "$description": "Placeholders and quiet metadata."
+        },
+        "border": {
+          "$value": "#303030",
+          "$description": "Hairlines between related elements."
+        },
+        "s0": {
+          "$value": "#0D0D0D",
+          "$description": "Canvas."
+        },
+        "s1": {
+          "$value": "#161616",
+          "$description": "Cards, menus and dialogs."
+        },
+        "s2": {
+          "$value": "#1F1F1F",
+          "$description": "Inset and hover surfaces."
+        },
+        "s3": {
+          "$value": "#292929",
+          "$description": "Selected surfaces and tracks."
+        },
+        "data-dim": {
+          "$value": "#777777",
+          "$description": "Decorative marks only."
+        },
+        "border-strong": {
+          "$value": "#777777",
+          "$description": "Control outlines and stronger separators."
+        }
+      },
+      "light": {
+        "nominal": {
+          "$value": "oklch(43% 0.103 155)",
+          "$description": "Normal / OK state. Nominal readings, confirmed-good, success."
+        },
+        "active": {
+          "$value": "oklch(45% 0.16 255)",
+          "$description": "Selected items, actions and keyboard focus."
+        },
+        "target": {
+          "$value": "oklch(46% 0.16 302)",
+          "$description": "Managed / computed goal, automated set-point. Use sparingly."
+        },
+        "caution": {
+          "$value": "oklch(46% 0.103 65)",
+          "$description": "Abnormal but not critical. Approaching limits, degraded, watch."
+        },
+        "warning": {
+          "$value": "oklch(48% 0.18 25)",
+          "$description": "Limit exceeded / critical. Immediate action. Reserve strictly."
+        },
+        "data": {
+          "$value": "#151515",
+          "$description": "Primary text and live values."
+        },
+        "label": {
+          "$value": "#555555",
+          "$description": "Secondary text and field descriptions."
+        },
+        "muted": {
+          "$value": "#686868",
+          "$description": "Placeholders and quiet metadata."
+        },
+        "border": {
+          "$value": "#E3E3E3",
+          "$description": "Hairlines between related elements."
+        },
+        "s0": {
+          "$value": "#FDFDFD",
+          "$description": "Canvas."
+        },
+        "s1": {
+          "$value": "#FFFFFF",
+          "$description": "Cards, menus and dialogs."
+        },
+        "s2": {
+          "$value": "#F6F6F6",
+          "$description": "Inset and hover surfaces."
+        },
+        "s3": {
+          "$value": "#ECECEC",
+          "$description": "Selected surfaces and tracks."
+        },
+        "data-dim": {
+          "$value": "#999999",
+          "$description": "Decorative marks only."
+        },
+        "border-strong": {
+          "$value": "#858585",
+          "$description": "Control outlines and stronger separators."
+        }
+      }
+    }
+  }
+}

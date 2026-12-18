@@ -1,0 +1,215 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  junoui — base layer
+ *  Reset + document defaults. Sets Inter as the type family but does NOT
+ *  fetch it — that would break under a strict CSP and phone home. Supply the
+ *  fonts yourself, or opt into the self-hosted set: `import '@junoput01/junoui/fonts.css'`
+ *  (see src/css/fonts.css). Falls back to system sans/mono until then.
+ * ════════════════════════════════════════════════════════════════════ */
+
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+/* System color scheme. Without data-juno-mode the theme follows the OS
+   (`prefers-color-scheme`; see juno-tokens.css) — `dark light` here lets the
+   UA pick matching scrollbars/form chrome. An explicit mode pins both. */
+:root {
+  color-scheme: dark light;
+
+  /* Floating-nav scroll clearance — a page/scroller that a fixed dock or
+     pillbar floats over reserves this much room at its foot so the last row
+     clears the overlay. Consumers write `padding-block-end:
+     var(--juno-dock-clearance)` and stay correct when the dock geometry
+     changes — no hand-rolled calc() per app. Web-only (they carry env()), so
+     they live in the CSS layer, not the cross-platform token set.
+     --juno-dock-clearance ≈ pill height + bottom margin + breathing room;
+     --juno-pillbar-clearance suits the shorter centered pill. */
+  --juno-dock-clearance: calc(var(--juno-space-72) + var(--juno-space-20) + env(safe-area-inset-bottom, 0px));
+  --juno-pillbar-clearance: calc(var(--juno-space-72) + env(safe-area-inset-bottom, 0px));
+
+  /* JS-readable motion contract. CSS-only `prefers-reduced-motion` never reaches
+     imperative JS (scrollTo/scrollIntoView smooth behavior, rAF-driven transforms,
+     an "animate or not" branch) — so the preference is also exposed as a custom
+     property script can read with one getComputedStyle call, no matchMedia
+     listener required for a one-shot check:
+       getComputedStyle(document.documentElement)
+         .getPropertyValue('--juno-motion').trim() !== 'none'
+     A component MAY author its durations through the scale rather than a raw
+     duration token — `calc(var(--juno-motion-duration-base) * var(--juno-motion-scale))`
+     — so the reduced-motion override below collapses them to 0 without its own
+     per-component media query. Web-only DOM contract, so it lives
+     here rather than in the cross-platform token set (see --juno-dock-clearance
+     above for the same reasoning). */
+  --juno-motion: auto;
+  --juno-motion-scale: 1;
+}
+
+[data-juno-mode='dark'] { color-scheme: dark; }
+
+[data-juno-mode='light'] { color-scheme: light; }
+
+:root,
+[data-juno-palette][data-juno-mode] {
+  --juno-control-surface: var(--juno-s1);
+  --juno-control-edge: var(--juno-border);
+  --juno-control-edge-strong: var(--juno-border-strong);
+  --juno-knob-edge: var(--juno-label);
+  --juno-knob-face-hi: var(--juno-data);
+  --juno-knob-face-lo: var(--juno-label);
+  --juno-knob-grip: var(--juno-s0);
+}
+
+* { margin: 0; padding: 0; }
+
+/* Browsers let a component's display declaration override [hidden]. */
+:where([class^='juno-'], [class*=' juno-'])[hidden]:not([hidden='until-found']) { display: none !important; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-15);
+  line-height: var(--juno-font-lineHeight-relaxed);
+  letter-spacing: var(--juno-font-tracking-tight);
+  color: var(--juno-data);
+  background: var(--juno-s0);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizelegibility;
+}
+
+code, kbd, samp, pre { font-family: var(--juno-font-family-mono); }
+
+/* Accessible focus — uses the ACTIVE role so it tracks the theme. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--juno-active);
+  outline-offset: 3px;
+}
+
+/* Touch ergonomics — on coarse pointers (finger, not mouse) every control
+   that sizes itself off the tap minimum grows to the comfortable target
+   (44px). A cascade override, not a token change: the token values stay
+   the contract; a phone just reads the bigger one. */
+@media (pointer: coarse) {
+  :root { --juno-size-tap-min: var(--juno-size-tap-comfortable); }
+
+  /* iOS Safari is widely observed to zoom the page onto a focused text field
+     whose font-size is under 16px. NOTE: no primary WebKit/Apple source states
+     this — it is empirical behavior, not published spec, so don't cite it as
+     one (see docs/ios-conformance.md and ticket 20260803-032). The mitigation
+     is harmless either way: hold text-entry controls (.juno-input covers input,
+     textarea and the select's inner control) at a 16px floor on touch. max()
+     keeps the floor even under a scaled-down --juno-font-scale, and still grows
+     when scaled up. */
+  .juno-input { font-size: max(16px, var(--juno-font-size-16)); }
+
+  /* Kill the UA tap-highlight square on the interactive surfaces so it never
+     flashes past a rounded control on tap. Consumers were adding this by hand
+     per component; make it a first-class touch default. See 20260802-020. */
+  :where(
+    .juno-btn,
+    .juno-dock__item,
+    .juno-pillbar__item,
+    .juno-tabs__tab,
+    .juno-list__row,
+    .juno-menu__item
+  ) {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Tappable primitives opt out of double-tap-to-zoom. A browser that still
+   recognises that gesture has to WAIT after the first tap to see whether a
+   second one is coming, which reads as a late, mushy tap on exactly the
+   surfaces a phone UI is built from. `manipulation` keeps panning and
+   pinch-zoom (so the page stays zoomable — never `none` here, that would be an
+   a11y regression) and drops only the double-tap.
+   NOT inside the pointer:coarse block above: a hybrid device (touch laptop,
+   iPad with a trackpad) reports a fine primary pointer while still taking
+   touch input, and the property is inert on a mouse anyway.
+   See webkit.org/blog/5610/more-responsive-tapping-on-ios/. Apply to
+   named components so a consumer's own elements are untouched. */
+:where(
+  .juno-btn,
+  .juno-dock__item,
+  .juno-pillbar__item,
+  .juno-pillbar__overflow,
+  .juno-tabs__tab,
+  .juno-list__row,
+  .juno-menu__item,
+  .juno-seg__opt,
+  .juno-chip,
+  .juno-toggle-btn
+) {
+  touch-action: manipulation;
+}
+
+/* Gesture-owned surfaces — for an element whose pointer events are fully
+   driven by app JS (drag-pan, pinch-zoom, swipe classification: a state
+   machine, not a native scroller). The UA must get out of the way: no
+   scroll/zoom gesture recognition, no callout menu on long-press, no text
+   selection, no tap-highlight flash. See docs/ios-conformance.md. Opt-in utility
+   class (unlike the pointer:coarse reset above, which targets junoui's own
+   named components), so it isn't gated behind a pointer-type query — apply
+   it only to elements a gesture handler actually owns.
+   --juno-touch-action narrows the axis without overriding the rest of the
+   block; default `none` hands every axis to JS. */
+.juno-gesture-surface {
+  touch-action: var(--juno-touch-action, none);
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Single-axis escape hatches: the UA keeps native scrolling on one axis
+   while JS reads gestures on the other (e.g. a vertical list row that also
+   supports horizontal swipe-to-reveal). Equivalent to
+   `--juno-touch-action: pan-x|pan-y` on .juno-gesture-surface, offered as
+   standalone classes for elements that only need the axis lock and none of
+   the callout/selection/tap-highlight resets. */
+.juno-pan-x { touch-action: pan-x; }
+.juno-pan-y { touch-action: pan-y; }
+
+@keyframes juno-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* Softer opacity pulse — a "working / refreshing" cadence that dims rather
+   than fully blinks out (used by the reload indicator and any live dot that
+   wants a gentler beat than juno-blink). */
+@keyframes juno-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  /* Flip the JS-readable contract declared at the top of this file. Without
+     this the property would always report `auto` and script could never see
+     the preference — the whole point of exposing it. */
+  :root {
+    --juno-motion: none;
+    --juno-motion-scale: 0;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Higher-contrast preference: hairline seams step up to the strong border
+   so panel edges stop disappearing on users who asked for more contrast. */
+@media (prefers-contrast: more) {
+  :root,
+  [data-juno-palette][data-juno-mode] { --juno-border: var(--juno-border-strong) !important; }
+}
+
+/* Windows High Contrast / forced-colors: opt into the system palette so
+   borders and focus stay visible when our colors are overridden. */
+@media (forced-colors: active) {
+  *:focus-visible { outline-color: Highlight; }
+
+  .juno-badge,
+  .juno-btn,
+  .juno-card,
+  .juno-readout { border: 1px solid CanvasText; }
+  .juno-btn:focus-visible, .juno-input:focus-visible { outline: 2px solid Highlight; }
+}

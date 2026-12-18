@@ -1,0 +1,42 @@
+{
+  "motion": {
+    "duration": {
+      "$type": "duration",
+      "instant": {
+        "$value": "80ms",
+        "$description": "State feedback — hover, press, immediate value change."
+      },
+      "quick": {
+        "$value": "140ms",
+        "$description": "Tooltip, menu — fast transient overlays."
+      },
+      "base": {
+        "$value": "200ms",
+        "$description": "Popover, drawer — standard overlay motion."
+      },
+      "deliberate": {
+        "$value": "300ms",
+        "$description": "Modal, scrim — blocking surfaces enter slowly."
+      }
+    },
+    "ease": {
+      "$type": "cubicBezier",
+      "decel": {
+        "$value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "$description": "Enter — decelerate into place. Default for things appearing."
+      },
+      "accel": {
+        "$value": "cubic-bezier(0.4, 0, 1, 1)",
+        "$description": "Exit — accelerate away. For things leaving the screen."
+      },
+      "standard": {
+        "$value": "cubic-bezier(0.2, 0.7, 0.3, 1)",
+        "$description": "Move — on-screen repositioning that starts and ends at rest."
+      },
+      "spring": {
+        "$value": "cubic-bezier(0.2, 0.9, 0.3, 1.2)",
+        "$description": "Toggle — slight overshoot for switches, checkmarks."
+      }
+    }
+  }
+}

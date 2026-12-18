@@ -821,11 +821,13 @@ const loadPref = (key) => {
     return null;
   }
 };
-html.dataset.junoPalette = loadPref(PREFS.palette) ?? html.dataset.junoPalette ?? 'standard';
+// An old preview may have saved a palette this bundle does not contain.
+const savedPalette = loadPref(PREFS.palette) ?? html.dataset.junoPalette;
+html.dataset.junoPalette = Object.hasOwn(TOKENS, savedPalette) ? savedPalette : 'standard';
 // mode default is AUTO: no attribute → the CSS follows prefers-color-scheme
 const storedMode = loadPref(PREFS.mode) ?? html.dataset.junoMode ?? 'auto';
-if (storedMode === 'auto') delete html.dataset.junoMode;
-else html.dataset.junoMode = storedMode;
+if (storedMode === 'light' || storedMode === 'dark') html.dataset.junoMode = storedMode;
+else delete html.dataset.junoMode;
 // under auto an OS scheme change re-themes via CSS; re-sync the JS-rendered bits
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', syncToggles);
 html.dataset.junoDensity = loadPref(PREFS.density) ?? html.dataset.junoDensity ?? 'comfortable';

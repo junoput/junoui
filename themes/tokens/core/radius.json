@@ -1,0 +1,49 @@
+{
+  "radius": {
+    "$type": "dimension",
+    "2": {
+      "$value": "2px",
+      "$description": "Badges, small inline chips."
+    },
+    "3": {
+      "$value": "3px",
+      "$description": "Filled badges, dot containers."
+    },
+    "4": {
+      "$value": "4px",
+      "$description": "Small inline details."
+    },
+    "5": {
+      "$value": "5px",
+      "$description": "Checkboxes."
+    },
+    "8": {
+      "$value": "8px",
+      "$description": "Small controls and menu items."
+    },
+    "6": {
+      "$value": "6px",
+      "$description": "Tags and inset controls."
+    },
+    "10": {
+      "$value": "10px",
+      "$description": "Buttons and text fields."
+    },
+    "12": {
+      "$value": "12px",
+      "$description": "Lists and notices."
+    },
+    "16": {
+      "$value": "16px",
+      "$description": "Cards and popovers."
+    },
+    "20": {
+      "$value": "20px",
+      "$description": "Dialogs and sheets."
+    },
+    "full": {
+      "$value": "999px",
+      "$description": "Pills and switches."
+    }
+  }
+}

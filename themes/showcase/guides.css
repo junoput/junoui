@@ -1,0 +1,153 @@
+/* A consistent preview, implementation and copy action for every example. */
+.guide { display: grid; grid-template-columns: 218px minmax(0, 1fr); gap: clamp(38px, 6vw, 100px); }
+.guide article { min-inline-size: 0; }
+.guide .demo-hero { margin-block-end: 38px; }
+.guide-nav {
+  align-self: start;
+  position: sticky;
+  inset-block-start: calc(var(--demo-bar) + 36px);
+  max-block-size: calc(100dvh - var(--demo-bar) - 60px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  margin-inline-start: -12px;
+  padding-inline-end: 8px;
+}
+.guide-nav div + div { margin-block-start: 26px; }
+.guide-nav h2 {
+  color: var(--juno-muted);
+  font-size: var(--juno-font-size-13);
+  font-weight: 460;
+  margin-block-end: 6px;
+  padding-inline: 12px;
+}
+.guide-nav a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: var(--juno-radius-control);
+  text-decoration: none;
+  font-size: var(--juno-font-size-14);
+  color: var(--juno-data);
+  font-weight: 460;
+  line-height: 1.3;
+  padding: 9px 12px;
+  min-block-size: var(--juno-size-tap-min);
+  outline-offset: -2px;
+}
+.guide-nav .juno-icon { --juno-icon-size: 1.3em; }
+.guide-nav a:hover { background: var(--juno-s2); }
+.guide-nav a[aria-current] { background: var(--juno-s3); font-weight: 550; }
+.guide-back { display: none; }
+.sample + .sample { margin-block-start: clamp(30px,4vw,48px); }
+.sample > header, .sample__tools { display: flex; align-items: center; }
+.sample > header { justify-content: space-between; gap: 8px; margin-block-end: 12px; }
+.sample h2, .guide-title {
+  font-size: var(--juno-font-size-20);
+  font-weight: 560;
+  line-height: 1.3;
+  letter-spacing: -.032em;
+}
+.sample > p, .guide-caption { font-size: var(--juno-font-size-14); color: var(--juno-label); max-inline-size: 67ch; }
+.sample > p { margin-block: -6px 20px; }
+.sample__tools { gap: 3px; color: var(--juno-label); }
+.sample__tools .juno-btn { color: var(--juno-label); }
+.sample__tools [aria-expanded="true"] { background: var(--juno-s3); color: var(--juno-data); }
+.sample__tools .juno-btn:hover { color: var(--juno-data); }
+.sample__face {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--juno-space-24);
+  min-block-size: 156px;
+  border-radius: var(--juno-radius-panel);
+  border: 1px solid var(--juno-border);
+  padding: clamp(20px,3vw,40px);
+  background: var(--juno-s1);
+  min-inline-size: 0;
+  box-shadow: var(--juno-shadow-panel);
+}
+.sample__face > :where(:not(dialog,[popover])) { max-inline-size: 100%; }
+.sample__face > :where(div, section, nav, fieldset, form, article, figure) { min-inline-size: 0; }
+.sample__face--inset { background: var(--juno-s2); }
+.sample__face--flush { display: block; border: none; background: transparent; padding: 0; box-shadow: none; min-block-size: auto; }
+.sample__face--flow { display: grid; justify-content: stretch; grid-template-columns: minmax(0,1fr); }
+.sample__face--split { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(235px, 100%),1fr)); align-items: start; }
+.sample__face--tight { gap: 12px; }
+.sample__face--fluid > :not(dialog) { inline-size: 100%; }
+.sample__face :where(.juno-stack, .juno-field, .juno-select, .juno-cluster, .juno-tabs, .juno-list) { min-inline-size: 0; }
+.sample__face :where(.juno-label, .juno-field__help, .juno-field__error, .juno-alert__text) { overflow-wrap: anywhere; }
+.sample__code, .snippet {
+  min-inline-size: 0;
+  background: var(--juno-s2);
+  border-radius: var(--juno-radius-panel);
+  margin-block-start: 10px;
+  padding: 18px 22px;
+}
+.sample__code pre, .snippet pre {
+  white-space: pre-wrap;
+  max-block-size: 320px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: var(--juno-font-size-13);
+  line-height: 1.65;
+  tab-size: 2;
+}
+.sample__code p { color: var(--juno-label); font-size: var(--juno-font-size-13); margin-block-start: 14px; }
+.sample__code a { color: inherit; }
+.sample__metric { display: grid; gap: 10px; justify-items: center; font-size: var(--juno-font-size-13); color: var(--juno-label); }
+@media (width < 980px) {
+  .guide { display: block; }
+  .guide-nav { display: none; }
+  .guide-back { display: inline-flex; margin-block-end: 20px; min-block-size: var(--juno-size-tap-min); }
+}
+@media (width < 640px) {
+  .sample__tools button:first-child { min-inline-size: var(--juno-size-tap-min); padding-inline: 6px; }
+  .sample__tools button:first-child span { display: none; }
+  .sample__face { gap: 18px; }
+  .sample__face--tight { gap: 10px; }
+  .sample__face:not(.sample__face--flush) { padding: 20px 16px; }
+}
+.sample__face--indicators { gap: clamp(28px,4.5vw,62px); }
+
+.sample__face output { overflow-wrap: anywhere; }
+.sample__face .juno-tabs__panel { min-block-size: 84px; }
+
+.guide-more { margin-block-start: 18px; }
+.sample__face--phone {
+  background: var(--juno-s2);
+  background: color-mix(in srgb, var(--juno-s3) 50%,var(--juno-s1));
+}
+.sample__face--phone .juno-app-shell {
+  inline-size: min(100%,364px);
+  block-size: 424px;
+  border-radius: 30px;
+  border: 1px solid var(--juno-border);
+  box-shadow: var(--juno-shadow-2);
+  isolation: isolate;
+}
+.sample__face--phone .juno-list__row { line-height: 1.4; }
+.sample__face--phone .juno-navbar { min-block-size: 52px; }
+.sample__face--phone .juno-dock__item { padding-block: 10px; }
+.sample__face--phone .juno-dock { flex-shrink:0; }
+.sample__face--phone .juno-list__row .juno-switch { min-inline-size: 42px; }
+.sample__face--floating :is(.juno-pillbar, .juno-dock--pill) { position: static; margin: 0; max-inline-size:100%; }
+.sample__face--floating .juno-dock--pill { inline-size: min(100%,340px); }
+.sample__face--corner { position: relative; isolation: isolate; }
+.sample__face--corner .juno-pillbar { position: absolute; }
+@media(width < 640px) {
+  .sample__face--phone:not(.sample__face--flush) { padding: 0; border: none; background: none; }
+  .sample__face--phone .juno-app-shell { border-radius: var(--juno-radius-panel); box-shadow:none; }
+  .sample__face--phone .juno-app-shell__main { padding: 14px; }
+}
+
+.sample__face--shell .juno-app-shell {
+  border: 1px solid var(--juno-border);
+  border-radius: var(--juno-radius-panel);
+  min-block-size: 280px;
+  block-size: auto;
+  isolation: isolate;
+}
+.sample__face--shell .juno-app-shell__topbar { padding-block:8px; }
+#paging .juno-pagination { justify-content: center; }

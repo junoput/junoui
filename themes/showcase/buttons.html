@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Buttons · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+</head>
+<body>
+  <main class="demo-main guide">
+    <article>
+      <header class="demo-hero">
+        <h1>Buttons</h1>
+        <p>Give the next step the strongest contrast. Keep the other actions quiet.</p>
+      </header>
+
+      <section class="sample" id="hierarchy">
+        <header><h2>Action hierarchy</h2></header>
+        <p>Try saving twice. A pending button keeps its width and ignores repeat clicks.</p>
+        <div class="sample__face">
+          <div class="juno-cluster">
+            <button type="button" class="juno-btn" data-demo="save"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-check"/></svg> Save changes</button>
+            <button type="button" class="juno-btn juno-btn--ghost" data-demo="copy-link"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-link"/></svg> Copy link</button>
+            <a class="juno-btn juno-btn--quiet" href="./forms.html">View form <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-right"/></svg></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="sample" id="icon-buttons">
+        <header><h2>Icon buttons</h2></header>
+        <p>Use familiar symbols for common actions. Give each button an accessible name.</p>
+        <div class="sample__face sample__face--tight">
+          <a class="juno-btn juno-btn--icon" href="../dist/junoui-starter.zip" download aria-label="Download starter" title="Download starter"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg></a>
+          <button type="button" class="juno-btn juno-btn--ghost juno-btn--icon" aria-pressed="false" aria-label="Favorite" title="Favorite" data-demo="favorite"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-heart"/></svg></button>
+          <button type="button" class="juno-btn juno-btn--quiet juno-btn--icon" aria-label="Copy link" title="Copy link" data-demo="copy-link"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-link"/></svg></button>
+        </div>
+      </section>
+
+      <section class="sample" id="states">
+        <header><h2>Button states</h2></header>
+        <p>Use a busy state for work in progress. Explain unavailable actions near the control.</p>
+        <div class="sample__face sample__face--tight">
+          <button type="button" class="juno-btn juno-btn--ghost" data-demo="save">Save</button>
+          <button type="button" class="juno-btn" aria-busy="true" aria-disabled="true" disabled>Saving</button>
+          <button type="button" class="juno-btn" disabled>Unavailable</button>
+        </div>
+      </section>
+
+      <section class="sample" id="size">
+        <header><h2>Sizes</h2></header>
+        <p>The smaller size keeps a full touch target on phones.</p>
+        <div class="sample__face">
+          <a class="juno-btn" href="./starter.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg> Open starter</a>
+          <a class="juno-btn juno-btn--ghost juno-btn--sm" href="./starter.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg> Open starter</a>
+        </div>
+      </section>
+
+      <section class="sample" id="destructive">
+        <header><h2>Destructive actions</h2></header>
+        <p>Name the consequence and put the safe choice first.</p>
+        <div class="sample__face">
+          <button type="button" class="juno-btn juno-btn--ghost" data-open="remove-draft"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-trash"/></svg> Delete draft</button>
+          <dialog class="juno-modal" id="remove-draft" aria-labelledby="remove-draft-title" aria-describedby="remove-draft-description">
+            <form method="dialog" class="juno-modal__body">
+              <h2 id="remove-draft-title" class="juno-modal__title">Delete this draft?</h2>
+              <p id="remove-draft-description" class="juno-modal__text">This removes the sample draft from this page. You can restore it here.</p>
+              <div class="juno-modal__foot">
+                <button class="juno-btn juno-btn--ghost" value="cancel" autofocus>Cancel</button>
+                <button class="juno-btn juno--warning" value="confirm">Delete draft</button>
+              </div>
+            </form>
+          </dialog>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./examples.js"></script>
+</body>
+</html>

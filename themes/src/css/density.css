@@ -1,0 +1,63 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  junoui — density layer
+ *  Semantic padding/gap aliases that switch with [data-juno-density].
+ *  Components reference these instead of raw --juno-space-* for their
+ *  internal padding, so the whole UI compacts from one attribute:
+ *
+ *      <body data-juno-density="compact">   →  dense, data-heavy layout
+ *      <body>                               →  comfortable (default)
+ *
+ *  Density is intentionally NON-linear: compact removes more block
+ *  (vertical) padding than inline, so text never crowds its edges.
+ *  Compact controls use the small height. The touch minimum still applies.
+ * ════════════════════════════════════════════════════════════════════ */
+
+:root,
+[data-juno-density='comfortable'] {
+  /* Interactive controls share one baseline. The tap minimum always wins. */
+  --juno-control-height: var(--juno-size-control);
+  --juno-pad-control-block: var(--juno-space-10);
+  --juno-pad-control-inline: var(--juno-space-16);
+  --juno-gap-control: var(--juno-space-8);
+
+  /* surfaces — card / panel bodies */
+  --juno-pad-surface-block: var(--juno-space-20);
+  --juno-pad-surface-inline: var(--juno-space-20);
+
+  /* content — media/tile walls (.juno-grid-auto--tiles) re-densify too */
+  --juno-tile-min: 150px;
+  --juno-gap-content: var(--juno-space-10);
+}
+
+[data-juno-density='compact'] {
+  --juno-control-height: var(--juno-size-small);
+  --juno-pad-control-block: var(--juno-space-4);
+  --juno-pad-control-inline: var(--juno-space-12);
+  --juno-gap-control: var(--juno-space-4);
+  --juno-pad-surface-block: var(--juno-space-10);
+  --juno-pad-surface-inline: var(--juno-space-12);
+  --juno-tile-min: 108px;
+  --juno-gap-content: var(--juno-space-4);
+}
+
+/* auto — OPT-IN. `comfortable`/`compact` never change meaning; a consumer
+ * must explicitly write `data-juno-density="auto"` to get this behavior.
+ * Baseline (any pointer, any viewport ≥ 640px) is comfortable — no rule
+ * needed here, it inherits the :root defaults above by not matching
+ * `[data-juno-density='compact']`. Only a small-viewport COARSE pointer
+ * (phone, not a touch laptop) re-densifies, mirroring the precedent already
+ * set by base.css's own `@media (pointer: coarse)` tap-target rule — this is
+ * a viewport-level document concern (set on <html>/<body>), not a component
+ * in an unknown layout, so a viewport query is the right tool here (container
+ * queries can't see pointer type anyway).
+ *
+ * NEVER shrinks a control's min-height — --juno-size-tap-min stays governed
+ * solely by base.css's coarse-pointer rule (20260802-020 / WCAG 2.5.5).
+ * This block only shrinks padding/gap/tile sizing, same contract as compact. */
+@media (pointer: coarse) and (width <= 639.98px) {
+  [data-juno-density='auto'] {
+    --juno-tile-min: 104px;
+    --juno-gap-content: var(--juno-space-2);
+    --juno-pad-surface-inline: var(--juno-space-12);
+  }
+}

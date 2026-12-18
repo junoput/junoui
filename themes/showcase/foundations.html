@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-juno-palette="mono">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Foundations · junoui</title>
+  <script src="./appearance.js"></script>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../dist/css/juno.css">
+  <link rel="stylesheet" href="./demo.css">
+  <link rel="stylesheet" href="./guides.css">
+  <link rel="stylesheet" href="./reference.css">
+</head>
+<body>
+  <main class="demo-main">
+    <article>
+      <header class="demo-hero">
+        <h1>Foundations</h1>
+        <p>A small set of shared decisions for every screen.</p>
+        <nav class="reference-nav" aria-label="Foundations">
+          <a href="#colors">Color</a>
+          <a href="#type">Type</a>
+          <a href="#space">Spacing</a>
+          <a href="#shape">Shape</a>
+          <a href="#motion">Motion</a>
+          <a href="#setup">Setup</a>
+        </nav>
+      </header>
+
+      <section class="reference" id="colors">
+        <h2 class="guide-title">Color</h2>
+        <p class="guide-caption">Choose a swatch to copy its CSS variable. Switch palettes to see the same roles in color.</p>
+        <div class="reference-tools">
+          <fieldset class="juno-seg" aria-label="Palette">
+            <label class="juno-seg__opt"><input type="radio" name="color" value="Mono" checked><span>Mono</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="color" value="Color"><span>Color</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="color" value="Soft"><span>Soft</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="color" value="Contrast"><span>Contrast</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="color" value="Flight"><span>Flight</span></label>
+          </fieldset>
+          <button class="juno-btn juno-btn--quiet" type="button" id="invert"></button>
+        </div>
+        <div id="token-grid"></div>
+      </section>
+
+      <section class="reference" id="type">
+        <h2 class="guide-title">Typography</h2>
+        <p class="guide-caption">Use size and weight to show what matters first. Use monospace for code.</p>
+        <div class="reference-block">
+          <button class="type-line" type="button" data-token="font-size-36">
+            <span class="juno-label">Page title</span>
+            <span style="font-size:var(--juno-font-size-36);font-weight:600;letter-spacing:var(--juno-font-tracking-heading)">Workspace</span>
+            <span class="juno-label">36 / 600</span>
+          </button>
+          <button class="type-line" type="button" data-token="font-size-20">
+            <span class="juno-label">Section</span>
+            <span style="font-size:var(--juno-font-size-20);font-weight:600;letter-spacing:var(--juno-font-tracking-heading)">Project details</span>
+            <span class="juno-label">20 / 600</span>
+          </button>
+          <button class="type-line" type="button" data-token="font-size-16">
+            <span class="juno-label">Body</span>
+            <span style="font-size:var(--juno-font-size-16);font-weight:400;letter-spacing:var(--juno-font-tracking-tight)">Choose who can view this project.</span>
+            <span class="juno-label">16 / 400</span>
+          </button>
+          <button class="type-line" type="button" data-token="font-size-14">
+            <span class="juno-label">Control</span>
+            <span style="font-size:var(--juno-font-size-14);font-weight:500;letter-spacing:var(--juno-font-tracking-tight)">Invite people</span>
+            <span class="juno-label">14 / 500</span>
+          </button>
+          <button class="type-line" type="button" data-token="font-size-13">
+            <span class="juno-label">Caption</span>
+            <span style="font-size:var(--juno-font-size-13);font-weight:400;letter-spacing:var(--juno-font-tracking-normal)">Updated 2 minutes ago</span>
+            <span class="juno-label">13 / 400</span>
+          </button>
+          <button class="type-line" type="button" data-token="font-size-13">
+            <span class="juno-label">Code</span>
+            <span class="juno-mono" style="font-size:var(--juno-font-size-13);font-weight:400;letter-spacing:var(--juno-font-tracking-normal)">export.svg</span>
+            <span class="juno-label">13 / 400</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="reference" id="space">
+        <h2 class="guide-title">Spacing</h2>
+        <p class="guide-caption">Start with 8 pixels inside a group, 16 between controls and 32 between sections.</p>
+        <div class="reference-tiles reference-tiles--space">
+          <button type="button" data-token="space-4"><span class="space-line" style="inline-size:var(--juno-space-4)"></span>4px</button>
+          <button type="button" data-token="space-8"><span class="space-line" style="inline-size:var(--juno-space-8)"></span>8px</button>
+          <button type="button" data-token="space-12"><span class="space-line" style="inline-size:var(--juno-space-12)"></span>12px</button>
+          <button type="button" data-token="space-16"><span class="space-line" style="inline-size:var(--juno-space-16)"></span>16px</button>
+          <button type="button" data-token="space-24"><span class="space-line" style="inline-size:var(--juno-space-24)"></span>24px</button>
+          <button type="button" data-token="space-32"><span class="space-line" style="inline-size:var(--juno-space-32)"></span>32px</button>
+          <button type="button" data-token="space-48"><span class="space-line" style="inline-size:var(--juno-space-48)"></span>48px</button>
+          <button type="button" data-token="space-96"><span class="space-line" style="inline-size:var(--juno-space-96)"></span>96px</button>
+        </div>
+      </section>
+
+      <section class="reference" id="shape">
+        <h2 class="guide-title">Shape and depth</h2>
+        <p class="guide-caption">Choose a corner by purpose. Action, control and panel corners follow the selected style.</p>
+        <div class="reference-tiles">
+          <button type="button" data-token="radius-action"><span class="radius-box" style="border-radius:var(--juno-radius-action)"></span>Action</button>
+          <button type="button" data-token="radius-control"><span class="radius-box" style="border-radius:var(--juno-radius-control)"></span>Control</button>
+          <button type="button" data-token="radius-panel"><span class="radius-box" style="border-radius:var(--juno-radius-panel)"></span>Panel</button>
+          <button type="button" data-token="radius-full"><span class="radius-box" style="border-radius:var(--juno-radius-full)"></span>Pill</button>
+        </div>
+        <div class="reference-tiles reference-tiles--shadows">
+          <button type="button" data-token="shadow-1"><span class="shadow-box" style="box-shadow:var(--juno-shadow-1)"></span>Selection</button>
+          <button type="button" data-token="shadow-2"><span class="shadow-box" style="box-shadow:var(--juno-shadow-2)"></span>Popover</button>
+          <button type="button" data-token="shadow-3"><span class="shadow-box" style="box-shadow:var(--juno-shadow-3)"></span>Dialog</button>
+        </div>
+      </section>
+
+      <section class="reference" id="motion">
+        <h2 class="guide-title">Motion</h2>
+        <p class="guide-caption">Play a transition to compare timings. Reduced motion keeps feedback visible without movement.</p>
+        <div class="reference-tiles reference-tiles--motion">
+          <button type="button" data-duration="instant" aria-label="Play press transition">
+            <span class="motion-track" aria-hidden="true"><span></span></span>
+            <span>Press <span class="juno-label"></span></span>
+          </button>
+          <button type="button" data-duration="quick" aria-label="Play hover transition">
+            <span class="motion-track" aria-hidden="true"><span></span></span>
+            <span>Hover <span class="juno-label"></span></span>
+          </button>
+          <button type="button" data-duration="base" aria-label="Play switch transition">
+            <span class="motion-track" aria-hidden="true"><span></span></span>
+            <span>Switch <span class="juno-label"></span></span>
+          </button>
+          <button type="button" data-duration="deliberate" aria-label="Play dialog transition">
+            <span class="motion-track" aria-hidden="true"><span></span></span>
+            <span>Dialog <span class="juno-label"></span></span>
+          </button>
+        </div>
+      </section>
+
+      <section class="reference" id="setup">
+        <h2 class="guide-title">Use in your app</h2>
+        <p class="guide-caption">Add the imports you need from a local build of the package. Keep the scaffold loaded as you change the visual layer.</p>
+        <fieldset class="juno-seg" aria-label="Integration">
+          <label class="juno-seg__opt"><input name="integration" type="radio" value="page" checked><span>Whole page</span></label>
+          <label class="juno-seg__opt"><input name="integration" type="radio" value="scoped"><span>One section</span></label>
+        </fieldset>
+        <div class="snippet">
+          <button class="juno-btn juno-btn--ghost juno-btn--icon juno-btn--sm" type="button" aria-label="Copy imports"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-copy"/></svg></button>
+          <pre><code></code></pre>
+        </div>
+        <p class="guide-caption" id="setup-help">The font and icon imports are optional. The icon examples use the inline sprite. For plain HTML, the starter includes the stylesheets and fonts.</p>
+        <div class="juno-cluster">
+          <a class="juno-btn" href="./starter.html"><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg> Open starter</a>
+          <a class="juno-btn juno-btn--ghost" href="../dist/junoui-starter.zip" download><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg> Download ZIP</a>
+          <a class="juno-btn juno-btn--quiet" href="../dist/json/tokens.json" download><svg class="juno-icon" aria-hidden="true"><use href="#juno-i-download-simple"/></svg> Tokens JSON</a>
+        </div>
+      </section>
+    </article>
+  </main>
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./foundations.js"></script>
+</body>
+</html>

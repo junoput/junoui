@@ -6,8 +6,8 @@ name: pages
 # (`../dist/css/juno.css`, `../dist/icons/juno-icons.svg`, `../dist/js/tokens.js`).
 # To keep those working unchanged we replicate the repo layout in the deploy
 # artifact: `showcase/` and the freshly built `dist/` sit as siblings under the
-# site root, plus a root redirect to the showcase (mirrors scripts/serve.mjs,
-# which maps `/` -> `/showcase/index.html`). This makes the site subpath-safe
+# site root. The default landing page opens the new library and links to the
+# classic reference at /showcase/. This keeps both sites subpath-safe
 # under https://<user>.github.io/<repo>/ with zero path rewriting.
 
 on:
@@ -42,22 +42,7 @@ jobs:
       - run: npm run build
 
       - name: Assemble deploy directory
-        run: |
-          mkdir -p _site
-          # Preserve the showcase <-> dist relative relationship (../dist/...).
-          cp -r showcase _site/showcase
-          cp -r dist _site/dist
-          # Root redirect -> showcase (same mapping as scripts/serve.mjs).
-          cat > _site/index.html <<'HTML'
-          <!doctype html>
-          <meta charset="utf-8">
-          <title>junoui</title>
-          <meta http-equiv="refresh" content="0; url=./showcase/index.html">
-          <link rel="canonical" href="./showcase/index.html">
-          <p>Redirecting to the <a href="./showcase/index.html">junoui showcase</a>…</p>
-          HTML
-          # Serve files verbatim (no Jekyll processing).
-          touch _site/.nojekyll
+        run: node scripts/build-pages.mjs
 
       - uses: actions/configure-pages@v5
 

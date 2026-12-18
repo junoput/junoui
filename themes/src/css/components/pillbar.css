@@ -1,0 +1,249 @@
+/* ════════════════════════════════════════════════════════════════════
+ *  Component — Pillbar (floating pill toolbar / tab bar)
+ *  A floating rounded bar hovering above the content's bottom edge —
+ *  the iOS-style alternative to the full-width dock. Holds 2–5 icon
+ *  actions or destinations; the active one styles off aria-current
+ *  (nav links) or aria-pressed (toggle buttons), zero JS.
+ *
+ *  Sticky (not fixed): put it last inside the scrolling column and it
+ *  floats over the content while staying in flow. Clears the home
+ *  indicator via safe-area-inset.
+ *  Usage:
+ *    <nav class="juno-pillbar" aria-label="Primary">
+ *      <a class="juno-pillbar__item" href="…" aria-current="page" aria-label="Library">
+ *        <svg class="juno-icon" aria-hidden="true"><use href="…#juno-i-squares-four" /></svg>
+ *        <span class="juno-pillbar__label">Library</span>
+ *      </a>
+ *      <span class="juno-pillbar__sep"></span>
+ *      <button class="juno-pillbar__item" aria-label="Sync">
+ *        <svg class="juno-icon" aria-hidden="true"><use href="…#juno-i-arrows-clockwise" /></svg>
+ *      </button>
+ *    </nav>
+ *  Overflow: for variable-membership pills (an app-owned capacity planner
+ *  decides how many __item fit, reading --juno-pillbar-item/-gap/-pad below),
+ *  swap the last __item for .juno-pillbar__overflow anchoring a .juno-menu —
+ *  see docs/components/pillbar.md#overflow-slot and menu.css.
+ * ════════════════════════════════════════════════════════════════════ */
+
+.juno-pillbar {
+  --juno-role: var(--juno-active);
+
+  /* Geometry contract — published so a consumer's overflow/capacity planner
+     (deciding how many __item fit before routing the rest to __overflow)
+     reads real values instead of re-declaring junoui's px constants in JS.
+     Base-rule values only; the corner variants below keep their own literal
+     offsets (distinct block vs. inline edges) and are not wired to -edge. */
+  --juno-pillbar-item: var(--juno-size-tap-comfortable);
+  --juno-pillbar-gap: var(--juno-space-2);
+  --juno-pillbar-pad: var(--juno-space-4);
+  --juno-pillbar-edge: var(--juno-space-16);
+
+  position: sticky;
+  inset-block-end: calc(var(--juno-pillbar-edge) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--juno-z-raised);
+  margin-inline: auto;
+  margin-block-end: var(--juno-pillbar-edge);
+  inline-size: fit-content;
+  max-inline-size: calc(100% - 2 * var(--juno-pillbar-edge));
+  display: flex;
+  align-items: center;
+  gap: var(--juno-pillbar-gap);
+  padding: var(--juno-pillbar-pad);
+  background: color-mix(in srgb, var(--juno-s1) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: var(--juno-border-width-1) solid var(--juno-border);
+  border-radius: 999px;
+  box-shadow: var(--juno-shadow-2);
+}
+
+.juno-pillbar__item {
+  appearance: none;
+  margin: 0;
+  border: none;
+  min-inline-size: var(--juno-pillbar-item);
+  min-block-size: var(--juno-pillbar-item);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--juno-space-4);
+  padding-inline: var(--juno-space-10);
+  background: transparent;
+  border-radius: 999px;
+  font-family: var(--juno-font-family-sans);
+  font-size: var(--juno-font-size-12);
+  font-weight: var(--juno-font-weight-semibold);
+  letter-spacing: var(--juno-font-tracking-label);
+  text-decoration: none;
+  color: var(--juno-label);
+  cursor: pointer;
+  transition:
+    color var(--juno-motion-duration-quick) var(--juno-motion-ease-standard),
+    background-color var(--juno-motion-duration-quick) var(--juno-motion-ease-standard);
+}
+
+.juno-pillbar__label {
+  max-inline-size: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.juno-pillbar__item:hover { color: var(--juno-data); }
+
+/* active = attribute, not class: aria-current (links) / aria-pressed (buttons) */
+.juno-pillbar__item[aria-current],
+.juno-pillbar__item[aria-pressed='true'] {
+  background: var(--juno-s3);
+  color: var(--juno-role);
+}
+
+.juno-pillbar__item:focus-visible {
+  outline: var(--juno-border-width-2) solid var(--juno-active);
+  outline-offset: calc(-1 * var(--juno-space-2));
+}
+
+.juno-pillbar__item:disabled {
+  opacity: var(--juno-opacity-disabled);
+  cursor: not-allowed;
+}
+
+/* Overflow slot — the "more" trigger for items that don't fit the pill.
+   Styled like __item (same tap target, radius, hover/focus) but a dedicated
+   element because it opens a menu instead of acting as a nav/toggle item.
+   Pair with .juno-menu (menu.css) via popovertarget — the invoker is the
+   menu's implicit anchor, so no extra anchor-positioning is needed here.
+   junoui ships the docking point only: DECIDING which items overflow (and
+   when) is app policy — mount/unmount this button and move the spilled
+   __item markup into the menu, sizing the decision off the
+   --juno-pillbar-item/-gap/-pad custom props above instead of hardcoded px.
+   Zero JS in this file; aria-expanded is toggled by the app or a stateless
+   enhancer, same convention as __item's [aria-pressed]. */
+.juno-pillbar__overflow {
+  appearance: none;
+  margin: 0;
+  border: none;
+  flex-shrink: 0;
+  min-inline-size: var(--juno-pillbar-item);
+  min-block-size: var(--juno-pillbar-item);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border-radius: 999px;
+  color: var(--juno-label);
+  cursor: pointer;
+  transition:
+    color var(--juno-motion-duration-quick) var(--juno-motion-ease-standard),
+    background-color var(--juno-motion-duration-quick) var(--juno-motion-ease-standard);
+}
+
+.juno-pillbar__overflow:hover { color: var(--juno-data); }
+
+.juno-pillbar__overflow[aria-expanded='true'] {
+  background: var(--juno-s3);
+  color: var(--juno-role);
+}
+
+.juno-pillbar__overflow:focus-visible {
+  outline: var(--juno-border-width-2) solid var(--juno-active);
+  outline-offset: calc(-1 * var(--juno-space-2));
+}
+
+.juno-pillbar__sep {
+  align-self: center;
+  inline-size: var(--juno-border-width-1);
+  block-size: var(--juno-space-20);
+  background: var(--juno-border);
+  flex-shrink: 0;
+}
+
+/* Fixed — pin to the viewport instead of flowing at the column's end.
+   Sticky only pins while the column overflows; on a short (non-scrolling)
+   page the sticky pillbar lands mid-content. Use --fixed in a page-scroll
+   shell where content height varies. Centered between the safe edges via the base
+   margin-inline:auto (NOT translateX, which the app-shell model avoids
+   anyway). Leaves the viewport foot free — reserve space so it doesn't cover
+   the last row (e.g. padding-block-end on the scroll region). Prefer the
+   in-flow .juno-app-shell (main scrolls, pillbar sits at the body foot) —
+   that needs no fixed at all. */
+.juno-pillbar--fixed {
+  position: fixed;
+  left: var(--juno-safe-left, env(safe-area-inset-left, 0));
+  right: var(--juno-safe-right, env(safe-area-inset-right, 0));
+  z-index: var(--juno-z-anchored);
+}
+
+/* Corner placement — a floating cluster pinned to one viewport corner rather
+   than the centered bottom bar (e.g. a top-right search/filter cluster, or a
+   bottom-right action pill). Each variant is self-contained: it flips to
+   fixed, clears the base's bottom-center geometry (auto margins / bottom
+   inset), and clamps the corner with safe-area insets so it never lands under
+   a notch or the home indicator. Keep the base blur/border/shadow. Pair with a
+   scroll-clearance reservation on the scroller if the corner overlaps content
+   (var(--juno-pillbar-clearance) for the bottom corners). */
+.juno-pillbar--top-right,
+.juno-pillbar--top-left,
+.juno-pillbar--bottom-right,
+.juno-pillbar--bottom-left {
+  position: fixed;
+  inset-block: auto;
+  inset-inline: auto;
+  z-index: var(--juno-z-anchored);
+  margin: 0;
+}
+
+.juno-pillbar--top-right {
+  inset-block-start: calc(var(--juno-space-10) + env(safe-area-inset-top, 0px));
+  right: calc(var(--juno-space-12) + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
+}
+
+.juno-pillbar--top-left {
+  inset-block-start: calc(var(--juno-space-10) + env(safe-area-inset-top, 0px));
+  left: calc(var(--juno-space-12) + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
+}
+
+.juno-pillbar--bottom-right {
+  inset-block-end: calc(var(--juno-space-16) + env(safe-area-inset-bottom, 0px));
+  right: calc(var(--juno-space-12) + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
+}
+
+.juno-pillbar--bottom-left {
+  inset-block-end: calc(var(--juno-space-16) + env(safe-area-inset-bottom, 0px));
+  left: calc(var(--juno-space-12) + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
+}
+
+/* Input slot — an expandable search field living inside the pill. Borderless
+   and transparent so it reads as part of the pill, not a boxed control. The
+   font-size floor matters: iOS Safari zooms the whole page onto any focused
+   text field under 16px, so hold this at max(16px, …) exactly like the base
+   .juno-input touch rule. Give it an accessible label (aria-label or a
+   visually-hidden <label>) — the placeholder is not a label. */
+.juno-pillbar__input {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  inline-size: min(52vw, 240px);
+  margin: 0;
+  padding-inline: var(--juno-space-8);
+  border: none;
+  background: transparent;
+  outline: none;
+  font-family: var(--juno-font-family-sans);
+  font-size: max(16px, var(--juno-font-size-16));
+  color: var(--juno-data);
+}
+
+.juno-pillbar__input::placeholder { color: var(--juno-muted); }
+
+.juno-pillbar__input:focus-visible {
+  outline: none;
+}
+
+/* reduced-transparency preference → solid surface, no blur */
+@media (prefers-reduced-transparency: reduce) {
+  .juno-pillbar {
+    background: var(--juno-s1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
