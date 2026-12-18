@@ -180,10 +180,19 @@
   inline-size: 2.25em;
   block-size: 2.25em;
   border-radius: 50%;
-  background: conic-gradient(transparent, currentcolor);
-  mask: repeating-conic-gradient(#000 0deg 10deg, transparent 10deg 30deg), radial-gradient(closest-side, transparent 55%, #000 57%);
-  mask-composite: intersect;
+  /* Keep the cutout and spokes on separate layers. In WebKit a combined
+   * mask can close the page while axe reads the computed styles. */
+  mask: radial-gradient(closest-side, transparent 55%, #000 57%);
   animation: juno-arc-rot 1s steps(12) infinite;
+}
+
+.juno-spinner::before {
+  content: '';
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background: conic-gradient(transparent, currentcolor);
+  mask: repeating-conic-gradient(#000 0deg 10deg, transparent 10deg 30deg);
 }
 
 .juno-dots,
