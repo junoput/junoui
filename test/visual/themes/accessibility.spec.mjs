@@ -34,7 +34,7 @@ for (const { width, mobile } of [
         page.on('response', (r) => {
           if (r.status() >= 400) errors.push(r.url());
         });
-        if (mobile) await page.addInitScript(() => localStorage.setItem('juno:text', 'xl'));
+        if (mobile) await page.addInitScript(() => localStorage.setItem('juno:themes:text', 'xl'));
         await page.goto(`/themes/showcase/${example}.html`);
         await page.evaluate(() => document.fonts.ready);
         for (const frame of page.frames()) {

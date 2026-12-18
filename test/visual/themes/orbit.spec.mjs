@@ -4,7 +4,7 @@ test('Orbit and Restore keep focus and restore every preference across navigatio
   page,
 }) => {
   await page.addInitScript(() => {
-    if (!localStorage.getItem('juno:style')) {
+    if (!localStorage.getItem('juno:themes:style')) {
       for (const [k, v] of Object.entries({
         style: 'mist',
         palette: 'soft',
@@ -12,7 +12,7 @@ test('Orbit and Restore keep focus and restore every preference across navigatio
         density: 'compact',
         text: 'xl',
       }))
-        localStorage.setItem('juno:' + k, v);
+        localStorage.setItem('juno:themes:' + k, v);
     }
   });
   await page.goto('/themes/showcase/index.html');
@@ -87,4 +87,29 @@ test('Orbit instrumentation stays inside the closest scoped style', async ({ pag
   await expect(page.getByText('Send')).toHaveCSS('border-radius', '4px');
   await expect(page.getByText('Nested')).toHaveCSS('border-radius', '999px');
   await expect(page.getByText('Nested')).not.toHaveCSS('font-weight', '600');
+});
+
+test('Classic and Orbit keep separate preferences on the same origin', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto('/showcase/index.html');
+  await page.evaluate(() => {
+    localStorage.setItem('juno:palette', 'soft');
+    localStorage.setItem('juno:mode', 'dark');
+  });
+  await page.goto('/themes/showcase/index.html');
+  await page.locator('[data-orbit]').click();
+  await expect(page.locator('html')).toHaveAttribute('data-juno-palette', 'flight');
+  await page.getByRole('link', { name: 'Classic', exact: true }).click();
+  await page.waitForURL('**/showcase/index.html');
+  await expect(page.locator('#demo-settings')).toBeAttached();
+  await expect(page.locator('html')).toHaveAttribute('data-juno-palette', 'soft');
+  await expect(page.locator('html')).toHaveAttribute('data-juno-mode', 'dark');
+  await page.evaluate(() => localStorage.setItem('juno:palette', 'mono'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-juno-palette', 'standard');
+  await page.goto('/themes/showcase/index.html');
+  await expect(page.locator('html')).toHaveAttribute('data-juno-palette', 'flight');
+  await expect(page.locator('[data-orbit]')).toHaveAccessibleName('Restore Ink');
+  expect(errors).toEqual([]);
 });

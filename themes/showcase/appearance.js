@@ -11,7 +11,7 @@
   for (const [key, choices] of Object.entries(options)) {
     let choice;
     try {
-      choice = localStorage.getItem('juno:' + key);
+      choice = localStorage.getItem('juno:themes:' + key);
     } catch {
       /* storage may be blocked */
     }

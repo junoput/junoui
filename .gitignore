@@ -25,3 +25,6 @@ dist/
 
 # Generated during the themes build for the second iOS install mode
 /themes/showcase/starter/photos/system.html
+
+# GitHub Pages build
+/_site/

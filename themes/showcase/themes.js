@@ -7,7 +7,7 @@ export const effectiveMode = () =>
 
 // The preview must survive navigation and still restore a custom combination,
 // including system mode (represented by an absent data-juno-mode).
-const restoreKey = 'juno:before-orbit';
+const restoreKey = 'juno:themes:before-orbit';
 let previous = {
   style: 'ink',
   palette: 'mono',
@@ -39,7 +39,7 @@ function prefer(key, value) {
   if (key === 'mode' && value === 'auto') document.documentElement.removeAttribute(attr);
   else document.documentElement.setAttribute(attr, value);
   try {
-    localStorage.setItem('juno:' + key, value);
+    localStorage.setItem('juno:themes:' + key, value);
   } catch {
     /* In-memory preferences still work on this page. */
   }

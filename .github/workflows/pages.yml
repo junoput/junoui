@@ -42,25 +42,7 @@ jobs:
       - run: npm run build
 
       - name: Assemble deploy directory
-        run: |
-          mkdir -p _site
-          # Preserve the showcase <-> dist relative relationship (../dist/...).
-          cp -r showcase _site/showcase
-          cp -r dist _site/dist
-          # Keep the opt-in theme examples next to their browser bundles and downloads.
-          mkdir -p _site/themes
-          cp -r themes/showcase themes/dist _site/themes/
-          # Root redirect to the theme gallery. Existing deep links stay valid.
-          cat > _site/index.html <<'HTML'
-          <!doctype html>
-          <meta charset="utf-8">
-          <title>junoui</title>
-          <meta http-equiv="refresh" content="0; url=./themes/showcase/index.html">
-          <link rel="canonical" href="./themes/showcase/index.html">
-          <p>Redirecting to the <a href="./themes/showcase/index.html">junoui showcase</a>…</p>
-          HTML
-          # Serve files verbatim (no Jekyll processing).
-          touch _site/.nojekyll
+        run: node scripts/build-pages.mjs
 
       - uses: actions/configure-pages@v5
 
