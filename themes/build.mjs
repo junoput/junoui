@@ -11,7 +11,7 @@ await import('./scripts/build-starter.mjs');
 
 // Give an existing app the photo layout without restyling its header,
 // buttons or page. The standalone status bar belongs to the host document.
-const photoCss = ['layout', 'theme']
+const photoCss = ['layout', 'rail', 'theme']
   .map((name) => readFileSync('showcase/starter/photos/' + name + '.css', 'utf8'))
   .join('\n')
   .replace('html, body, #viewer', 'body, #viewer')
