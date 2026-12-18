@@ -49,8 +49,22 @@ test('the photo fills all four physical edges while the overlay tracks insets an
     expect(before.photo).toEqual([0, 0, 0, 0]);
     expect(before.controls.every((px) => px >= 8)).toBe(true);
     expect(before.scroll).toEqual([0, 0, 0, 0, 0]);
-    await page.locator('#viewer').evaluate((track) => {
-      track.scrollLeft = track.clientWidth * 2;
+    // Rotation re-anchors the current photo in ResizeObserver. Scroll
+    // after that layout pass, just as a swipe on the new layout would.
+    const track = page.locator('#viewer');
+    const start = await track.evaluate(
+      (el) =>
+        new Promise((resolve) => {
+          const observer = new ResizeObserver(() => {
+            observer.disconnect();
+            requestAnimationFrame(() => resolve(el.scrollLeft));
+          });
+          observer.observe(el);
+        }),
+    );
+    expect(start).toBe(0);
+    await track.evaluate((el) => {
+      el.scrollLeft = el.clientWidth * 2;
     });
     await expect(page.locator('#title')).toHaveText('Cloud level');
     await page.evaluate(() => window.scrollTo(400, 400));

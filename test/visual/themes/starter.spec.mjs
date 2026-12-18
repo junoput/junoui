@@ -90,20 +90,33 @@ async function extract(page, testInfo) {
   return (file) => pathToFileURL(testInfo.outputPath('starter', file)).href;
 }
 
-test('downloaded starter works from disk, without network or theme', async ({
-  page,
-  context,
-}, testInfo) => {
-  await page.goto('/themes/showcase/starter.html');
-  const url = await extract(page, testInfo);
-  // Use a real snippet instead of hand-writing a second version in this test.
-  await page.goto('/themes/showcase/buttons.html');
-  await page.getByRole('button', { name: 'Code for Action hierarchy' }).click();
-  const html = await page.locator('#source-hierarchy code').textContent();
+// Close the online gallery before cutting the network. A font request
+// for its code sample may still be in flight. Measure every request from
+// the extracted project in a fresh offline page.
+async function fromDisk(gallery, context) {
+  await gallery.close();
+  await context.setOffline(true);
+  const page = await context.newPage();
   const failures = [];
   page.on('pageerror', (error) => failures.push(error.message));
   page.on('requestfailed', (request) => failures.push(request.url()));
-  await context.setOffline(true);
+  page.on('request', (request) => {
+    if (/^https?:/.test(request.url())) failures.push(request.url());
+  });
+  return { page, failures };
+}
+
+test('downloaded starter works from disk, without network or theme', async ({
+  page: gallery,
+  context,
+}, testInfo) => {
+  await gallery.goto('/themes/showcase/starter.html');
+  const url = await extract(gallery, testInfo);
+  // Use a real snippet instead of hand-writing a second version in this test.
+  await gallery.goto('/themes/showcase/buttons.html');
+  await gallery.getByRole('button', { name: 'Code for Action hierarchy' }).click();
+  const html = await gallery.locator('#source-hierarchy code').textContent();
+  const { page, failures } = await fromDisk(gallery, context);
   await page.goto(url('blank.html'));
   await expect(page.locator('main')).toHaveCSS('container-type', 'inline-size');
   await page
@@ -166,16 +179,13 @@ for (const [label, key, mode] of [
 }
 
 test('the downloaded mobile examples still work directly from disk', async ({
-  page,
+  page: gallery,
   context,
 }, testInfo) => {
-  await page.goto('/themes/showcase/starter.html');
-  await page.locator('.preview-tools').getByText('Orbit', { exact: true }).click();
-  const url = await extract(page, testInfo);
-  const failures = [];
-  page.on('pageerror', (error) => failures.push(error.message));
-  page.on('requestfailed', (req) => failures.push(req.url()));
-  await context.setOffline(true);
+  await gallery.goto('/themes/showcase/starter.html');
+  await gallery.locator('.preview-tools').getByText('Orbit', { exact: true }).click();
+  const url = await extract(gallery, testInfo);
+  const { page, failures } = await fromDisk(gallery, context);
   await page.setViewportSize({ width: 375, height: 768 });
   await page.goto(url('mobile/index.html'));
   await expect(page.locator('html')).toHaveAttribute('data-juno-style', 'orbit');
