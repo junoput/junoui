@@ -44,8 +44,10 @@ to override every rule mentioning `env()`. Now:
 
 While this attribute is present, `--juno-safe-bottom` is zero. Remove it on
 rotation to landscape so the 20px home indicator clearance returns. The
-[launch and rotation example](./research/letterbox.js) uses a full-width
-portrait check. [Verify which edge is missing](./ios-conformance.md#the-letterbox-flag-data-juno-letterboxed)
+[launch and rotation example](./research/letterbox.js) checks for a full-width
+portrait window with a positive top inset matching the missing height.
+Load it after the base CSS. A system-bar window with zero top inset keeps
+its bottom clearance. [Verify which edge is missing](./ios-conformance.md#the-letterbox-flag-data-juno-letterboxed)
 before enabling it.
 
 **Only the bottom, and that is deliberate.** Measured on an iPhone 16 Pro /

@@ -7,8 +7,9 @@ const example = readFileSync('docs/research/letterbox.js', 'utf8');
 const base = readFileSync('dist/css/juno.css', 'utf8');
 const measurements = JSON.parse(readFileSync('docs/research/iphone.json', 'utf8'));
 
-async function load(page, device, [width, height], installed = true) {
+async function load(page, device, [width, height], installed = true, top) {
   const screen = measurements.devices[device].screen;
+  top ??= measurements.fit.find((m) => m.device === device && m.name === 'initialHome').safe[0];
   await page.setViewportSize({ width, height });
   await page.setContent(`<!doctype html><html lang="en"><head>
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,16 +21,16 @@ async function load(page, device, [width, height], installed = true) {
         height: { get: () => window.physical[1] },
       });
     </script>
-    <script>${example}</script>
-    <script>window.atBoot = document.documentElement.hasAttribute('data-juno-letterboxed')</script>
     <style>${base}</style>
     <style>
       /* Substitute the measured environmental values, leaving the actual
          attribute override and all variable lookups in the bundle. */
-      :root { --juno-safe-bottom:34px; }
+      :root { --juno-safe-top:${top}px; --juno-safe-bottom:34px; }
       @media (orientation:landscape) { :root { --juno-safe-bottom:20px; } }
       footer { padding-block-end:var(--juno-safe-bottom) }
     </style>
+    <script>${example}</script>
+    <script>window.atBoot = document.documentElement.hasAttribute('data-juno-letterboxed')</script>
     </head><body><footer>Photo actions</footer></body></html>`);
 }
 
@@ -92,6 +93,28 @@ for (const device of Object.keys(measurements.devices)) {
     },
   );
 }
+
+test('a fresh system icon preserves the home indicator inside a short window', async ({ page }) => {
+  const { device, freshIcon } = measurements.systemInstall;
+  await load(page, device, freshIcon.visible, true, freshIcon.safeTop);
+  expect(await page.evaluate(() => window.atBoot)).toBe(false);
+  await check(page, false, freshIcon.safeBottom);
+
+  // The same window size can have a genuine bottom gap. A zero, unknown
+  // or mismatched top inset never justifies removing the bottom padding.
+  for (const [top, active] of [
+    ['62px', true],
+    ['0px', false],
+    ['unknown', false],
+    ['44px', false],
+  ]) {
+    await page.evaluate((value) => {
+      document.documentElement.style.setProperty('--juno-safe-top', value);
+      window.dispatchEvent(new Event('pageshow'));
+    }, top);
+    await check(page, active, active ? 0 : freshIcon.safeBottom);
+  }
+});
 
 test('the browser toolbar does not request an override', async ({ page }) => {
   await load(page, 'simulator', [402, 714], false);

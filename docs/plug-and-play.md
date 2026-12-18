@@ -34,8 +34,8 @@ partly or wholly inert.
    above silently does nothing. See `docs/getting-started.md`.
 2. **Detecting the letterbox and setting `data-juno-letterboxed`.** junoui ships
    the CSS correction. The app decides whether the missing area is at the
-   bottom. Use the [same check](./research/letterbox.js) at launch and on
-   rotation, and remove the flag in landscape.
+   bottom. Use the [same check](./research/letterbox.js) after the base stylesheet at
+   launch and on rotation. Leave the flag off for a system status bar.
 3. **Your own values.** Every stateful primitive — scrubber, range, splitter,
    tree, gizmo — takes the numbers from you and emits a request. junoui never
    writes `aria-valuenow`.

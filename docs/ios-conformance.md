@@ -462,15 +462,17 @@ insets. The host chooses when to set the flag. The scaffold and
 
 **Use one check at launch and on rotation.** For a full-width phone app that
 exhibits this measured portrait gap, use the [tested example](./research/letterbox.js)
-once in the document head. Inline it if you need the result before first paint.
-Read the layout viewport and check that its width matches the short edge of
-the screen. A one-pixel tolerance accommodates rounding. Update on resize,
+once in the document head after the base stylesheet. Inline it if you need
+the result before first paint. The layout width must match the short edge of
+the screen. The missing height must match a positive `--juno-safe-top` in CSS
+pixels. A one-pixel tolerance accommodates rounding. Update on resize,
 `orientationchange`, `pageshow` and visual viewport resize. The keyboard can
 change the visual height alone.
 
 | Window on a 402 × 874 screen                               | Flag  | Bottom inset  |
 | ---------------------------------------------------------- | ----- | ------------- |
 | Installed portrait, 402 × 812 with the measured bottom gap | Set   | 0px           |
+| Fresh system icon, 402 × 812 with zero top inset           | Clear | 34px          |
 | Installed portrait, 402 × 874                              | Clear | 34px          |
 | Installed landscape, 874 × 402, either rotation            | Clear | 20px          |
 | Safari tab, 402 × 714                                      | Clear | Browser value |

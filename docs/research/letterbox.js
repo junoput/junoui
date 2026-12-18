@@ -1,6 +1,7 @@
 // Optional example for an installed, full-width phone app where a measured
 // portrait gap puts the home indicator below the bottom of the app window.
-// Run once in the document head. The same check handles launch and rotation.
+// Run after the base stylesheet in the document head. A system status bar
+// can reserve the same space above the app instead. Keep the inset if unsure.
 (() => {
   function syncLetterbox() {
     const installed =
@@ -9,6 +10,9 @@
     // On iOS the screen can keep portrait dimensions in either rotation.
     const shortEdge = Math.min(screen.width, screen.height);
     const longEdge = Math.max(screen.width, screen.height);
+    const root = document.documentElement;
+    const inset = getComputedStyle(root).getPropertyValue('--juno-safe-top').trim();
+    const top = inset.endsWith('px') ? parseFloat(inset) : 0;
     const slack = 1;
     const lostBottom =
       installed &&
@@ -16,8 +20,10 @@
       width > 0 &&
       height > width &&
       Math.abs(width - shortEdge) <= slack &&
-      height < longEdge - slack;
-    document.documentElement.toggleAttribute('data-juno-letterboxed', lostBottom);
+      height < longEdge - slack &&
+      top > 0 &&
+      Math.abs(longEdge - height - top) <= slack;
+    root.toggleAttribute('data-juno-letterboxed', lostBottom);
   }
 
   syncLetterbox();
