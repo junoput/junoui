@@ -199,6 +199,13 @@ test('the starter contains local assets, permissions and the shipping viewport c
     for (const name of [
       'index.html',
       'blank.html',
+      'guide.html',
+      'guide.css',
+      'settings/index.html',
+      'settings/layout.css',
+      'settings/theme.css',
+      'settings/form.js',
+      'settings/app.js',
       'photos/index.html',
       'photos/system.html',
       'photos/library.html',

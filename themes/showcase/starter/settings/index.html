@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" data-juno-style="ink" data-juno-palette="mono" data-juno-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Album settings · junoui</title>
+  <link rel="stylesheet" href="../../../dist/css/juno-scaffold.css">
+  <link rel="stylesheet" href="./layout.css">
+  <link rel="stylesheet" data-theme href="../../../dist/css/juno-fonts.css">
+  <link rel="stylesheet" data-theme href="../../../dist/css/juno.css">
+  <link rel="stylesheet" data-theme href="./theme.css">
+  <script defer src="../../../dist/icons/inline-classic.js"></script>
+  <script defer src="../../../dist/js/viewport.js"></script>
+  <script defer src="../theme.js"></script>
+  <script defer src="./form.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body class="juno-frame juno-frame--screen juno-frame--side-rail" data-juno-viewport>
+  <header class="juno-frame__header">
+    <h1><svg class="juno-icon" width="24" height="24" aria-hidden="true"><use href="#juno-i-images"/></svg>Album settings</h1>
+    <label id="theme-control" hidden><span>Style</span>
+      <span class="juno-select">
+        <select class="juno-input" id="theme" aria-label="Style">
+          <option value="bare" data-palette="mono" data-mode="light">Scaffold only</option>
+          <option value="ink" data-palette="mono" data-mode="light" selected>Ink</option>
+          <option value="mist" data-palette="standard" data-mode="light">Mist</option>
+          <option value="graphite" data-palette="mono" data-mode="dark">Graphite</option>
+          <option value="orbit" data-palette="flight" data-mode="dark">Orbit</option>
+        </select>
+      </span>
+    </label>
+  </header>
+
+  <main class="juno-frame__main">
+    <div class="editor">
+      <figure aria-label="Album preview">
+        <img id="preview" src="../photos/images/matterhorn.jpg" alt="Matterhorn">
+        <figcaption>
+          <strong id="album-title">Field notes</strong>
+          <span id="count">8 photos</span>
+        </figcaption>
+      </figure>
+      <form id="settings" aria-label="Edit album">
+        <div class="juno-field">
+          <label class="juno-field__label" for="name">Album name</label>
+          <input class="juno-input" id="name" name="album" value="Field notes" required maxlength="48" pattern=".*\S.*" data-error="name-error">
+          <p id="name-error" class="juno-field__error" hidden>Enter an album name.</p>
+        </div>
+        <fieldset>
+          <legend class="juno-field__label">Cover photo</legend>
+          <div class="covers">
+            <label>
+              <input type="radio" name="cover" value="peak" aria-label="Matterhorn" checked>
+              <img src="../photos/images/matterhorn.jpg" alt="">
+            </label>
+            <label>
+              <input type="radio" name="cover" value="sea" aria-label="Ocean waves">
+              <img src="../photos/images/waves.jpg" alt="">
+            </label>
+            <label>
+              <input type="radio" name="cover" value="sky" aria-label="Dusk">
+              <img src="../photos/images/dusk.jpg" alt="">
+            </label>
+          </div>
+        </fieldset>
+        <label class="juno-switch">
+          Show photo count
+          <input class="juno-switch__input" type="checkbox" role="switch" name="count" checked>
+          <span class="juno-switch__track"></span>
+        </label>
+        <noscript>Enable JavaScript to update the preview and save on this device.</noscript>
+      </form>
+    </div>
+  </main>
+
+  <footer class="juno-frame__footer">
+    <div class="commands">
+      <p role="status" aria-atomic="true">Local preview</p>
+      <button type="button" class="juno-btn juno-btn--ghost" id="revert" disabled>Revert</button>
+      <button type="submit" class="juno-btn" form="settings" id="save" disabled>Save</button>
+    </div>
+  </footer>
+
+  <dialog aria-labelledby="confirm-title" aria-describedby="confirm-detail">
+    <h2 id="confirm-title">Discard changes?</h2>
+    <p id="confirm-detail">This restores the last saved album settings.</p>
+    <form method="dialog">
+      <button class="juno-btn" value="cancel" autofocus>Keep editing</button>
+      <button class="juno-btn juno-btn--ghost" value="discard">Discard</button>
+    </form>
+  </dialog>
+</body>
+</html>

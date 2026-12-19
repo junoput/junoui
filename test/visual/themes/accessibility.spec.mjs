@@ -8,6 +8,8 @@ const examples = [
   'landscape',
   'starter/index',
   'starter/blank',
+  'starter/settings/index',
+  'starter/guide',
   'device/fit/index',
   'starter/mobile/index',
   'starter/photos/library',

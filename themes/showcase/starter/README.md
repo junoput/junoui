@@ -1,8 +1,16 @@
 # junoui starter
 
+**[Architecture and roadmap](./guide.html)** · [Album settings](./settings/index.html)
+
 Unzip this folder and open `index.html` in a browser. The demo runs locally.
 Try entering a file name, then changing **Style**. Choose **Scaffold only**
 to see native controls. Your inputs, artwork and download still work.
+
+## Try a settings screen
+
+Open [Album settings](./settings/index.html). Pick a cover, change the name and switch styles. **Scaffold only** keeps the native controls and your draft. Save writes this example to local browser storage when available. Revert restores the last successful save. The sample uses [these bundled photos](./photos/CREDITS.md).
+
+Keep `settings/index.html` and `layout.css` for the screen structure. Replace `theme.css` for the appearance. Adapt `form.js` to your interaction conventions and `app.js` to your data. The album is independent of the Photos example.
 
 ## Start with a phone layout
 

@@ -189,10 +189,13 @@ test('every PART or MODIFIER a doc example names exists in the CSS', () => {
   // Check examples against the CSS they actually load. A class in an
   // unrelated bundle cannot hide a missing modifier.
   const themed = definedClasses('themes/src/css');
+  const themedGuides = new Set([
+    join('docs', 'mobile.md'),
+    join('docs', 'ecosystem', 'foundation.md'),
+  ]);
   const missing = classesInExamples()
     .filter(({ file, c }) => {
-      const classes =
-        file === join('docs', 'mobile.md') || file.startsWith('themes') ? themed : defined;
+      const classes = themedGuides.has(file) || file.startsWith('themes') ? themed : defined;
       return /--|__/.test(c) && !classes.has(c);
     })
     .map(({ file, c }) => `${file}: ${c}`);

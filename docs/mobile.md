@@ -77,6 +77,8 @@ Start with `photos/library.html` for a gallery or feed. The page scrolls. The co
 - **Keep actions compact** with `position: sticky` and `inline-size: fit-content`. The scaffold handles positioning and physical insets. Put contrast on the individual controls. The photo grid belongs in your own layout stylesheet.
 - **Open a separate viewer** for pinch, pan and horizontal swiping. The example links only to its bundled images. A direct link to an unknown key opens the usual viewer. Back returns to the same library position, size and style when the browser restores the history entry.
 
+**Browser viewers in the scrolling gallery preview.** Where your build includes `[data-juno-tab-viewer]`, a host rule such as `.app { position: fixed; }` can override it. The selectors have equal specificity in the same cascade layer. Load the scaffold after the fixed rule or lower the host selector to `:where(.app)`. Check the computed position on the viewer. Expect `relative` in a supporting browser tab. In an installed window the app keeps control of positioning.
+
 In the iOS 26.3 test, Safari left a dark strip above the library after returning from a fixed viewer. Put `data-juno-tab-viewer` on the viewer that opens from the library. In browser tabs the scaffold keeps this element in normal flow, sets its height to `100dvh` and clips overflow. Its controls stay anchored to the viewer. In a Home Screen window the attribute has no effect.
 
 ```html

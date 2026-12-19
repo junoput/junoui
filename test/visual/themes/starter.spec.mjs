@@ -124,6 +124,34 @@ async function fromDisk(gallery, context) {
   return { page, failures };
 }
 
+test('downloaded architecture guide keeps a live draft while the editor changes shape', async ({
+  page: gallery,
+  context,
+}, testInfo) => {
+  await gallery.goto('/themes/showcase/starter.html');
+  await gallery.locator('.preview-tools').getByText('Orbit', { exact: true }).click();
+  const url = await extract(gallery, testInfo);
+  const { page, failures } = await fromDisk(gallery, context);
+  await page.setViewportSize({ width: 1366, height: 940 });
+  await page.goto(url('guide.html'));
+  const example = page.frameLocator('iframe');
+  const name = example.getByLabel('Album name');
+  await expect(example.locator('#theme')).toHaveValue('orbit');
+  await name.fill('Harbour');
+  await page.getByText('Landscape', { exact: true }).click();
+  await expect(example.locator('footer')).toHaveCSS('container-name', 'juno-rail');
+  await page.getByText('Appearance', { exact: true }).click();
+  await expect(page.getByText('theme.css + ../theme.js')).toBeVisible();
+  await example.locator('#theme').selectOption('bare');
+  await page.getByText('Portrait', { exact: true }).click();
+  await expect(name).toHaveValue('Harbour');
+  await expect(example.locator('#save')).toBeEnabled();
+  await page.getByRole('link', { name: 'Roadmap' }).click();
+  await expect(page.locator('#roadmap')).toBeInViewport();
+  await expect(page.locator('#roadmap .stage-step')).toHaveCount(6);
+  expect(failures).toEqual([]);
+});
+
 test('downloaded starter works from disk, without network or theme', async ({
   page: gallery,
   context,
@@ -178,7 +206,7 @@ for (const [label, key, mode] of [
       await gallery.locator('.preview-tools').getByText(label, { exact: true }).click();
       const url = await extract(gallery, testInfo);
       const { page, failures } = await fromDisk(gallery, context);
-      for (const name of ['blank.html', 'index.html']) {
+      for (const name of ['blank.html', 'settings/index.html', 'index.html']) {
         await page.goto(url(name));
         await expect(page.locator('html')).toHaveAttribute('data-juno-style', key);
         await expect(page.locator('html')).toHaveAttribute('data-juno-mode', mode);

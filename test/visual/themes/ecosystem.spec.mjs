@@ -1,0 +1,210 @@
+import { test, expect } from '@playwright/test';
+
+const settings = '/themes/showcase/starter/settings/';
+const styles = ['ink', 'mist', 'graphite', 'orbit', 'bare'];
+
+test.use({
+  viewport: { width: 320, height: 568 },
+  hasTouch: true,
+  reducedMotion: 'reduce',
+});
+
+test('compact, RTL and enlarged layouts keep the controls reachable without page drift', async ({
+  page,
+}) => {
+  await page.goto(settings);
+  await page.evaluate(() => document.fonts.ready);
+  const commands = page.locator('.commands');
+  const save = page.locator('#save');
+  const revert = page.locator('#revert');
+  const first = await save.boundingBox();
+  expect(first.y).toBe((await revert.boundingBox()).y);
+  expect((await commands.boundingBox()).height).toBeLessThan(60);
+  for (const [width, height, sideways] of [
+    [320, 568, false],
+    [812, 375, true],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate((landscape) => {
+      const root = document.documentElement;
+      root.dir = 'rtl';
+      root.style.fontSize = '125%';
+      root.setAttribute('data-juno-text', 'xl');
+      for (const edge of ['left', 'right']) {
+        root.style.setProperty('--juno-safe-' + edge, landscape ? '44px' : '0px');
+      }
+      root.style.setProperty('--juno-safe-bottom', landscape ? '20px' : '34px');
+    }, sideways);
+    for (const style of ['orbit', 'bare']) {
+      await page.locator('#theme').selectOption(style);
+      await page.locator('#name').fill('A very long album name with plenty of words');
+      const before = await save.boundingBox();
+      await page.locator('main').evaluate((el) => (el.scrollTop = el.scrollHeight));
+      const after = await save.boundingBox();
+      expect(after).toEqual(before);
+      const metrics = await page.evaluate(() => ({
+        page: [scrollX, scrollY, document.documentElement.scrollWidth - innerWidth],
+        overflow: ['header', 'main', 'footer'].map((tag) => {
+          const el = document.querySelector(tag);
+          return el.scrollWidth - el.clientWidth;
+        }),
+      }));
+      expect(metrics).toEqual({ page: [0, 0, 0], overflow: [0, 0, 0] });
+      for (const selector of [
+        '#theme',
+        '#name',
+        '.covers label',
+        '.juno-switch',
+        '#revert',
+        '#save',
+      ]) {
+        for (const target of await page.locator(selector).all()) {
+          await target.scrollIntoViewIfNeeded();
+          const rect = await target.boundingBox();
+          expect(rect.width, selector).toBeGreaterThanOrEqual(44);
+          expect(rect.height, selector).toBeGreaterThanOrEqual(44);
+          expect(rect.x, selector).toBeGreaterThanOrEqual(sideways ? 44 : 0);
+          expect(rect.x + rect.width, selector).toBeLessThanOrEqual(
+            width - (sideways ? 44 : 0) + 0.5,
+          );
+          await expect(target).toBeInViewport({ ratio: 0.95 });
+        }
+      }
+    }
+  }
+});
+
+test('the same draft and tab sequence survive styling, rotation and a return from the dialog', async ({
+  page,
+  browserName,
+}) => {
+  await page.goto(settings);
+  const name = page.getByLabel('Album name');
+  const picker = page.locator('#theme');
+  await name.fill('Tide study');
+  await page.locator('.covers label').nth(1).click();
+  await page.locator('.juno-switch').click();
+  await name.evaluate((input) => (window.editing = input));
+  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  const rail = () => page.locator('footer').evaluate((el) => getComputedStyle(el).containerName);
+  const tabs = async () => {
+    await picker.focus();
+    const names = [];
+    for (let i = 0; i < 5; i++) {
+      await page.keyboard.press(tab);
+      names.push(
+        await page.evaluate(() => document.activeElement.id || document.activeElement.name),
+      );
+    }
+    return names;
+  };
+  const trail = await tabs();
+  expect(trail).toEqual(['name', 'cover', 'count', 'revert', 'save']);
+  for (const style of styles) {
+    await picker.selectOption(style);
+    await expect(name).toHaveValue('Tide study');
+    expect(await name.evaluate((el) => window.editing === el)).toBe(true);
+    await expect(page.getByRole('radio', { name: 'Ocean waves' })).toBeChecked();
+    await expect(page.getByRole('switch')).not.toBeChecked();
+    await expect(page.locator('#count')).toBeHidden();
+    await expect(page.locator('#preview')).toHaveAttribute('src', /waves\.jpg$/);
+    expect(await tabs()).toEqual(trail);
+    await page.setViewportSize({ width: 812, height: 375 });
+    await expect.poll(rail).toBe('juno-rail');
+    await expect(page.locator('#save')).toBeFocused();
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect.poll(rail).not.toBe('juno-rail');
+    await page.getByRole('button', { name: 'Revert' }).click();
+    await expect(page.getByRole('button', { name: 'Keep editing' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toBeHidden();
+    await expect(page.locator('#revert')).toBeFocused();
+  }
+
+  await page.locator('#save').click();
+  await expect(page.getByRole('status')).toHaveText('Saved on this device');
+  await page.reload();
+  await expect(name).toHaveValue('Tide study');
+  await expect(page.getByRole('switch')).not.toBeChecked();
+  await name.fill('Discard me');
+  await page.locator('#revert').click();
+  await page.getByRole('button', { name: 'Discard', exact: true }).click();
+  await expect(name).toHaveValue('Tide study');
+  await expect(page.locator('#revert')).toBeFocused();
+  await expect(page.locator('#save')).toBeDisabled();
+});
+
+test('validation, unavailable storage and retry keep the draft in every theme', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const store = Storage.prototype.setItem;
+    let fail = true;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'junoui.demo.album.v1') {
+        fail = !fail;
+        if (!fail) throw new Error('Storage unavailable');
+      }
+      return store.call(this, key, value);
+    };
+  });
+  await page.goto(settings);
+  const name = page.getByLabel('Album name');
+  const status = page.getByRole('status');
+  for (const style of styles) {
+    await page.locator('#theme').selectOption(style);
+    await name.fill('  ');
+    await page.locator('#save').click();
+    await expect(name).toBeFocused();
+    await expect(name).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#name-error')).toBeVisible();
+    await name.fill('Photo ' + style);
+    await expect(page.locator('#name-error')).toBeHidden();
+    await name.press('Enter');
+    await expect(status).toHaveText('Save failed. Try again.');
+    await expect(name).toHaveValue('Photo ' + style);
+    await page.locator('#save').click();
+    await expect(status).toHaveText('Saved on this device');
+  }
+});
+
+test('an in-flight save is unique and a newer edit stays dirty', async ({ page }) => {
+  await page.route('**/settings/app.js', async (route) => {
+    // Substitute a slow app adapter, leaving the interaction example intact.
+    await route.fulfill({
+      contentType: 'text/javascript',
+      body: `const field = document.querySelector('#name');
+      window.requests = [];
+      bindSettingsForm(document.querySelector('#settings'), {
+        read: () => ({ album: field.value }),
+        restore: (values) => { field.value = values.album },
+        preview() {},
+        save: (values) => new Promise(resolve => {
+          window.requests.push(values.album);
+          window.finish = resolve;
+        })
+      });`,
+    });
+  });
+  await page.goto(settings);
+  const name = page.locator('#name');
+  await name.fill('First');
+  await name.press('Enter');
+  const save = page.getByRole('button', { name: 'Save' });
+  await expect(save).toHaveAttribute('aria-busy', 'true');
+  await expect(page.getByRole('status')).toHaveText('Saving…');
+  await name.fill('Second');
+  await name.press('Enter');
+  await page.evaluate(() => {
+    document.getElementById('settings').requestSubmit();
+    window.finish();
+  });
+  expect(await page.evaluate(() => window.requests)).toEqual(['First']);
+  await expect(save).toHaveAttribute('aria-busy', 'false');
+  await expect(save).toBeEnabled();
+  await expect(name).toHaveValue('Second');
+  await expect(page.getByRole('status')).toHaveText('Unsaved changes');
+  await page.locator('#revert').click();
+  await page.getByRole('button', { name: 'Discard', exact: true }).click();
+  await expect(name).toHaveValue('First');
+});

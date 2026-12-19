@@ -9,7 +9,7 @@ export default defineConfig({
   testDir: './test/visual',
   testMatch: [
     '**/letterbox.spec.mjs',
-    '**/themes/{accessibility,feed,gallery,installed,landscape,mobile-frame,mobile-input,photos,scaffold,starter,status-inset,visual-viewport}.spec.mjs',
+    '**/themes/{accessibility,ecosystem,feed,gallery,installed,landscape,mobile-frame,mobile-input,photos,scaffold,starter,status-inset,visual-viewport}.spec.mjs',
   ],
   workers: 1,
   timeout: 60_000,
