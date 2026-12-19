@@ -51,8 +51,16 @@ function bindSettingsForm(form, { read, restore, preview, save }) {
       if (invalid.dataset.error) {
         showError(invalid, true);
         invalid.focus();
-        // Enter can submit without a focus change. Include the new message.
-        invalid.dispatchEvent(new Event('juno-reveal', { bubbles: true }));
+        // Let WebKit finish its focus scroll before measuring the new message.
+        // Enter can also submit a field that already has focus.
+        requestAnimationFrame(() => {
+          if (
+            document.activeElement === invalid &&
+            invalid.getAttribute('aria-invalid') === 'true'
+          ) {
+            invalid.dispatchEvent(new Event('juno-reveal', { bubbles: true }));
+          }
+        });
       } else form.reportValidity();
       return;
     }

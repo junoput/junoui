@@ -92,6 +92,8 @@ The user also visually confirmed both landscape directions in Safari. This sessi
 
 The browser tests use a synthetic 320 × 568 layout with a visible window from y = 35 to 315. In the fixed-shell example the ungrouped input ended at 315 and its error ended at 359. In Album settings the header and actions narrowed the usable pane to y = 96–254. The original short message ended near 282. Checking that an input has focus or that its error exists in the DOM misses both failures.
 
+**Enter from the previous field.** A photo client reported a 3px WebKit document scroll after focus moved to the next invalid field, even with `preventScroll: true`. The scroll interrupted the pending adjustment. Replaying that movement in WebKit and Chromium left the message bottom at 351.88px. Keeping `focus()` synchronous and sending `juno-reveal` on the next animation frame moved the message up 37px to 314.88px. Keep the scroll guard active so later manual scrolling wins.
+
 Replay the cases in `mobile-input.spec.mjs` and `ecosystem.spec.mjs`. Measure the input and error against the intersection of their pane and the visible window. Include the last field, an already focused field, a message too tall to fit and a manual scroll. For a [document form](../mobile.md#keep-an-error-with-its-field), check that temporary scroll room disappears on dismissal. These are WebKit and Chromium simulations. Repeat on a phone before drawing conclusions about the native keyboard.
 
 ## Reproduce and extend

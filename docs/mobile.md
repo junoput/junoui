@@ -104,12 +104,16 @@ In the iPhone preview, use the automatic screen helper or enable `revealFocus: t
 </div>
 ```
 
-After a failed submission, render the message, focus the field and request a single adjustment. Enter can submit a field that already has focus. In a framework, run this after the DOM update.
+After a failed submission, render the error and **focus the field immediately**. Send the reveal request on the next animation frame. This lets WebKit finish a small scroll caused by moving focus from another field. It also covers Enter when the invalid field already has focus. In a framework, start this sequence once the error is in the DOM.
 
 ```js
 const field = document.getElementById('album');
 field.focus();
-field.dispatchEvent(new Event('juno-reveal', { bubbles: true }));
+requestAnimationFrame(() => {
+  if (document.activeElement === field && field.getAttribute('aria-invalid') === 'true') {
+    field.dispatchEvent(new Event('juno-reveal', { bubbles: true }));
+  }
+});
 ```
 
 A manual scroll takes priority over a queued adjustment. A viewport pan alone never starts another one. Keep this event out of scroll handlers and ordinary keystrokes.

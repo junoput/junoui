@@ -42,7 +42,7 @@ While saving, accept further edits but ignore repeat submissions. On success, on
 
 ### Inline validation
 
-Keep focus on the invalid field and show the correction beside it. The settings example groups the input and message with `data-juno-reveal`. After rendering the error, it focuses the field and dispatches a bubbling `juno-reveal` event. This also covers Enter when the field already has focus. If the message is taller than the pane, keep the field visible and let the user scroll. See [keyboard layout and document scrolling](../mobile.md#keep-an-error-with-its-field).
+Group the input and message with `data-juno-reveal`. Render the error and focus the invalid field synchronously. On the next animation frame, dispatch a bubbling `juno-reveal` event if the same field is still focused and invalid. This lets a browser finish its focus scroll and covers Enter on an already focused field. If the message is taller than the pane, keep the field visible and let the user scroll. See [keyboard layout and document scrolling](../mobile.md#keep-an-error-with-its-field).
 
 ### Revealing a connection secret
 

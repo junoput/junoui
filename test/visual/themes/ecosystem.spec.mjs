@@ -248,6 +248,89 @@ test('keyboard validation keeps the field and message inside the settings pane',
   }
 });
 
+test('Enter focuses the next invalid field before a native document scroll settles', async ({
+  page,
+}) => {
+  // Use the real starter handler in a normal-flow form with two text fields.
+  await page.goto('/dist/js/visual-viewport.js');
+  await page.setContent(`<!doctype html><html lang="en"><head>
+    <style>
+      body { margin:0; min-height:1000px }
+      input { display:block; box-sizing:border-box; font-size:16px; height:44px; margin:0 }
+      form { padding-top:60px }
+      #album { margin-top:182.578125px }
+      #issue { padding-top:5px; line-height:19.3px }
+    </style></head><body>
+    <form>
+      <input id="collection" aria-label="Collection">
+      <div data-juno-reveal="document">
+        <input id="album" aria-label="Album name" data-error="issue" required>
+        <div id="issue" hidden>Enter an album name.</div>
+      </div>
+      <button id="save" type="submit">Save</button>
+      <button id="revert" type="button">Revert</button>
+      <p role="status"></p>
+    </form><dialog></dialog></body></html>`);
+  await page.addScriptTag({ url: settings + 'form.js' });
+  await page.evaluate(async () => {
+    const viewport = Object.assign(new EventTarget(), { height: 280, offsetTop: 35, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: viewport, configurable: true });
+    const { bindViewport } = await import('/dist/js/visual-viewport.js');
+    window.release = bindViewport(document.documentElement, { revealFocus: true });
+    const form = document.querySelector('form');
+    const field = document.getElementById('album');
+    bindSettingsForm(form, {
+      read: () => ({ collection: form.elements.collection.value, album: field.value }),
+      preview() {},
+    });
+    window.signals = [];
+    form.addEventListener('juno-reveal', (event) => window.signals.push(event.target.id));
+    form.addEventListener(
+      'submit',
+      () => {
+        window.immediate = document.activeElement.id;
+        // Replay the 3px focus scroll reported in WebKit between measurement
+        // and reveal. The input and its error should then move up another 37px.
+        requestAnimationFrame(() => window.scrollBy({ top: 3, behavior: 'instant' }));
+      },
+      { once: true },
+    );
+  });
+  const collection = page.getByLabel('Collection');
+  await collection.fill('Field notes');
+  await collection.press('Enter');
+  await page.evaluate(async () => {
+    for (let i = 0; i < 4; i++) await new Promise(requestAnimationFrame);
+  });
+  expect(await page.evaluate(() => window.immediate)).toBe('album');
+  await expect(page.getByLabel('Album name')).toBeFocused();
+  await expect(page.getByLabel('Album name')).toHaveAttribute('aria-describedby', 'issue');
+  const message = await page.locator('#issue').boundingBox();
+  expect(message.y + message.height).toBeLessThanOrEqual(315);
+  expect(message.y + message.height).toBeCloseTo(314.875, 1);
+  expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 40]);
+  await page.evaluate(async () => {
+    scrollTo(0, 0);
+    visualViewport.dispatchEvent(new Event('scroll'));
+    for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+  });
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  // An edit or a new focus before the next frame retires the previous request.
+  await page.evaluate(async () => {
+    const field = document.getElementById('album');
+    field.form.requestSubmit();
+    field.value = 'New name';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    await new Promise(requestAnimationFrame);
+    field.value = '';
+    field.form.requestSubmit();
+    document.getElementById('collection').focus();
+    await new Promise(requestAnimationFrame);
+    window.release();
+  });
+  expect(await page.evaluate(() => window.signals)).toEqual(['album']);
+});
+
 test('an in-flight save is unique and a newer edit stays dirty', async ({ page }) => {
   await page.route('**/settings/app.js', async (route) => {
     // Substitute a slow app adapter, leaving the interaction example intact.
