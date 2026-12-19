@@ -88,7 +88,45 @@ const release = bindViewport(document.documentElement, {
 });
 ```
 
-Both options work independently. Give the form pane `overflow-y: auto` and room to shrink. The helper scrolls only panes inside the bound root. A manual scroll or an offset change alone leaves the field where you put it. The optional attribute marks the root when an editable field has focus and the visible window shrinks at normal scale. Treat this as a layout hint, since browsers do not identify every keyboard.
+Both options work independently. Give the form pane `overflow-y: auto` and room to shrink. The default scroll target is a pane inside the bound root. If a field is clipped by a fraction of a pixel, the scroll correction rounds up in the direction of travel. The measured viewport remains precise. A manual scroll or an offset change alone leaves the field where you put it. The optional attribute marks the root when an editable field has focus and the visible window shrinks at normal scale. Treat this as a layout hint, since browsers do not identify every keyboard.
+
+If the height is zero or negative, or either measurement is nonfinite, `bindViewport` keeps the last valid CSS values. It removes keyboard attributes it added and cancels any pending scroll. A valid reading can reveal the focused field again, even at the same height.
+
+### Keep an error with its field
+
+In the iPhone preview, use the automatic screen helper or enable `revealFocus: true` on an existing shell. Wrap **one field and its inline message** in a box with `data-juno-reveal`. The helper includes the whole box if it fits. When it is too tall, the field takes priority. Keep the association in HTML so assistive technology can read the error.
+
+```html
+<label for="album">Album name</label>
+<div data-juno-reveal>
+  <input id="album" required aria-invalid="true" aria-describedby="album-error" />
+  <p id="album-error">Enter an album name.</p>
+</div>
+```
+
+After a failed submission, render the message, focus the field and request a single adjustment. Enter can submit a field that already has focus. In a framework, run this after the DOM update.
+
+```js
+const field = document.getElementById('album');
+field.focus();
+field.dispatchEvent(new Event('juno-reveal', { bubbles: true }));
+```
+
+A manual scroll takes priority over a queued adjustment. A viewport pan alone never starts another one. Keep this event out of scroll handlers and ordinary keystrokes.
+
+**Scrolling page.** For a normal-flow `<form>`, change the wrapper to `data-juno-reveal="document"` and bind `document.documentElement` with `revealFocus: true`. This is the only mode that can scroll the document. Use the plain attribute for an inner pane. Fixed, sticky and absolutely positioned ancestors, dialogs, popovers and nested scroll regions block document scrolling. Mark a custom portal host with `data-juno-portal` if the DOM otherwise looks like a normal page.
+
+If the last field sits at the end of the page, allow room to scroll it above the keyboard. This example uses `keyboardAttribute: 'data-juno-keyboard'` and a normal-flow `.settings-page` around the form. Omit it if the app already reserves the space.
+
+```css
+html[data-juno-keyboard] .settings-page::after {
+  content: '';
+  display: block;
+  block-size: max(0px, 100dvh - var(--juno-viewport-height) - var(--juno-viewport-offset));
+}
+```
+
+### Photo tile actions
 
 For a small button in a photo tile, use `data-juno-hit-corner="top-end"` or `"bottom-start"`. All four combinations of top or bottom with logical start or end work in either text direction. On touchscreens the scaffold uses the button’s `::before` to extend its target to 44 × 44 CSS pixels inside the tile. Set `--juno-hit-inset: 3px` if the button’s padding edge sits 3px from both edges. Keep the button’s overflow visible, clip the tile, and leave room for adjacent targets.
 

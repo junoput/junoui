@@ -1,5 +1,10 @@
 export interface ViewportOptions {
-  /** Reveal clipped editing fields only on focus or keyboard height changes. */
+  /**
+   * Reveal clipped fields on focus, a keyboard height change or recovery.
+   * Wrap the field and message in [data-juno-reveal] to include both when they fit.
+   * Use data-juno-reveal="document" only for normal-flow forms on a scrolling page.
+   * Dispatch a bubbling 'juno-reveal' on the focused field after inline validation.
+   */
   revealFocus?: boolean;
   /** Optional CSS hook on the bound root, e.g. 'data-juno-keyboard'. */
   keyboardAttribute?: `data-${string}`;

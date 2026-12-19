@@ -168,6 +168,86 @@ test('validation, unavailable storage and retry keep the draft in every theme', 
   }
 });
 
+test('keyboard validation keeps the field and message inside the settings pane', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const view = Object.assign(new EventTarget(), { height: 568, offsetTop: 0, scale: 1 });
+    Object.defineProperty(window, 'visualViewport', { value: view, configurable: true });
+  });
+  const settle = () =>
+    page.evaluate(async () => {
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame);
+    });
+  for (const [style, last, open, lines] of [
+    ['ink', false, false, 1],
+    ['orbit', true, false, 3],
+    ['bare', true, true, 2],
+    ['mist', false, true, 30],
+  ]) {
+    await page.goto(settings);
+    await page.locator('#theme').selectOption(style);
+    await page.evaluate(() => document.fonts.ready);
+    const field = page.locator('#name');
+    const pane = page.locator('main');
+    await field.evaluate(
+      (input, { last, lines }) => {
+        if (last) input.form.append(input.closest('.juno-field'));
+        const message = document.getElementById(input.dataset.error);
+        if (lines > 1) message.textContent = 'Choose a different album name. '.repeat(lines);
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.focus({ preventScroll: true });
+      },
+      { last, lines },
+    );
+    const submit = () => field.evaluate((el) => el.form.requestSubmit());
+    if (!open) await submit();
+    await page.evaluate(() => {
+      Object.assign(visualViewport, { height: 280, offsetTop: 35 });
+      visualViewport.dispatchEvent(new Event('resize'));
+    });
+    await settle();
+    if (open) {
+      // The field is already focused. A validation failure fires no new focusin.
+      await submit();
+      await settle();
+    }
+    const bounds = await pane.boundingBox();
+    const box = await field.boundingBox();
+    const message = await page.locator('#name-error').boundingBox();
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute('aria-describedby', 'name-error');
+    expect(bounds.y).toBeGreaterThanOrEqual(35);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(315);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.y, style).toBeGreaterThanOrEqual(bounds.y);
+    expect(box.y + box.height, style).toBeLessThanOrEqual(bounds.y + bounds.height);
+    if (lines < 30) {
+      expect(message.y, style).toBeGreaterThanOrEqual(box.y + box.height);
+      expect(message.y + message.height, style).toBeLessThanOrEqual(bounds.y + bounds.height);
+    } else {
+      expect(message.height).toBeGreaterThan(bounds.height);
+    }
+    // Reading another line must survive both viewport panning and the delayed
+    // WebKit geometry check. The form remains editable after a manual scroll.
+    await pane.evaluate((el) => {
+      el.scrollTop = 0;
+      visualViewport.offsetTop = 40;
+      visualViewport.dispatchEvent(new Event('scroll'));
+    });
+    await settle();
+    if (style === 'ink') await page.waitForTimeout(450);
+    expect(await pane.evaluate((el) => el.scrollTop)).toBe(0);
+    expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
+    await submit();
+    await settle();
+    expect(await pane.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+    await field.fill('New title');
+    await expect(page.locator('#name-error')).toBeHidden();
+  }
+});
+
 test('an in-flight save is unique and a newer edit stays dirty', async ({ page }) => {
   await page.route('**/settings/app.js', async (route) => {
     // Substitute a slow app adapter, leaving the interaction example intact.

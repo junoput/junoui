@@ -48,9 +48,9 @@ header h1 svg, #theme-control { flex: none; }
 }
 figcaption { padding-block-start: .875rem; }
 #count { flex: none; }
-#settings, #settings .juno-field { display: grid; }
+#settings, #settings .juno-field, #settings [data-juno-reveal] { display: grid; }
 #settings { gap: 1.25rem; }
-#settings .juno-field { gap: .5rem; }
+#settings .juno-field, #settings [data-juno-reveal] { gap: .5rem; }
 #settings fieldset { padding: 0; }
 legend { margin-block-end: .625rem; }
 .covers {
