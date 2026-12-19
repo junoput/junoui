@@ -141,6 +141,22 @@ test('the temporary phone preview is limited to the explicit demo files under on
   }
 });
 
+test('Clock test isolates the system status bar on a static page', () => {
+  const prefix = '/junoui-test/';
+  const dir = 'showcase/device/clock/';
+  const file = deviceFile(prefix + dir, prefix);
+  assert.equal(file, dir + 'index.html');
+  assert.equal(deviceFile(prefix + dir + 'manifest.webmanifest', prefix), undefined);
+  const html = readFileSync('themes/' + file, 'utf8');
+  assert.match(html, /<h1>Clock test<\/h1>/);
+  assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);
+  assert.match(html, /name="viewport" content="[^"]*viewport-fit=cover/);
+  assert.doesNotMatch(
+    html,
+    /apple-mobile-web-app-status-bar-style|<(?:script|link)\b|@import|url\(/i,
+  );
+});
+
 for (const [entry, translucent] of apps) {
   test(entry + ' has an installable launch path, safe controls and the intended status bar', () => {
     const prefix = '/junoui-test/';

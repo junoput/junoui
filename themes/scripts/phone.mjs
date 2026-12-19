@@ -19,6 +19,7 @@ const types = {
 const icons = 'apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest index.html';
 const files = new Set();
 for (const [dir, names] of [
+  ['showcase/device/clock', 'index.html'],
   ['showcase/device/fit', icons + ' fit.css fit.js'],
   ['showcase/starter', 'offline.js rail.js'],
   [
@@ -83,6 +84,7 @@ export async function servePhone(address, port) {
     console.log('Photos · edge   ' + base + 'starter/photos/');
     console.log('Photos · system ' + base + 'starter/photos/system.html');
     console.log('Flight log      ' + base + 'starter/mobile/');
+    console.log('Clock test      ' + base + 'device/clock/');
   });
   return server;
 }

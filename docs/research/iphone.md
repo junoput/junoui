@@ -210,7 +210,24 @@ On 19 December, the photo app team ran XCUITest with `0.11.0-internal.11` on a f
 
 **Rotation.** In both 874 × 402 landscape orientations the rail stayed 20px from the charging-port edge. On the final return to portrait the clock and signal icons disappeared. They were still missing after 30 seconds. The system continued to reserve 62px outside the web view and the controls stayed in place.
 
-**Open hardware check.** Launch a fresh Home Screen icon on a physical iPhone and check the clock and signal icons. Repeat the sign-in steps, dismiss the keyboard, then turn left, right and back to portrait. Check the icons immediately and again after 30 seconds. Record the page bounds separately. Keep the existing spacing and blur settings while investigating. See `installedSignIn` in [the measurements](./iphone.json).
+### Plain page control for missing status icons
+
+**The same icons disappeared on a plain page.** On 19 December, the team repeated the turns on the iOS 26.3 iPhone 17 Pro simulator with a fresh **Clock test** icon. This white page uses `viewport-fit=cover` and `apple-mobile-web-app-capable=yes`. It has no JavaScript, manifest, JunoUI or photo app code. The cause remains open. Keep the existing app spacing and blur settings.
+
+| Check                                                          | Clock, Wi-Fi and battery |
+| -------------------------------------------------------------- | ------------------------ |
+| Fresh process, page text visible                               | Visible                  |
+| Back in portrait after left and right turns, 6s and 32s checks | Missing                  |
+| Home, then tap the same icon                                   | Still missing            |
+| Start a fresh process                                          | Visible again            |
+
+XCUITest located the 402 × 812 web view at y = 62. Compared with launch, the 3× screenshots at both checks and after reopening differed by 5,902 pixels, all above the page. **Every pixel inside the web view matched.** See `plainStatusControl` and `installedSignIn` in [the measurements](./iphone.json).
+
+**Open hardware check.** Run both tests on the same physical iPhone and record the model and iOS version.
+
+1. From a checkout, [start the phone preview](../mobile.md#5-test-the-actual-icon). Open **Clock test** in Safari. Add a fresh Home Screen icon with **Open as Web App** enabled. Launch it and wait for the heading.
+2. Check the status icons. Turn left, then right, then upright. Check again after 6 and 32 seconds. Record icon visibility separately from the page bounds.
+3. Compare going Home and tapping the icon with closing the app in the app switcher and launching it again. Repeat with the photo app after the sign-in steps and keyboard dismissal.
 
 ### Inline errors above the keyboard
 
