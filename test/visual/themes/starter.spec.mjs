@@ -95,16 +95,62 @@ async function extract(page, testInfo) {
 // the extracted project in a fresh offline page.
 async function fromDisk(gallery, context) {
   await gallery.close();
-  await context.setOffline(true);
+  const webkit = context.browser().browserType().name() === 'webkit';
+  // Playwright's offline emulation in WebKit also rejects file: navigation.
+  // Block HTTP(S) explicitly there. Any network request still fails the test.
+  if (webkit) await context.route(/^https?:/, (route) => route.abort('internetdisconnected'));
+  else await context.setOffline(true);
   const page = await context.newPage();
   const failures = [];
   page.on('pageerror', (error) => failures.push(error.message));
-  page.on('requestfailed', (request) => failures.push(request.url()));
+  page.on('requestfailed', (request) => {
+    // WebKit disallows installation manifests from a file: origin. Check
+    // these separately over HTTP, where an install is actually possible.
+    if (
+      webkit &&
+      /^file:.*\.webmanifest$/.test(request.url()) &&
+      request.failure()?.errorText.includes('Origin null is not allowed')
+    ) {
+      test
+        .info()
+        .annotations.push({ type: 'local manifest', description: request.failure().errorText });
+      return;
+    }
+    failures.push(request.url() + ' ' + request.failure()?.errorText);
+  });
   page.on('request', (request) => {
     if (/^https?:/.test(request.url())) failures.push(request.url());
   });
   return { page, failures };
 }
+
+test('downloaded architecture guide keeps a live draft while the editor changes shape', async ({
+  page: gallery,
+  context,
+}, testInfo) => {
+  await gallery.goto('/themes/showcase/starter.html');
+  await gallery.locator('.preview-tools').getByText('Orbit', { exact: true }).click();
+  const url = await extract(gallery, testInfo);
+  const { page, failures } = await fromDisk(gallery, context);
+  await page.setViewportSize({ width: 1366, height: 940 });
+  await page.goto(url('guide.html'));
+  const example = page.frameLocator('iframe');
+  const name = example.getByLabel('Album name');
+  await expect(example.locator('#theme')).toHaveValue('orbit');
+  await name.fill('Harbour');
+  await page.getByText('Landscape', { exact: true }).click();
+  await expect(example.locator('footer')).toHaveCSS('container-name', 'juno-rail');
+  await page.getByText('Appearance', { exact: true }).click();
+  await expect(page.getByText('theme.css + ../theme.js')).toBeVisible();
+  await example.locator('#theme').selectOption('bare');
+  await page.getByText('Portrait', { exact: true }).click();
+  await expect(name).toHaveValue('Harbour');
+  await expect(example.locator('#save')).toBeEnabled();
+  await page.getByRole('link', { name: 'Roadmap' }).click();
+  await expect(page.locator('#roadmap')).toBeInViewport();
+  await expect(page.locator('#roadmap .stage-step')).toHaveCount(6);
+  expect(failures).toEqual([]);
+});
 
 test('downloaded starter works from disk, without network or theme', async ({
   page: gallery,
@@ -153,29 +199,33 @@ for (const [label, key, mode] of [
   ['Orbit', 'orbit', 'dark'],
   ['Scaffold only', 'bare', 'light'],
 ]) {
-  test('download keeps preview choice for ' + label, async ({ page, context }, testInfo) => {
-    await page.goto('/themes/showcase/starter.html');
-    await page.locator('.preview-tools').getByText(label, { exact: true }).click();
-    const url = await extract(page, testInfo);
-    await context.setOffline(true);
-    for (const name of ['blank.html', 'index.html']) {
-      await page.goto(url(name));
-      await expect(page.locator('html')).toHaveAttribute('data-juno-style', key);
-      await expect(page.locator('html')).toHaveAttribute('data-juno-mode', mode);
-      await expect
-        .poll(() =>
-          page
-            .locator('link[data-theme]')
-            .last()
-            .evaluate((el) => el.disabled),
-        )
-        .toBe(key === 'bare');
-      await expect(page.locator('main')).toHaveCSS('container-type', 'inline-size');
-    }
-    await expect(page.locator('#theme')).toHaveValue(key);
-    await page.locator('#theme').selectOption('graphite');
-    await expect(page.locator('.juno-btn').first()).toHaveCSS('border-radius', '6px');
-  });
+  test(
+    'download keeps preview choice for ' + label,
+    async ({ page: gallery, context }, testInfo) => {
+      await gallery.goto('/themes/showcase/starter.html');
+      await gallery.locator('.preview-tools').getByText(label, { exact: true }).click();
+      const url = await extract(gallery, testInfo);
+      const { page, failures } = await fromDisk(gallery, context);
+      for (const name of ['blank.html', 'settings/index.html', 'index.html']) {
+        await page.goto(url(name));
+        await expect(page.locator('html')).toHaveAttribute('data-juno-style', key);
+        await expect(page.locator('html')).toHaveAttribute('data-juno-mode', mode);
+        await expect
+          .poll(() =>
+            page
+              .locator('link[data-theme]')
+              .last()
+              .evaluate((el) => el.disabled),
+          )
+          .toBe(key === 'bare');
+        await expect(page.locator('main')).toHaveCSS('container-type', 'inline-size');
+      }
+      await expect(page.locator('#theme')).toHaveValue(key);
+      await page.locator('#theme').selectOption('graphite');
+      await expect(page.locator('.juno-btn').first()).toHaveCSS('border-radius', '6px');
+      expect(failures).toEqual([]);
+    },
+  );
 }
 
 test('the downloaded mobile examples still work directly from disk', async ({

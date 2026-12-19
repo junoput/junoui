@@ -1,5 +1,7 @@
 # Build with junoui
 
+**[Ecosystem guide](./ecosystem/README.md)** · [Architecture and roadmap](./ecosystem/roadmap.md) · [Interaction checklist](./ecosystem/interaction.md)
+
 ## Start with the demo
 
 In [Print studio](https://junoput.github.io/junoui/themes/showcase/starter.html), pick a theme and choose **Download starter**. Unzip the folder and open `index.html` in a browser. The examples work from disk.

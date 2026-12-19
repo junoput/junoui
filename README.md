@@ -27,4 +27,4 @@ Set **Scale** to **4×** in Ink. Mist, Graphite and Orbit update with it.
 
 In [Print studio](https://junoput.github.io/junoui/themes/showcase/starter.html), type a file name and choose **Scaffold only**. The form keeps your input. Pick a theme and click **Download starter**. Unzip it and open `blank.html`. No install needed.
 
-[Setup & npm](./docs/README.md) · [Mobile layouts](./docs/mobile.md) · [Accessibility](./docs/accessibility.md) · [Contributing](https://github.com/junoput/junoui/blob/main/CONTRIBUTING.md) · MIT
+[Setup & npm](./docs/README.md) · [Architecture](./docs/ecosystem/README.md) · [Mobile layouts](./docs/mobile.md) · [Accessibility](./docs/accessibility.md) · [Contributing](https://github.com/junoput/junoui/blob/main/CONTRIBUTING.md) · MIT
