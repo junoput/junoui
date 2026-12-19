@@ -33,7 +33,7 @@ Steps 1 and 2 have a working reference. The gallery, viewer, dashboard and form 
 
 **First consumer check · 19 December 2026.** An existing photo app kept its own theme and installed the private `0.11.0-internal.11` tarball. Its team reported 10 passing checks across WebKit and Chromium. They covered inline errors in a scrolling document and a fixed pane, Enter on a focused field, manual scrolling, invalid viewport recovery, switching credentials and the 11 Pro Search geometry. See [keyboard integration](../mobile.md#keep-an-error-with-its-field) and [device evidence](../research/iphone.md#safari-search-on-the-11-pro).
 
-This tests one part of step 5. Keep the broader app review, physical Home Screen checks and public release open.
+In a separate [Home Screen test on the 17 Pro simulator](../research/iphone.md#sign-in-and-rotation-on-the-17-pro-simulator), both sign-in errors stayed visible and the rail followed both turns. The clock and signal icons disappeared on return to portrait. Repeat the sequence on a physical iPhone before closing this part of step 5. The broader app review and public release remain open.
 
 ## Implementation checklist
 

@@ -422,6 +422,36 @@
       "hit": true
     }
   ],
+  "installedSignIn": {
+    "date": "2026-12-19",
+    "device": "simulator",
+    "method": "XCUITest",
+    "context": "Photo app with a fresh Home Screen icon",
+    "package": "0.11.0-internal.11",
+    "safariVisible": [402, 714],
+    "statusBar": "system",
+    "visible": [402, 812],
+    "controlTopInPage": 4,
+    "appBlur": false,
+    "keyboard": {
+      "visibleHeight": 436,
+      "steps": [
+        { "action": "Sign in", "focus": "Issuer", "offsetTop": 5, "errorY": [249, 269] },
+        { "action": "Return", "focus": "Client ID", "offsetTop": 94, "errorY": [333, 353] }
+      ],
+      "heightAfterDismissal": 812
+    },
+    "landscape": {
+      "visible": [874, 402],
+      "railAtChargingPort": true,
+      "railGap": { "leftTurn": 20, "rightTurn": 20 }
+    },
+    "returnToPortrait": {
+      "reservedOutsidePage": 62,
+      "controlsInPlace": true,
+      "missingAt30Seconds": ["clock", "signal"]
+    }
+  },
   "statusColorTrial": {
     "device": "simulator",
     "home": true,

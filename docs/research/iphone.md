@@ -1,6 +1,6 @@
 # iPhone screen and gesture tests
 
-**2026-12-18** · [Run the test](../mobile.md#5-test-the-actual-icon) · [Selected measurements](./iphone.json)
+**18–19 December 2026** · [Run the test](../mobile.md#5-test-the-actual-icon) · [Selected measurements](./iphone.json)
 
 Keep these checks with the scaffold. A change to the screen frame, keyboard helper or media viewer should be reviewed alongside the same device cases.
 
@@ -86,7 +86,22 @@ To compare clearance without changing any other styling, open Fit in portrait fr
 
 On December 19, a photo app using the internal.10 preview reported the following on a physical iPhone 11 Pro. In portrait, focusing Search left `innerHeight` at 670px and reduced `visualViewport.height` to 367px. The offset was 0 and the scale was 1. `bindViewport` set the keyboard marker. The 44px field stayed at y = 16. The viewport and dock returned after dismissal.
 
-The user also visually confirmed both landscape directions in Safari. This session supplied no landscape measurements or physical Home Screen check. It leaves the simulator’s intermittent missing clock glyphs after rotation unresolved.
+The user also visually confirmed both landscape directions in Safari. This session supplied no landscape measurements or physical Home Screen check.
+
+### Sign-in and rotation on the 17 Pro simulator
+
+On 19 December, the photo app team ran XCUITest with `0.11.0-internal.11` on a fresh iPhone 17 Pro simulator running iOS 26.3. Safari measured 402 × 714. A new Home Screen icon with the system status bar opened at 402 × 812. The controls started 4px below the top of the page with no app blur.
+
+**Both errors stayed visible.** The form used [immediate focus and a reveal request on the next animation frame](../mobile.md#keep-an-error-with-its-field). Tapping **Sign in** opened the iOS keyboard. Pressing **Return** on that keyboard moved focus to Client ID. Dismissal restored the full 812px of page height.
+
+| Action  | Focus     | Visible height | Visual viewport offset | Error position (y) |
+| ------- | --------- | -------------: | ---------------------: | -----------------: |
+| Sign in | Issuer    |            436 |                      5 |            249–269 |
+| Return  | Client ID |            436 |                     94 |            333–353 |
+
+**Rotation.** In both 874 × 402 landscape orientations the rail stayed 20px from the charging-port edge. On the final return to portrait the clock and signal icons disappeared. They were still missing after 30 seconds. The system continued to reserve 62px outside the web view and the controls stayed in place.
+
+**Open hardware check.** Launch a fresh Home Screen icon on a physical iPhone and check the clock and signal icons. Repeat the sign-in steps, dismiss the keyboard, then turn left, right and back to portrait. Check the icons immediately and again after 30 seconds. Record the page bounds separately. Keep the existing spacing and blur settings while investigating. See `installedSignIn` in [the measurements](./iphone.json).
 
 ### Inline errors above the keyboard
 
