@@ -29,7 +29,11 @@ The estimates assume one engineer familiar with the repo. The two middle tracks 
 
 ### Current scope
 
-Steps 1 and 2 are the first implementation. The other screens already exist as examples. Their review against this shared contract, the external pilot and public release are separate milestones.
+Steps 1 and 2 have a working reference. The gallery, viewer, dashboard and form still need a full review against the shared conventions.
+
+**First consumer check · 19 December 2026.** An existing photo app kept its own theme and installed the private `0.11.0-internal.11` tarball. Its team reported 10 passing checks across WebKit and Chromium. They covered inline errors in a scrolling document and a fixed pane, Enter on a focused field, manual scrolling, invalid viewport recovery, switching credentials and the 11 Pro Search geometry. See [keyboard integration](../mobile.md#keep-an-error-with-its-field) and [device evidence](../research/iphone.md#safari-search-on-the-11-pro).
+
+This tests one part of step 5. Keep the broader app review, physical Home Screen checks and public release open.
 
 ## Implementation checklist
 
