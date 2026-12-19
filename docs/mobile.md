@@ -118,6 +118,8 @@ requestAnimationFrame(() => {
 
 A manual scroll takes priority over a queued adjustment. A viewport pan alone never starts another one. Keep this event out of scroll handlers and ordinary keystrokes.
 
+**Class checks.** `juno-reveal` is an event name. Older `junoui/testing` builds can flag the literal in `new Event('juno-reveal')`. If that happens, limit any temporary exception to this exact name and check that it never appears as a CSS class. Remove the exception once the scanner recognises event calls.
+
 **Scrolling page.** For a normal-flow `<form>`, change the wrapper to `data-juno-reveal="document"` and bind `document.documentElement` with `revealFocus: true`. This is the only mode that can scroll the document. Use the plain attribute for an inner pane. Fixed, sticky and absolutely positioned ancestors, dialogs, popovers and nested scroll regions block document scrolling. Mark a custom portal host with `data-juno-portal` if the DOM otherwise looks like a normal page.
 
 If the last field sits at the end of the page, allow room to scroll it above the keyboard. This example uses `keyboardAttribute: 'data-juno-keyboard'` and a normal-flow `.settings-page` around the form. Omit it if the app already reserves the space.
