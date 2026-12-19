@@ -189,6 +189,16 @@ The sample sets the background on the document and the viewer. The old 16px fixe
 - **Gestures.** On the real phone the Info button stayed at y = 713 with a 44 × 44 target through normal, enlarged and restored samples. The image viewport stayed 375 × 812, page zoom 1 and page offsets zero. In the landscape simulator the rendered image box grew from 874px to 2569px wide and back. The toolbar's lower edge stayed at y = 374. Repeating a tap on a control must never scale the UI.
 - **Limits.** The measurements are settled samples. A system share sheet, dismissal animation or cold launch can report intermediate values. One early Safari blur event reported a 303px gap before the keyboard finished retracting. The helper now waits for the viewport to expand. Keyboard versions, other iPhones, iPad multitasking, other browsers, system display zoom and screen readers need independent checks. The simulator alone cannot certify Dynamic Island hardware.
 
+### Invalid keyboard measurements after rotation
+
+[WebKit report 336381](https://bugs.webkit.org/show_bug.cgi?id=336381#c1) includes a visual viewport height of −33554432 after a Home Screen app returned to portrait. We replayed that reading in Chromium and WebKit with a simulated viewport. This case is separate from the 11 Pro measurements above.
+
+1. Focus the second input with a 280px visible window at y = 35. Dispatch a resize with the negative height and blur the input. The keyboard marker must clear. The standalone binding keeps its last valid CSS rectangle.
+2. Make the offset `NaN` between measuring the viewport and scrolling the field. The previous helper scrolled the test pane by 153px. The pane must stay still.
+3. Restore 280px at y = 35. A focused field can scroll back into view. A blurred field leaves the marker off.
+
+The automatic screen helper releases its keyboard overrides to the CSS layout while readings are invalid. Neither helper can infer a hidden keyboard boundary from plausible but incorrect browser measurements.
+
 ### Check the first frame with reduced motion
 
 A toolbar can use the right safe inset and still appear one frame late. In a separate photo client, changing the top inset from 44px to 62px left the toolbar at 60px of padding in three of seven Chromium trials. The component added 16px, so its new padding should have been 78px. The CSS variable was already 62px when the old box was measured.

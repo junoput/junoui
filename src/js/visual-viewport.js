@@ -3,6 +3,10 @@
 const bindings = new WeakMap();
 const noop = () => {};
 
+function validBounds(height, offsetTop) {
+  return Number.isFinite(height) && height > 0 && Number.isFinite(offsetTop);
+}
+
 // Only scroll an actual pane inside the binding. scrollIntoView() can also
 // move the page, horizontally pan the shell or reposition a sibling portal.
 function revealWithin(root, field, top, bottom) {
@@ -75,6 +79,11 @@ function observe(root, view, viewport) {
     focused = null;
   }
 
+  function clearAssist() {
+    cancelReveal();
+    for (const [name, marker] of markers) clearMarker(name, marker);
+  }
+
   function assist(visible, top) {
     if (!revealers && !markers.size) return;
     const field = root.ownerDocument.activeElement;
@@ -86,14 +95,14 @@ function observe(root, view, viewport) {
         field.matches(
           'textarea:enabled:not([readonly]), input:enabled:not([readonly], [type=button], [type=submit], [type=checkbox], [type=radio], [type=range], [type=file], [type=reset], [type=color], [type=image])',
         ));
+    if (!editing) return clearAssist();
     for (const [name, marker] of markers) {
-      if (!editing) clearMarker(name, marker);
-      else if (!root.hasAttribute(name)) {
+      if (!root.hasAttribute(name)) {
         root.setAttribute(name, '');
         marker.owned = true;
       }
     }
-    if (!editing || !revealers) return cancelReveal();
+    if (!revealers) return;
     // A scroll or a pan is not a new focus request. Never pull a field
     // back into view when someone scrolls the form to read another line.
     if (field === focused && previousHeight === visible) return;
@@ -102,9 +111,12 @@ function observe(root, view, viewport) {
     previousHeight = visible;
     revealFrame = view.requestAnimationFrame(() => {
       revealFrame = null;
+      // A resize can arrive after this callback was queued but before it runs.
+      const { height: current, offsetTop } = viewport;
+      if (!validBounds(current, offsetTop)) return clearAssist();
       if (
         root.ownerDocument.activeElement !== field ||
-        viewport.height !== visible ||
+        current !== visible ||
         !(Math.abs(viewport.scale - 1) < 0.01)
       )
         return;
@@ -119,11 +131,12 @@ function observe(root, view, viewport) {
     if (!(Math.abs(viewport.scale - 1) < 0.01)) {
       height();
       offset();
-      assist();
-      return;
+      return clearAssist();
     }
     const { height: visible, offsetTop } = viewport;
-    if (!Number.isFinite(visible) || visible <= 0 || !Number.isFinite(offsetTop)) return;
+    // Keep the last good CSS rectangle through a bad rotation sample, but
+    // discard keyboard state so the same field can be revealed on recovery.
+    if (!validBounds(visible, offsetTop)) return clearAssist();
     const gap = view.innerHeight - visible;
     const top = Math.max(0, gap >= 0 ? Math.min(gap, offsetTop) : offsetTop);
     height(visible + 'px');

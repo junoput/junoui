@@ -27,6 +27,9 @@
       // retracts. Focus can return to body before the viewport expands.
       if (
         !unzoomed ||
+        !Number.isFinite(viewport.height) ||
+        viewport.height <= 0 ||
+        !Number.isFinite(viewport.offsetTop) ||
         (!editing && !applied) ||
         viewport.height >= document.documentElement.clientHeight - 1
       ) {

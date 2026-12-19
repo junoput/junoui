@@ -172,6 +172,16 @@ test('visual viewport enhancement fits the keyboard, retains focus and releases 
   await resize(367, 60);
   aligned(await geometry(page), { top: 60, bottom: 243 });
   await expect(page.locator('#drift')).toHaveText('0 / 0 px');
+  for (const [height, offset] of [
+    [-33554432, 0],
+    [367, NaN],
+  ]) {
+    await resize(height, offset);
+    expect(await page.locator('body').getAttribute('data-juno-keyboard')).toBeNull();
+    aligned(await geometry(page), { top: 0, bottom: 0 });
+    await resize(367, 60);
+    aligned(await geometry(page), { top: 60, bottom: 243 });
+  }
   await resize(250, 106, 2);
   await expect(page.locator('body')).not.toHaveAttribute('data-juno-keyboard', '');
   aligned(await geometry(page), { top: 0, bottom: 0 });

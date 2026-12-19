@@ -143,3 +143,54 @@ test('teardown restores priority even when rotation returns to the initial heigh
   assert.equal(style.getPropertyValue(h), '812px');
   assert.equal(style.getPropertyPriority(h), 'important');
 });
+
+test('bad measurements clear only owned keyboard flags and rearm the same focus without CSS churn', () => {
+  const { root, vv, view, flush, frames, style } = fixture();
+  const attrs = new Map([['data-host-keyboard', 'manual']]);
+  const events = new EventTarget();
+  const field = { isContentEditable: true };
+  Object.assign(root, {
+    addEventListener: events.addEventListener.bind(events),
+    removeEventListener: events.removeEventListener.bind(events),
+    contains: (node) => node === field,
+    getAttribute: (key) => attrs.get(key) ?? null,
+    hasAttribute: (key) => attrs.has(key),
+    setAttribute: (key, value) => attrs.set(key, value),
+    removeAttribute: (key) => attrs.delete(key),
+  });
+  root.ownerDocument.activeElement = field;
+  view.innerHeight = 568;
+  Object.assign(vv, { height: 280, offsetTop: 35 });
+  const stop = bindViewport(root, { revealFocus: true, keyboardAttribute: 'data-test-keyboard' });
+  const host = bindViewport(root, { keyboardAttribute: 'data-host-keyboard' });
+  flush();
+  flush();
+  for (const [height, offsetTop] of [
+    [-33554432, 0],
+    [0, 35],
+    [NaN, 35],
+    [Infinity, 35],
+    [280, NaN],
+    [280, Infinity],
+    [280, -Infinity],
+  ]) {
+    assert.equal(attrs.get('data-test-keyboard'), '');
+    Object.assign(vv, { height, offsetTop });
+    vv.dispatchEvent(new Event('resize'));
+    assert.deepEqual(flush(), []);
+    assert.equal(attrs.has('data-test-keyboard'), false);
+    assert.equal(attrs.get('data-host-keyboard'), 'manual');
+    assert.equal(frames.size, 0);
+    assert.equal(style.getPropertyValue(h), '280px');
+    assert.equal(style.getPropertyValue(y), '35px');
+    Object.assign(vv, { height: 280, offsetTop: 35 });
+    view.dispatchEvent(new Event('pageshow'));
+    assert.deepEqual(flush(), []);
+    assert.equal(frames.size, 1, 'reveal resumes even at the last valid height');
+    flush();
+  }
+  stop();
+  host();
+  assert.deepEqual([...attrs], [['data-host-keyboard', 'manual']]);
+  assert.equal(frames.size, 0);
+});

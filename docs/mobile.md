@@ -126,6 +126,8 @@ const release = bindViewport(document.documentElement, {
 
 Both options work independently. Give the form pane `overflow-y: auto` and room to shrink. The helper scrolls only panes inside the bound root. If a field is clipped by a fraction of a pixel, the scroll correction rounds up in the direction of travel. The measured viewport remains precise. A manual scroll or an offset change alone leaves the field where you put it. The optional attribute marks the root when an editable field has focus and the visible window shrinks at normal scale. Treat this as a layout hint, since browsers do not identify every keyboard.
 
+If the height is zero or negative, or either measurement is nonfinite, `bindViewport` keeps the last valid CSS values. It removes keyboard attributes it added and cancels any pending scroll. A valid reading can reveal the focused field again, even at the same height.
+
 For a small button in a photo tile, use `data-juno-hit-corner="top-end"` or `"bottom-start"`. All four combinations of top or bottom with logical start or end work in either text direction. On touchscreens the scaffold uses the button’s `::before` to extend its target to 44 × 44 CSS pixels inside the tile. Set `--juno-hit-inset: 3px` if the button’s padding edge sits 3px from both edges. Keep the button’s overflow visible, clip the tile, and leave room for adjacent targets.
 
 ### Floating controls in an existing shell

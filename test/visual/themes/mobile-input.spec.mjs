@@ -23,9 +23,7 @@ async function viewport(page, height, offsetTop, scale = 1) {
   await frame(page);
 }
 
-test('a 280px keyboard window reveals clipped fields in a fixed shell and a portal only on request', async ({
-  page,
-}) => {
+async function keyboardShell(page) {
   await page.goto('/dist/js/visual-viewport.js');
   await page.setContent(`<!doctype html><html lang="en"><head>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -54,6 +52,12 @@ test('a 280px keyboard window reveals clipped fields in a fixed shell and a port
         keyboardAttribute: 'data-app-keyboard',
       });
   });
+}
+
+test('a 280px keyboard window reveals clipped fields in a fixed shell and a portal only on request', async ({
+  page,
+}) => {
+  await keyboardShell(page);
   const root = page.locator('html');
   const pane = page.locator('main');
   const address = page.getByLabel('Address');
@@ -105,6 +109,71 @@ test('a 280px keyboard window reveals clipped fields in a fixed shell and a port
   await expect(page.locator('#app')).toHaveCSS('top', '21px');
   await page.evaluate(() => window.measure());
   await expect(page.locator('#portal')).toHaveCSS('height', '568px');
+});
+
+test('an invalid keyboard height clears the marker through blur and recovers on the same field', async ({
+  page,
+}) => {
+  await keyboardShell(page);
+  const key = page.getByLabel('Key');
+  const root = page.locator('html');
+  await page.evaluate(() => (window.stopAssist = window.enable()));
+  await key.evaluate((field) => field.focus({ preventScroll: true }));
+  await viewport(page, 280, 35);
+  await expect(root).toHaveAttribute('data-app-keyboard', '');
+  expect(await page.locator('main').evaluate((pane) => pane.scrollTop)).toBeGreaterThan(0);
+
+  // A standalone iOS rotation can report this height for multiple frames.
+  await key.evaluate((field) => {
+    window.probe.height = -33554432;
+    window.probe.dispatchEvent(new Event('resize'));
+    field.blur();
+  });
+  await frame(page);
+  expect(await root.getAttribute('data-app-keyboard')).toBeNull();
+  await expect(page.locator('#app')).toHaveCSS('height', '280px');
+  await expect(page.locator('#app')).toHaveCSS('top', '35px');
+  await viewport(page, 280, 35);
+  expect(await root.getAttribute('data-app-keyboard')).toBeNull();
+  await key.evaluate((field) => {
+    field.parentElement.scrollTop = 0;
+    field.focus({ preventScroll: true });
+  });
+  await frame(page);
+  await expect(root).toHaveAttribute('data-app-keyboard', '');
+  const box = await key.boundingBox();
+  expect(box.y + box.height).toBeLessThanOrEqual(315);
+  await expect(key).toBeFocused();
+});
+
+test('invalid offset between measurement and reveal cancels the scroll and allows a fresh reveal', async ({
+  page,
+}) => {
+  await keyboardShell(page);
+  const state = () =>
+    page.evaluate(() => ({
+      marker: document.documentElement.hasAttribute('data-app-keyboard'),
+      scroll: document.querySelector('main').scrollTop,
+    }));
+  await page.evaluate(async () => {
+    window.stopAssist = window.enable();
+    document.querySelector('[name=token]').focus({ preventScroll: true });
+    Object.assign(window.probe, { height: 280, offsetTop: 35 });
+    window.probe.dispatchEvent(new Event('resize'));
+    await new Promise(requestAnimationFrame);
+    // The previous frame already queued a reveal before the next resize.
+    window.probe.offsetTop = NaN;
+    window.probe.dispatchEvent(new Event('scroll'));
+  });
+  await frame(page);
+  expect(await state()).toEqual({ marker: false, scroll: 0 });
+  await viewport(page, 280, 35);
+  const recovered = await state();
+  expect(recovered.marker).toBe(true);
+  expect(recovered.scroll).toBeGreaterThan(0);
+  await expect(page.getByLabel('Key')).toBeFocused();
+  await page.evaluate(() => window.stopAssist());
+  expect((await state()).marker).toBe(false);
 });
 
 test('a fractional keyboard overlap scrolls inward on either edge, with no movement when flush', async ({

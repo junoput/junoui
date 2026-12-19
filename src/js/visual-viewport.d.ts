@@ -1,5 +1,5 @@
 export interface ViewportOptions {
-  /** Reveal clipped editing fields only on focus or keyboard height changes. */
+  /** Reveal clipped fields on focus, a keyboard height change or recovery from invalid bounds. */
   revealFocus?: boolean;
   /** Optional CSS hook on the bound root, e.g. 'data-juno-keyboard'. */
   keyboardAttribute?: `data-${string}`;
