@@ -54,6 +54,144 @@ async function keyboardShell(page) {
   });
 }
 
+test('the 11 Pro Safari search geometry survives focus and keyboard dismissal', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 670 });
+  await keyboardShell(page);
+  await page.evaluate(() => {
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.setAttribute('aria-label', 'Search');
+    search.style.cssText = 'position:absolute;top:16px;appearance:none';
+    document.querySelector('header').append(search);
+    const dock = document.createElement('footer');
+    dock.style.cssText = 'flex:none;height:44px';
+    document.querySelector('#app').append(dock);
+    window.stopAssist = window.enable();
+  });
+  await viewport(page, 670, 0);
+  const search = page.getByLabel('Search');
+  const dock = page.locator('footer');
+  const before = await dock.boundingBox();
+  await search.focus();
+  await viewport(page, 367, 0);
+  await expect(page.locator('html')).toHaveAttribute('data-app-keyboard', '');
+  expect(await search.boundingBox()).toMatchObject({ y: 16, height: 44 });
+  expect(await dock.boundingBox()).toMatchObject({ y: 323, height: 44 });
+  await search.blur();
+  await viewport(page, 670, 0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-app-keyboard', '');
+  expect(await dock.boundingBox()).toEqual(before);
+  expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
+});
+
+test('a marked field shares a pane with a fitting error and yields to manual scrolling', async ({
+  page,
+}) => {
+  await keyboardShell(page);
+  const field = page.getByLabel('Key');
+  const pane = page.locator('main');
+  await field.evaluate((el) => {
+    const group = document.createElement('div');
+    group.style.display = 'grid';
+    group.innerHTML = '<div id="error" style="height:24px">Try another key.</div>';
+    el.before(group);
+    group.prepend(el);
+    el.setAttribute('aria-invalid', 'true');
+    el.setAttribute('aria-describedby', 'error');
+    window.stopAssist = window.enable();
+    el.focus({ preventScroll: true });
+  });
+  await viewport(page, 280, 35);
+  const end = (el) => el.evaluate((node) => node.getBoundingClientRect().bottom);
+  const error = page.locator('#error');
+  expect(await end(field)).toBe(315);
+  expect(await end(error)).toBe(359);
+  await field.evaluate((el) => {
+    el.parentElement.setAttribute('data-juno-reveal', '');
+    el.dispatchEvent(new Event('juno-reveal', { bubbles: true }));
+  });
+  await frame(page);
+  expect(await end(error)).toBe(315);
+  expect((await field.boundingBox()).y).toBeGreaterThanOrEqual(126);
+  await pane.evaluate((el) => (el.scrollTop = 0));
+  await viewport(page, 280, 50);
+  expect(await pane.evaluate((el) => el.scrollTop)).toBe(0);
+  await error.evaluate((el) => (el.style.height = '420px'));
+  await viewport(page, 270, 35);
+  expect(await end(field)).toBe(305);
+  await field.evaluate(async (el) => {
+    el.dispatchEvent(new Event('juno-reveal', { bubbles: true }));
+    await new Promise(requestAnimationFrame);
+    el.closest('main').scrollTop = 0;
+  });
+  await frame(page);
+  expect(await pane.evaluate((el) => el.scrollTop)).toBe(0);
+  await page.evaluate(() => window.stopAssist());
+  await field.evaluate((el) => el.dispatchEvent(new Event('juno-reveal', { bubbles: true })));
+  await frame(page);
+  expect(await pane.evaluate((el) => el.scrollTop)).toBe(0);
+  expect(await page.evaluate(() => [scrollX, scrollY])).toEqual([0, 0]);
+});
+
+test('document reveal needs a marked normal-flow form and cannot scroll a fixed or portal host', async ({
+  page,
+}) => {
+  await keyboardShell(page);
+  await page.evaluate(() => {
+    document.body.innerHTML = `<div style="height:431px"></div>
+      <section><form><div data-juno-reveal>
+        <input aria-label="Last field" aria-describedby="issue" aria-invalid="true">
+        <div id="issue" style="height:24px">Enter a value.</div>
+      </div></form></section><div style="height:900px"></div>`;
+    window.stopAssist = window.enable();
+    document.querySelector('input').focus({ preventScroll: true });
+  });
+  const y = () => page.evaluate(() => scrollY);
+  await viewport(page, 280, 35);
+  expect(await y()).toBe(0);
+  const signal = async () => {
+    await page.evaluate(() =>
+      document.activeElement.dispatchEvent(new Event('juno-reveal', { bubbles: true })),
+    );
+    await frame(page);
+  };
+  await page
+    .locator('[data-juno-reveal]')
+    .evaluate((node) => (node.dataset.junoReveal = 'document'));
+  for (const mode of ['fixed', 'sticky', 'absolute', 'dialog', 'portal']) {
+    await page.locator('section').evaluate((host, mode) => {
+      host.removeAttribute('style');
+      host.removeAttribute('role');
+      host.removeAttribute('data-juno-portal');
+      if (mode === 'dialog') host.setAttribute('role', 'dialog');
+      else if (mode === 'portal') host.setAttribute('data-juno-portal', '');
+      else host.style.position = mode;
+    }, mode);
+    await signal();
+    expect(await y(), mode).toBe(0);
+  }
+  await page.locator('section').evaluate((host) => host.removeAttribute('data-juno-portal'));
+  await viewport(page, 170, 20, 2);
+  await signal();
+  expect(await y()).toBe(0);
+  await viewport(page, 280, 35);
+  expect(await y()).toBe(204);
+  expect(await page.locator('#issue').boundingBox()).toMatchObject({ y: 291, height: 24 });
+  await page.evaluate(() => scrollTo(0, 0));
+  await viewport(page, 280, 40);
+  expect(await y()).toBe(0);
+  await signal();
+  expect(await y()).toBe(199);
+  await page.evaluate(() => {
+    window.stopAssist();
+    scrollTo(0, 0);
+  });
+  await signal();
+  expect(await y()).toBe(0);
+});
+
 test('a 280px keyboard window reveals clipped fields in a fixed shell and a portal only on request', async ({
   page,
 }) => {
@@ -167,13 +305,57 @@ test('invalid offset between measurement and reveal cancels the scroll and allow
   });
   await frame(page);
   expect(await state()).toEqual({ marker: false, scroll: 0 });
-  await viewport(page, 280, 35);
+  await page.evaluate(async () => {
+    // WebKit can pan between the first good measurement and the next frame.
+    // A moving viewport is different from the user scrolling the form pane.
+    window.probe.offsetTop = 35;
+    window.probe.dispatchEvent(new Event('resize'));
+    await new Promise(requestAnimationFrame);
+    window.probe.offsetTop = 49;
+    window.probe.dispatchEvent(new Event('scroll'));
+  });
+  await frame(page);
   const recovered = await state();
   expect(recovered.marker).toBe(true);
   expect(recovered.scroll).toBeGreaterThan(0);
+  const rect = await page.getByLabel('Key').boundingBox();
+  expect(rect.y + rect.height).toBe(329);
   await expect(page.getByLabel('Key')).toBeFocused();
   await page.evaluate(() => window.stopAssist());
   expect((await state()).marker).toBe(false);
+});
+
+test('a final document field can use only the missing keyboard space and releases it on dismissal', async ({
+  page,
+}) => {
+  await keyboardShell(page);
+  await page.addStyleTag({
+    content: `
+    html[data-app-keyboard] .settings-page::after {
+      content: "";
+      display: block;
+      block-size: max(0px, 100dvh - var(--juno-viewport-height) - var(--juno-viewport-offset));
+    }`,
+  });
+  await page.evaluate(() => {
+    document.body.innerHTML = `<main class="settings-page"><div style="height:431px"></div>
+      <form><div data-juno-reveal="document">
+        <input aria-label="Last field" aria-describedby="issue" aria-invalid="true">
+        <div id="issue" style="height:24px">Enter a value.</div>
+      </div></form></main>`;
+    window.stopAssist = window.enable();
+    document.querySelector('input').focus({ preventScroll: true });
+  });
+  await viewport(page, 280, 35);
+  expect(
+    await page.evaluate(() => [scrollX, scrollY, document.documentElement.scrollHeight]),
+  ).toEqual([0, 204, 772]);
+  expect(await page.locator('#issue').boundingBox()).toMatchObject({ y: 291, height: 24 });
+  await page.getByLabel('Last field').blur();
+  await viewport(page, 568, 0);
+  expect(
+    await page.evaluate(() => [scrollX, scrollY, document.documentElement.scrollHeight]),
+  ).toEqual([0, 0, 568]);
 });
 
 test('a fractional keyboard overlap scrolls inward on either edge, with no movement when flush', async ({

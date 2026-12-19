@@ -164,7 +164,7 @@ This is one successful combination. The experiment did not establish which indiv
 
 **Check the return trip.** In the same client, Safari could keep a dark strip above the grid after returning from a fixed viewer. A separate tab layout cleared it in that test. The viewer used `position: relative`, `block-size: 100dvh` and `overflow: clip`, and the body matched the viewer background. The [starter adds `data-juno-tab-viewer`](../mobile.md#let-safari-scroll-a-photo-library) to apply those rules to the viewer in browser tabs only. The Home Screen viewer stays fixed.
 
-**Consumer report · iPhone 11 Pro.** A separate photo client using the private internal.10 build reported a 375 × 670 CSS viewport on a 375 × 812 screen with Safari controls expanded (iOS 27.2.1 as reported). All four insets were zero. At scroll position 450, 24 of 24 visible thumbnails loaded. The viewer was relatively positioned and 670px tall. Back and both library switches worked. A scripted 2.35s scroll through 66 sample photos recorded 141 frames, a median interval of 17ms and a 95th percentile of 18ms, with no fully blank frame. This single portrait run leaves landscape and Home Screen verification open.
+**Consumer report · iPhone 11 Pro.** A separate photo client using the private internal.10 build reported a 375 × 670 CSS viewport on a 375 × 812 screen with Safari controls expanded (iOS 27.2.1 as reported). All four insets were zero. At scroll position 450, 24 of 24 visible thumbnails loaded. The viewer was relatively positioned and 670px tall. Back and both library switches worked. A scripted 2.35s scroll through 66 sample photos recorded 141 frames, a median interval of 17ms and a 95th percentile of 18ms, with no fully blank frame. These timings cover one portrait run.
 
 **Reproduce in the starter.** Open `photos/library.html` as a fresh top-level navigation, with the browser bars expanded. Look for a boundary between two photographs continuing behind the bottom bar. Scroll, return to the start, rotate and open a photo. Return to the same row with Safari’s Back button. Open another photo and use the viewer’s Back button. Check the top edge after each trip. Compare a fresh load of `photos/index.html`, where the viewer supplies a matching tint. A colour match alone does not prove media is being drawn behind a bar.
 
@@ -190,6 +190,18 @@ The sample sets the background on the document and the viewer. The old 16px fixe
 - **Fractional overlap.** In a 320 × 568 test with a 280px visual viewport at y = 35, a 44px field starting at 271.28125 ended at 315.28125. Chromium and WebKit both rounded the old scroll request to zero. Opt-in focus reveal rounds a positive correction up and a negative correction down. An exactly visible edge produces no scroll. The stored viewport height and offset retain their original precision.
 - **Gestures.** On the real phone the Info button stayed at y = 713 with a 44 × 44 target through normal, enlarged and restored samples. The image viewport stayed 375 × 812, page zoom 1 and page offsets zero. In the landscape simulator the rendered image box grew from 874px to 2569px wide and back. The toolbar's lower edge stayed at y = 374. Repeating a tap on a control must never scale the UI.
 - **Limits.** The measurements are settled samples. A system share sheet, dismissal animation or cold launch can report intermediate values. One early Safari blur event reported a 303px gap before the keyboard finished retracting. The helper now waits for the viewport to expand. Keyboard versions, other iPhones, iPad multitasking, other browsers, system display zoom and screen readers need independent checks. The simulator alone cannot certify Dynamic Island hardware.
+
+### Safari Search on the 11 Pro
+
+On December 19, a photo app using the internal.10 preview reported the following on a physical iPhone 11 Pro. In portrait, focusing Search left `innerHeight` at 670px and reduced `visualViewport.height` to 367px. The offset was 0 and the scale was 1. `bindViewport` set the keyboard marker. The 44px field stayed at y = 16. The viewport and dock returned after dismissal.
+
+The user also visually confirmed both landscape directions in Safari. This session supplied no landscape measurements or physical Home Screen check. It leaves the simulator’s intermittent missing clock glyphs after rotation unresolved.
+
+### Inline errors above the keyboard
+
+The browser tests use a synthetic 320 × 568 layout with a visible window from y = 35 to 315. In the fixed-shell example the ungrouped input ended at 315 and its error ended at 359. In Album settings the header and actions narrowed the usable pane to y = 96–254. The original short message ended near 282. Checking that an input has focus or that its error exists in the DOM misses both failures.
+
+Replay the cases in `mobile-input.spec.mjs` and `ecosystem.spec.mjs`. Measure the input and error against the intersection of their pane and the visible window. Include the last field, an already focused field, a message too tall to fit and a manual scroll. For a [document form](../mobile.md#keep-an-error-with-its-field), check that temporary scroll room disappears on dismissal. These are WebKit and Chromium simulations. Repeat on a phone before drawing conclusions about the native keyboard.
 
 ### Invalid keyboard measurements after rotation
 

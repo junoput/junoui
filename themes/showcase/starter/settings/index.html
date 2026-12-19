@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-juno-style="ink" data-juno-palette="mono" data-juno-mode="light">
+<html lang="en" data-juno-style="ink" data-juno-palette="mono" data-juno-mode="light" data-juno-instant-layout="subtree">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -43,8 +43,10 @@
       <form id="settings" aria-label="Edit album">
         <div class="juno-field">
           <label class="juno-field__label" for="name">Album name</label>
-          <input class="juno-input" id="name" name="album" value="Field notes" required maxlength="48" pattern=".*\S.*" data-error="name-error">
-          <p id="name-error" class="juno-field__error" hidden>Enter an album name.</p>
+          <div data-juno-reveal>
+            <input class="juno-input" id="name" name="album" value="Field notes" required maxlength="48" pattern=".*\S.*" data-error="name-error">
+            <p id="name-error" class="juno-field__error" hidden>Enter an album name.</p>
+          </div>
         </div>
         <fieldset>
           <legend class="juno-field__label">Cover photo</legend>

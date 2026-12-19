@@ -32,13 +32,23 @@ if (!existsSync(TOKENS)) {
 // Structure is its own entry point. Keep it loaded when swapping visual themes.
 copyFileSync(join(SRC, 'scaffold.css'), 'dist/css/juno-scaffold.css');
 mkdirSync('dist/js', { recursive: true });
-for (const name of [
-  'viewport.js',
-  'visual-viewport.js',
-  'visual-viewport.d.ts',
-  'rail-edge.js',
-  'rail-edge.d.ts',
-]) {
+// Keep both viewport entries self-contained. In particular the classic
+// script in an unzipped starter must work from file:// without a module fetch.
+const reveal = readFileSync('../src/js/focus-reveal.js', 'utf8').replace(
+  'export function createFocusReveal',
+  'function createFocusReveal',
+);
+const dependency = "import { createFocusReveal } from './focus-reveal.js';";
+for (const name of ['viewport.js', 'visual-viewport.js']) {
+  const source = readFileSync(join('../src/js', name), 'utf8');
+  if (!source.startsWith(dependency)) throw new Error('Unexpected viewport import in ' + name);
+  const body = reveal + source.slice(dependency.length);
+  writeFileSync(
+    join('dist/js', name),
+    name === 'viewport.js' ? '(() => {\n' + body + '})();\n' : body,
+  );
+}
+for (const name of ['visual-viewport.d.ts', 'rail-edge.js', 'rail-edge.d.ts']) {
   copyFileSync(join('../src/js', name), join('dist/js', name));
 }
 const read = (p) => readFileSync(p, 'utf8').trim();

@@ -51,6 +51,8 @@ function bindSettingsForm(form, { read, restore, preview, save }) {
       if (invalid.dataset.error) {
         showError(invalid, true);
         invalid.focus();
+        // Enter can submit without a focus change. Include the new message.
+        invalid.dispatchEvent(new Event('juno-reveal', { bubbles: true }));
       } else form.reportValidity();
       return;
     }
