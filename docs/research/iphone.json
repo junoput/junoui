@@ -452,6 +452,29 @@
       "missingAt30Seconds": ["clock", "signal"]
     }
   },
+  "plainStatusControl": {
+    "date": "2026-12-19",
+    "device": "simulator",
+    "method": "XCUITest",
+    "context": "Clock test, fresh Home Screen icon, static HTML without scripts or manifest",
+    "statusBar": "system",
+    "visible": [402, 812],
+    "webViewTop": 62,
+    "turns": ["landscapeLeft", "landscapeRight", "portrait"],
+    "indicators": ["clock", "Wi-Fi", "battery"],
+    "visibleAtLaunch": true,
+    "missingAtSecondsAfterReturn": [6, 32],
+    "visibleAfterHomeAndTap": false,
+    "visibleAfterFreshProcess": true,
+    "pixelComparison": {
+      "baseline": "Loaded portrait launch",
+      "samples": ["6s", "32s", "Home then tap"],
+      "firstPageRow": 186,
+      "darkPagePixelsWhereRgbSumBelow500": 28559,
+      "changedAbovePagePerSample": 5902,
+      "changedInsidePagePerSample": 0
+    }
+  },
   "statusColorTrial": {
     "device": "simulator",
     "home": true,
