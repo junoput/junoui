@@ -132,6 +132,12 @@ It reads `junoui/classes.json`, the manifest this build generates from its own
 selectors, so it cannot drift from what you installed. It throws — no framework
 needed — and it throws rather than passing when the globs match no files.
 
+**DOM events.** `junoClassesIn` and `assertJunoClasses` skip literal event names in
+`new Event(…)`, `new CustomEvent(…)`, `addEventListener(…)` and `removeEventListener(…)`.
+For example, `new Event('juno-reveal')` passes. A `className="juno-reveal"` in the
+same file still gets checked. The scanner also checks strings in callbacks,
+event details and separately declared constants.
+
 **What it answers:** "junoui ships nothing by this name." **What it does not:**
 whether the class still does what your component assumes. A class that exists
 but was repurposed upstream passes.
