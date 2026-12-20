@@ -410,7 +410,10 @@ test('navigation and fixed actions avoid the physical notch, even with RTL text'
   baseURL,
 }) => {
   await page.setViewportSize({ width: 812, height: 375 });
+  // Load the theme before first layout, as the starter does. Injecting it
+  // later can measure the RTL flex column mid-transition at zero width.
   await page.setContent(`<!doctype html><html dir="rtl" style="--juno-safe-top:44px; --juno-safe-left:18px; --juno-safe-right:44px">
+  <head><link rel="stylesheet" href="${baseURL}/dist/themes/css/juno.css"></head>
   <body>
     <div class="juno-app-shell"><div class="juno-app-shell__body">
       <header class="juno-app-shell__topbar">Title</header>
@@ -419,7 +422,6 @@ test('navigation and fixed actions avoid the physical notch, even with RTL text'
     <nav class="juno-dock juno-dock--fixed"><a class="juno-dock__item">One</a></nav>
     <div class="juno-pillbar juno-pillbar--top-right">Search</div>
   </body></html>`);
-  await page.addStyleTag({ url: baseURL + '/dist/themes/css/juno.css' });
   const header = await page.locator('header').boundingBox();
   expect(header.x).toBe(18);
   expect(header.width).toBe(750);
