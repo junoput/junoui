@@ -4,6 +4,14 @@
 
 ### Minor Changes
 
+- **Keep controls clear of the camera when a phone rotates.** The optional `/rail-edge` module reports the physical side for navigation and updates when the device turns. The installed viewer can keep its actions along the bottom. The Safari example keeps both safe areas because the browser can miss a direct half turn.
+
+  The starter includes a scrolling photo library and a viewer that returns to the same place in the library. The scoped gallery now puts contrast on the floating controls and removes the full-width gradient and backdrop blur. Check the contrast of any custom buttons that relied on the gradient.
+
+  Use `data-juno-status-inset` and `--juno-status-clearance` to account for older Home Screen icons. Under reduced motion, `data-juno-instant-layout` applies geometry changes immediately. Reserve `data-juno-instant-layout="subtree"` for regions that do not rely on `transitionend`.
+
+- **Keep a field and its error visible above the keyboard.** Group them with `data-juno-reveal` and dispatch a bubbling `juno-reveal` event on the focused field after rendering an error. A normal-flow form can opt into document scrolling with `data-juno-reveal="document"`. The screen helper and `bindViewport` with `revealFocus: true` share this behaviour. Plain `bindViewport()` still only measures.
+
 - 4329248: **`readout` now compacts with every other surface.** `.juno-readout` reads the
   density archetype (`--juno-pad-surface-block`/`-inline`) instead of raw
   `--juno-space-*`. It was the only padded surface still spending raw tokens, so
@@ -51,6 +59,11 @@
   The new `/visual-viewport` module shares visible height and offset with fixed shells and dialogs. Focus reveal and a keyboard attribute are optional. The scaffold also provides 44 × 44 touch targets for controls at photo corners.
 
 ### Patch Changes
+
+- Clear stale keyboard markers and cancel pending focus scrolling on invalid viewport readings. Resume when valid measurements return. Correct fractional overlap when a field sits at the keyboard edge.
+- Keep the home indicator clear after rotating a system-bar install. Separate the spinner masks so WebKit can inspect the loading state.
+- Add the album settings example, an architecture guide and a roadmap to the starter. The README links to the live comparison, phone examples and download.
+- Skip literal DOM event names in `/testing` class checks. An identically named class, callback string or event detail still gets checked.
 
 - Fixed `junoui-doctor` silently skipping its checks when launched through npm’s executable link or from a path containing spaces. The checker now measures touch targets that extend inward from photo corners.
 

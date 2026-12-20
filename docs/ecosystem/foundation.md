@@ -11,13 +11,13 @@ Paths below are relative to the starter ZIP. For source files, start at `themes/
 | Task               | Copy                                        | Scroll owner       | Keep stable                             |
 | ------------------ | ------------------------------------------- | ------------------ | --------------------------------------- |
 | Edit settings      | `settings/index.html`                       | Main pane          | Draft, keyboard order, save status      |
-| Browse a gallery   | `photos/library.html` in the iPhone preview | Document in Safari | Selected tile and scroll position       |
+| Browse a gallery   | `photos/library.html`                       | Document in Safari | Selected tile and scroll position       |
 | Inspect media      | `photos/index.html` or `photos/system.html` | Media track        | Viewer controls stay outside photo zoom |
 | Read a dashboard   | `mobile/index.html`                         | Main pane          | Sections, notes and navigation          |
 | Fill in a form     | `index.html`                                | Document           | Values and preview                      |
 | Start from scratch | `blank.html`                                | Document           | Heading hierarchy and reading order     |
 
-The library entry is specific to the scrolling gallery preview. The regular Photos example also includes a grid.
+Use the scrolling library for a photo feed in Safari. The full-screen Photos example also includes a grid.
 
 ## One screen, two orientations
 
@@ -64,6 +64,6 @@ Use `.juno-frame` for a scrolling document. For a fixed app, opt in on the body.
 
 Keep the existing shell, router and brand. Import `@junoput01/junoui/scaffold` only where its classes or hooks are useful. An app with independent fixed panels can use `/visual-viewport` and `bindViewport` on their common root. Release it on unmount. Choose one viewport helper per shell. See [mobile integration](../mobile.md).
 
-**Browser viewers in the scrolling gallery preview.** Where your build includes `[data-juno-tab-viewer]`, a host rule such as `.app { position: fixed; }` can override it. The selectors have equal specificity in the same cascade layer. Load the scaffold after the fixed rule or lower the host selector to `:where(.app)`. Check the computed position on the viewer. Expect `relative` in a supporting browser tab. In an installed window the app keeps control of positioning.
+**Browser viewers in a scrolling gallery.** A host rule such as `.app { position: fixed; }` can override `[data-juno-tab-viewer]`. The selectors have equal specificity in the same cascade layer. Load the scaffold after the fixed rule or lower the host selector to `:where(.app)`. Check the computed position on the viewer. Expect `relative` in a supporting browser tab. In an installed window the app keeps control of positioning.
 
 **Check** · Rotate with an edited field, show the keyboard, switch to RTL and increase text size. The main pane still scrolls, no sideways page movement appears and all actions remain reachable.

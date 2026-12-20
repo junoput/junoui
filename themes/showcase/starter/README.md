@@ -63,7 +63,7 @@ If the height is zero or negative, or either measurement is nonfinite, `bindView
 
 ### Keep an error with its field
 
-In the iPhone preview, use the automatic screen helper or enable `revealFocus: true` on an existing shell. Wrap **one field and its inline message** in a box with `data-juno-reveal`. The helper includes the whole box if it fits. When it is too tall, the field takes priority. Keep the association in HTML so assistive technology can read the error.
+Use the automatic screen helper or enable `revealFocus: true` on an existing shell. Wrap **one field and its inline message** in a box with `data-juno-reveal`. The helper includes the whole box if it fits. When it is too tall, the field takes priority. Keep the association in HTML so assistive technology can read the error.
 
 ```html
 <label for="album">Album name</label>

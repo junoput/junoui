@@ -31,7 +31,7 @@ import '@junoput01/junoui/css';
 <button class="juno-btn" type="button">Save changes</button>
 ```
 
-**Themed components (0.11 and later).** Check your installed version with `npm ls @junoput01/junoui`. If you have 0.10, the [starter ZIP](https://junoput.github.io/junoui/dist/junoui-starter.zip) includes all four themes. With 0.11 or later, use these imports in place of the original stylesheet.
+**Themed components (0.11 and later).** If you use 0.10, run `npm install @junoput01/junoui@^0.11.0` to opt into the new minor version. Existing imports keep working. For a themed screen, load the scaffold and your theme together.
 
 ```js
 import '@junoput01/junoui/scaffold';
