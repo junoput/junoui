@@ -146,16 +146,11 @@ between "the changeset is ready" and the publish checkpoint with the orchestrato
 The honest reason is that it needs a consumer, and this box is where the consumer lives.
 The gate is not currently a GitHub Actions job and the README should not imply it is.
 
-Could it become one? The clone is `git@github.com:junoput/nexora.git`, which a
-GitHub-hosted runner can reach — so the blocker is not `/work`, it is credentials:
-nexora is a **private** repo, so junoui's workflow would need a deploy key or a fine-
-grained PAT with read access to a second repository, stored as a junoui secret. That is
-a real, standing cross-repo credential added to a public-publishing workflow that already
-carries `provenance: true` and an npm token. The judgement here is that the trade is not
-worth it _yet_: the gate takes about two minutes, releases are cut by hand at a
-checkpoint anyway, and the credential would be the most privileged thing in this repo's
-CI. If nexora ever goes public, or if releases stop being hand-cut, revisit it — the
-script takes `--repo` and `--ref` for exactly that reason and needs no other change.
+Nexora is private. Running the gate on GitHub would require giving JunoUI's
+workflow read access to a second repository. Keeping the gate local lets the
+release job use [npm trusted publishing](./CONTRIBUTING.md#releasing) without
+storing a separate credential for the consumer. The gate accepts `--repo` and
+`--ref` if the consumer moves.
 
 ## Also required: a device pass for anything the headless build cannot see
 

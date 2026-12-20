@@ -155,8 +155,8 @@ Versioning + changelog are automated with [Changesets](https://github.com/change
 2. On merge to `main`, the `release` job runs [`changesets/action`](https://github.com/changesets/action):
    while changesets are pending it opens (and keeps updating) a **"Version Packages"**
    PR that consumes them and bumps `package.json` + `CHANGELOG.md` — no manual
-   `npm run version` needed. (Requires the repo setting _Allow GitHub Actions to create
-   and approve pull requests_, and an `NPM_TOKEN` secret with publish rights.)
+   `npm run version` needed. Enable _Allow GitHub Actions to create and approve
+   pull requests_ in the repository settings.
 
 3. **Before merging that PR, run the consumer gate on the candidate:**
 
@@ -190,7 +190,11 @@ Versioning + changelog are automated with [Changesets](https://github.com/change
 4. Merge that PR. With no changesets left, the next `release` run publishes to npm
    (`npm run release` → build + `changeset publish`, with npm provenance via OIDC).
 
-Manual fallback (no CI): `npm run version` then `npm run release`.
+The package uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/).
+For `@junoput01/junoui`, choose GitHub Actions with owner `junoput`, repository
+`junoui` and workflow `ci.yml`. Leave the environment blank. Allow `npm publish`
+for automatic releases and leave `npm dist-tag` off. The release job exchanges
+its GitHub identity for short-lived npm credentials.
 
 ## Versioning policy
 

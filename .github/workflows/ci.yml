@@ -113,9 +113,8 @@ jobs:
 
   # Changesets-driven release, fully automated. On push to main the action either
   # opens/updates the "Version Packages" PR (while changesets are pending) or, once
-  # that PR is merged and no changesets remain, publishes to npm. Requires the repo
-  # setting "Allow GitHub Actions to create and approve pull requests" (enabled) and
-  # an NPM_TOKEN secret with publish rights to the `junoui` package.
+  # that PR is merged and no changesets remain, publishes to npm. npm trusts
+  # junoput/junoui's ci.yml via OIDC. Only this job gets an identity token.
   release:
     needs: [build, visual]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -129,7 +128,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
       - run: npm ci
       - name: Version PR (pending changesets) or publish (none)
         uses: changesets/action@v1
@@ -140,4 +138,3 @@ jobs:
           commit: 'chore: version packages'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
