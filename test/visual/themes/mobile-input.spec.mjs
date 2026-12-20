@@ -103,6 +103,10 @@ test('a marked field shares a pane with a fitting error and yields to manual scr
     window.stopAssist = window.enable();
     el.focus({ preventScroll: true });
   });
+  // WebKit can centre a newly reparented input if the pane shrinks during
+  // focus. Finish that layout first so the test measures the helper's scroll.
+  await frame(page);
+  expect(await pane.evaluate((el) => el.scrollTop)).toBe(0);
   await viewport(page, 280, 35);
   const end = (el) => el.evaluate((node) => node.getBoundingClientRect().bottom);
   const error = page.locator('#error');
