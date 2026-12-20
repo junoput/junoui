@@ -1,5 +1,7 @@
 # Roadmap — missing capabilities
 
+For the shared screen patterns, see the [ecosystem roadmap](./ecosystem/roadmap.md) and [code structure](./ecosystem/README.md).
+
 Gap analysis vs mature design systems (Material, Carbon, Radix, Polaris, Tailwind).
 What junoui does **not** yet have, prioritised. The framework line holds throughout:
 junoui ships the **look + the accessibility/structure contract**; stateful behavior

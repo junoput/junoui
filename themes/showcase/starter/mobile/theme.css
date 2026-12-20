@@ -45,6 +45,9 @@ h2:focus:not(:focus-visible) { outline:none; }
   footer { border-block-start:0; border-inline-end:1px solid var(--juno-border); }
   [data-juno-style="orbit"] nav a[aria-current] { box-shadow:inset 2px 0 var(--juno-active); }
   [data-juno-style="orbit"]:dir(rtl) nav a[aria-current] { box-shadow:inset -2px 0 var(--juno-active); }
+  body:is([data-juno-rail-edge="right"]:dir(ltr),[data-juno-rail-edge="left"]:dir(rtl)) > footer { border-inline-end:0; border-inline-start:1px solid var(--juno-border); }
+  [data-juno-style="orbit"] body[data-juno-rail-edge="right"] nav a[aria-current] { box-shadow:inset -2px 0 var(--juno-active); }
+  [data-juno-style="orbit"] body[data-juno-rail-edge="left"] nav a[aria-current] { box-shadow:inset 2px 0 var(--juno-active); }
   @container flight (height < 30rem) {
     h2 { font-size:1.375rem; }
     .city-pair strong { font-size:2rem; }

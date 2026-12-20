@@ -1,5 +1,5 @@
 /* High contrast, even when the photograph under a control is white. */
-html, body, #viewer { background:#101114; }
+html, body, #viewer { background:var(--photo-edge,#101114); }
 body {
   --glass: rgb(14 16 20 / 76%);
   --edge: rgb(255 255 255 / 24%);
@@ -16,12 +16,9 @@ body {
   --capsule: var(--juno-radius-panel);
   --thumb: var(--juno-radius-control);
 }
-/* Keep the image free of a full-width scrim. Only the labels need a
-   contrasting background. The status region above them belongs to iOS. */
+/* Keep contrast on the floating controls. The image shows through both bars. */
 body.juno-frame--bleed > .juno-frame__footer {
-  padding-block-start:3.5rem;
   padding-block-end:calc(1rem + var(--juno-frame-bottom, 0px));
-  background:linear-gradient(transparent,rgb(0 0 0 / 48%) 52%,rgb(0 0 0 / 65%));
 }
 header h1 { color:var(--light); font-size:1.0625rem; letter-spacing:-.025em; font-weight:580; padding:.25rem 1rem; line-height:1.13; }
 header small { color:var(--light); font-size:.8125rem; font-weight:460; font-variant-numeric:tabular-nums; letter-spacing:0; }
@@ -30,11 +27,8 @@ main button,#strip button,.tool,.filters button { background:transparent; color:
 header :is(.tool,h1),.controls,.filters,.notice {
   color:var(--light); background:var(--glass); border:var(--container-edge); border-radius:var(--capsule);
 }
-.controls,.filters,.notice {
-  box-shadow:inset 0 1px rgb(255 255 255 / 5%),0 4px 20px rgb(0 0 0 / 13%);
-  -webkit-backdrop-filter:blur(20px) saturate(1.2);
-  backdrop-filter:blur(20px) saturate(1.2);
-}
+/* Dim the image behind the dialog without blurring it. */
+#details::backdrop { -webkit-backdrop-filter:none; backdrop-filter:none; }
 .tool, .filters button { border-radius:var(--capsule); transition:color var(--juno-motion-duration-quick), background-color var(--juno-motion-duration-quick); }
 .filters button { font:520 .9375rem/1.3 var(--juno-font-family-sans); letter-spacing:-.02em; }
 .filters button[aria-pressed="true"] { color:#101114; background:var(--focus); }
@@ -46,7 +40,7 @@ header :is(.tool,h1),.controls,.filters,.notice {
 @media (hover:hover) {
   :where(.tool,.filters button):enabled:hover { background:rgb(255 255 255 / 16%); }
 }
-#grid .juno-icon { color:white; filter:drop-shadow(0 0 5px rgb(0 0 0 / 65%)); }
+#grid .juno-icon { color:var(--light); background:var(--glass); border-radius:50%; padding:4px; box-sizing:content-box; }
 #empty { color:var(--light); }
 #strip button { border-radius: var(--thumb); }
 #strip button::after { content:""; position:absolute; inset:0; border-radius:inherit; border:var(--container-edge); background:rgb(0 0 0 / 18%); }
@@ -64,7 +58,6 @@ header :is(.tool,h1),.controls,.filters,.notice {
 }
 
 @media (orientation:landscape) and (width >= 480px) and ((height <= 560px) or (pointer:coarse)) {
-  body.juno-frame--bleed > .juno-frame__footer { background:none; }
   header h1 { font-size:.9375rem; }
   header small { color:rgb(255 255 255 / 85%); }
   #strip {
@@ -78,22 +71,4 @@ header :is(.tool,h1),.controls,.filters,.notice {
 }
 @container juno-rail (height < 230px) {
   .controls { border-radius:calc(var(--thumb) + 8px); }
-}
-
-/* On the system-bar install, a fixed solid surface at the upper edge
-   lets WebKit extend one colour behind the clock. The photo remains
-   in the pager below it; the action buttons stay over the image. */
-@media (display-mode:standalone) and (orientation:portrait) {
-  html:not(:has(meta[name="apple-mobile-web-app-status-bar-style"])),
-  html:not(:has(meta[name="apple-mobile-web-app-status-bar-style"])) body {
-    background-color:var(--photo-edge,#101114);
-  }
-  html:not(:has(meta[name="apple-mobile-web-app-status-bar-style"])) body::before {
-    content:"";
-    position:fixed;
-    inset:0 0 auto;
-    height:1rem;
-    pointer-events:none;
-    background-color:var(--photo-edge,#101114);
-  }
 }

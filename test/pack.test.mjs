@@ -11,6 +11,8 @@ const MUST_SHIP = [
   'dist/themes/icons/LICENSE.txt',
   'dist/themes/fonts/Inter-LICENSE',
   'dist/js/viewport.js',
+  'dist/js/rail-edge.js',
+  'dist/js/rail-edge.d.ts',
   'dist/js/visual-viewport.js',
   'dist/js/visual-viewport.d.ts',
   'dist/junoui-starter.zip',

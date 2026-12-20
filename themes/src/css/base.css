@@ -193,6 +193,13 @@ code, kbd, samp, pre { font-family: var(--juno-font-family-mono); }
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* A tiny duration preserves transitionend but can also start an
+     unintended transition when insets change. Mark just the moving
+     box, or opt a whole region in if nothing relies on that event. */
+  [data-juno-instant-layout], [data-juno-instant-layout="subtree"] * {
+    &, &::before, &::after { transition-property: none !important; }
+  }
 }
 
 /* Higher-contrast preference: hairline seams step up to the strong border

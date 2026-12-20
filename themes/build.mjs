@@ -11,10 +11,9 @@ await import('./scripts/build-starter.mjs');
 
 // Give an existing app the photo layout without restyling its header,
 // buttons or page. The standalone status bar belongs to the host document.
-const photoCss = ['layout', 'theme']
+const photoCss = ['layout', 'rail', 'theme']
   .map((name) => readFileSync('showcase/starter/photos/' + name + '.css', 'utf8'))
   .join('\n')
-  .replace(/\/\* On the system-bar install,[\s\S]*$/, '')
   .replace('html, body, #viewer', 'body, #viewer')
   .replaceAll('[data-juno-style="orbit"] body', ':scope[data-juno-style="orbit"]')
   .replaceAll('[data-juno-style="orbit"] header', ':scope[data-juno-style="orbit"] header')
@@ -37,6 +36,8 @@ for (const name of [
 }
 for (const name of [
   'js/viewport.js',
+  'js/rail-edge.js',
+  'js/rail-edge.d.ts',
   'js/visual-viewport.js',
   'js/visual-viewport.d.ts',
   'css/juno-scaffold.css',

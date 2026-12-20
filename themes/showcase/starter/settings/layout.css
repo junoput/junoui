@@ -1,0 +1,85 @@
+/* Remains active with native controls. The frame owns the viewport. */
+body {
+  --juno-frame-width: 62rem;
+  --juno-frame-rail-width: 7rem;
+}
+h1, h2, p, figure, fieldset { margin: 0; }
+header, h1, #theme-control:not([hidden]), figcaption, #settings .juno-switch, .commands, dialog form {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+}
+header, figcaption, #settings .juno-switch { justify-content: space-between; }
+header, figcaption, .commands, dialog form { flex-wrap: wrap; }
+header h1 svg, #theme-control { flex: none; }
+#theme-control select { min-inline-size: 9.5rem; }
+@media (width < 28rem) {
+  #theme-control > span:first-child { display: none; }
+}
+@media (width < 23rem) {
+  header h1 svg.juno-icon { display: none; }
+  #theme-control select { min-inline-size: 8.75rem; }
+}
+.editor {
+  display: grid;
+  align-items: center;
+  gap: clamp(1.25rem, 5cqi, 3.5rem);
+  min-block-size: 100%;
+  align-content: center;
+}
+@container (min-width: 37rem) {
+  .editor { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+}
+#preview, .covers img {
+  display: block;
+  inline-size: 100%;
+  object-fit: cover;
+}
+#preview { block-size: clamp(7rem, 40cqi, 21rem); }
+@container (width < 37rem) {
+  #preview { block-size: clamp(7rem, min(63cqi, 30dvh), 21rem); }
+}
+@media (height < 40rem) {
+  .editor, .editor #settings { gap: .875rem; }
+  #preview { block-size: clamp(5rem, 20dvh, 8rem); }
+  @container (width >= 37rem) {
+    #preview { block-size: clamp(6rem, 44dvh, 15rem); }
+  }
+}
+figcaption { padding-block-start: .875rem; }
+#count { flex: none; }
+#settings, #settings .juno-field, #settings [data-juno-reveal] { display: grid; }
+#settings { gap: 1.25rem; }
+#settings .juno-field, #settings [data-juno-reveal] { gap: .5rem; }
+#settings fieldset { padding: 0; }
+legend { margin-block-end: .625rem; }
+.covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .75rem;
+}
+.covers label { display: grid; justify-items: center; gap: .375rem; }
+.covers img { aspect-ratio: 1.55; min-block-size: 44px; }
+#settings .juno-switch { inline-size: 100%; }
+.commands { justify-content: flex-end; }
+.commands p { flex: 1 1 4rem; }
+.commands button { flex: 0 1 auto; min-inline-size: max(44px, min(22vw, 5rem)); }
+body .juno-btn, body .juno-input, #settings .juno-switch { min-block-size: 44px; }
+@container juno-rail (width > 0px) {
+  .commands {
+    flex-direction: column;
+    justify-content: center;
+    align-items: stretch;
+    min-block-size: 100%;
+    text-align: center;
+  }
+  .commands :is(button, p) { flex: none; min-inline-size: 0; }
+}
+dialog {
+  margin: auto;
+  inline-size: min(23rem, calc(100% - 2rem));
+  max-block-size: calc(100dvh - 2rem);
+  padding: 1.25rem;
+}
+dialog p { margin-block: .625rem 1.5rem; }
+dialog form { justify-content: flex-end; }

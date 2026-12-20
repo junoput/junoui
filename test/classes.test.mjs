@@ -339,6 +339,38 @@ test('junoClassesIn does not return custom-property references', () => {
   assert.deepEqual(junoClassesIn('<div className="juno-warning" />'), ['juno-warning']);
 });
 
+test('junoClassesIn skips literal DOM event types but still checks classes in the same call', () => {
+  const dispatch = "field.dispatchEvent(new Event('juno-reveal', { bubbles: true }))";
+  assert.deepEqual(junoClassesIn(dispatch), []);
+  const calls = [
+    'root.addEventListener("juno-reveal", () => el.classList.add("juno-btn"))',
+    'root.removeEventListener(`juno-reveal`, onReveal)',
+    'new CustomEvent( /* type */ "juno-range-change", { detail: "juno-custom" })',
+    "new window.Event(\n  'juno-tree-toggle'\n)",
+    "new globalThis.CustomEvent('juno-scrubber-seek')",
+  ];
+  assert.deepEqual(junoClassesIn(calls.join('\n')), ['juno-btn', 'juno-custom']);
+  assert.deepEqual(junoClassesIn(dispatch + '; el.classList.add("juno-reveal")'), ['juno-reveal']);
+  assert.deepEqual(junoClassesIn("const signal = 'juno-reveal'"), ['juno-reveal']);
+  assert.deepEqual(junoClassesIn("makeEvent('juno-reveal')"), ['juno-reveal']);
+  assert.deepEqual(junoClassesIn("new Event('juno-part' + suffix)"), ['juno-part']);
+});
+
+test('the class check accepts the settings event and catches a same-name class on both surfaces', () => {
+  const valid = 'themes/showcase/starter/settings/form.js';
+  const dir = fixture({
+    'mixed.tsx': `field.dispatchEvent(new Event('juno-reveal'));
+      return <div className="juno-reveal juno-modal-body" />;`,
+  });
+  for (const surface of ['all', 'public']) {
+    assert.doesNotThrow(() => assertJunoClasses(valid, { surface }));
+    assert.throws(
+      () => assertJunoClasses('src/mixed.tsx', { cwd: dir, surface }),
+      /mixed\.tsx: juno-modal-body[\s\S]*mixed\.tsx: juno-reveal/,
+    );
+  }
+});
+
 test('junoClassesIn finds names in conditional and template positions', () => {
   // Where typos hide: not in the literal className="…" a matcher would parse.
   const names = junoClassesIn('`juno-btn ${on ? "juno-btn--ghost" : ""}`');

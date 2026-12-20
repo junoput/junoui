@@ -11,14 +11,27 @@ async function include(name, path) {
 for (const name of [
   'index.html',
   'blank.html',
+  'guide.html',
+  'guide.css',
   'app.js',
   'theme.js',
   'layout.css',
   'artwork.js',
+  'settings/index.html',
+  'settings/layout.css',
+  'settings/theme.css',
+  'settings/form.js',
+  'settings/app.js',
   'README.md',
   'offline.js',
+  'rail.js',
   'photos/index.html',
+  'photos/library.html',
+  'photos/library-layout.css',
+  'photos/library-theme.css',
+  'photos/library.js',
   'photos/layout.css',
+  'photos/rail.css',
   'photos/theme.css',
   'photos/app.js',
   'photos/sw.js',
@@ -51,18 +64,22 @@ for (const name of [
 }
 // iOS selects the status-bar mode at install time. Give each choice
 // a real HTML entry and a distinct manifest while sharing the whole UI.
-// iOS can sample the page before the first photo has decoded. Seed both
-// the browser and the fixed surface from the manifest's launch colour.
-const { theme_color: initialEdge } = JSON.parse(files.get('photos/system.webmanifest'));
-if (!/^#[a-f0-9]{6}$/i.test(initialEdge)) throw new Error('Expected a hex photo launch colour');
-const systemPhotos = files
-  .get('photos/index.html')
-  .toString()
+// WebKit can sample the page before the first image loads. Both launch
+// paths should supply the same colour in the document and their manifests.
+const photoPage = files.get('photos/index.html').toString();
+const launch = photoPage.match(
+  /<meta name="theme-color" data-fixed content="(#[a-f0-9]{6})"/i,
+)?.[1];
+const edge = photoPage.match(/--photo-edge:\s*(#[a-f0-9]{6})\s*;/i)?.[1];
+if (!launch || launch !== edge)
+  throw new Error('Set the initial photo edge and theme-color together');
+for (const name of ['manifest', 'system']) {
+  const manifest = JSON.parse(files.get(`photos/${name}.webmanifest`));
+  if (manifest.theme_color !== launch || manifest.background_color !== launch)
+    throw new Error(`Match the launch colours in photos/${name}.webmanifest to the opening photo`);
+}
+const systemPhotos = photoPage
   .replace(/\s*<meta name="apple-mobile-web-app-status-bar-style"[^>]*>/, '')
-  .replace(
-    '<meta name="theme-color" data-fixed content="#101114">',
-    `<meta name="theme-color" data-fixed content="${initialEdge}">\n  <style>html { --photo-edge: ${initialEdge}; }</style>`,
-  )
   .replace('content="Juno Photos"', 'content="Juno Clear"')
   .replace('./manifest.webmanifest', './system.webmanifest')
   .replace('<title>Photos ·', '<title>Photos with system bar ·');
@@ -76,6 +93,8 @@ await writeFile(
 await include('viewport.js', 'dist/js/viewport.js');
 await include('visual-viewport.js', 'dist/js/visual-viewport.js');
 await include('visual-viewport.d.ts', 'dist/js/visual-viewport.d.ts');
+await include('rail-edge.js', 'dist/js/rail-edge.js');
+await include('rail-edge.d.ts', 'dist/js/rail-edge.d.ts');
 await include('scaffold.css', 'dist/css/juno-scaffold.css');
 await include('theme/Phosphor-LICENSE.txt', 'dist/icons/LICENSE.txt');
 await include('theme/icons/inline-classic.js', 'dist/icons/inline-classic.js');
@@ -92,7 +111,7 @@ for (const license of ['LICENSE', 'Inter-LICENSE'])
 function assets(source) {
   return source
     .replaceAll('../../dist/css/juno-scaffold.css', 'scaffold.css')
-    .replaceAll('../../dist/js/viewport.js', 'viewport.js')
+    .replaceAll('../../dist/js/', '')
     .replaceAll('../../dist/css/', 'theme/css/')
     .replaceAll('../../dist/fonts/', 'theme/fonts/')
     .replaceAll('../../dist/icons/', 'theme/icons/');
@@ -101,10 +120,10 @@ function assets(source) {
 function htmlFor(html, style) {
   const { palette, mode } = styles[style] || styles.ink;
   return assets(html)
-    .replace(
-      /<html [^>]*>/,
-      `<html lang="en" data-juno-style="${style}" data-juno-palette="${palette}" data-juno-mode="${mode}">`,
-    )
+    .replace(/<html ([^>]*)>/, (_, attrs) => {
+      const base = attrs.replace(/\s+data-juno-(?:style|palette|mode)="[^"]*"/g, '');
+      return `<html ${base} data-juno-style="${style}" data-juno-palette="${palette}" data-juno-mode="${mode}">`;
+    })
     .replaceAll(
       'rel="stylesheet" data-theme',
       style === 'bare' ? 'rel="stylesheet" data-theme disabled' : 'rel="stylesheet" data-theme',
@@ -122,6 +141,8 @@ async function build(style, output) {
     let data = bytes;
     if (name.endsWith('.html')) data = Buffer.from(htmlFor(bytes.toString(), style));
     if (name.endsWith('/sw.js')) data = Buffer.from(assets(bytes.toString()));
+    if (name === 'rail.js')
+      data = Buffer.from(bytes.toString().replace('../../dist/js/rail-edge.js', './rail-edge.js'));
     await archive.add(name, new Uint8ArrayReader(data), {
       lastModDate: new Date('2020-01-01T00:00:00Z'),
     });

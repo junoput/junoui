@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-juno-style="orbit" data-juno-palette="flight" data-juno-mode="dark">
+<html lang="en" data-juno-instant-layout="subtree" data-juno-style="orbit" data-juno-palette="flight" data-juno-mode="dark">
 <head>
   <meta charset="utf-8">
   <title>junoui Fit</title>
@@ -40,7 +40,7 @@
         <div><dt>Page offset <small>X / Y</small></dt><dd id="page"></dd></div>
         <div><dt>Side overflow</dt><dd id="overflow"></dd></div>
         <div><dt>Header / footer gap</dt><dd id="drift"></dd></div>
-        <div><dt>Content scroll</dt><dd id="scroll"></dd></div>
+        <div><dt>Content scroll</dt><dd id="scroll">0 px</dd></div>
       </dl>
       <button id="scroll-test" type="button" class="juno-btn juno-btn--ghost">Run scroll test
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3m-5 5 5-5 5 5m0 8-5 5-5-5"/></svg>
@@ -79,6 +79,25 @@
     </section>
     <section id="rotation" aria-labelledby="rotation-title">
       <h2 id="rotation-title">Orientation</h2>
+      <details id="direction">
+        <summary>Rotation readings</summary>
+        <div class="readings">
+          <p id="turn-sideways">Turn the phone sideways to record the camera side.</p>
+          <div id="mark-side" hidden>
+            <p id="side-label">Camera side</p>
+            <div role="group" aria-labelledby="side-label">
+              <button type="button" class="juno-btn juno-btn--ghost" data-camera="left">Left</button>
+              <button type="button" class="juno-btn juno-btn--ghost" data-camera="right">Right</button>
+            </div>
+            <p id="side-result" role="status"></p>
+          </div>
+          <dl>
+            <div><dt>Screen type</dt><dd id="screenType"></dd></div>
+            <div><dt>Screen angle</dt><dd id="screenAngle"></dd></div>
+            <div><dt>Window angle</dt><dd id="windowAngle"></dd></div>
+          </dl>
+        </div>
+      </details>
       <div class="juno-seg" role="group" aria-label="Requested orientation">
         <button type="button" class="juno-seg__opt" value="any" aria-pressed="true">Either</button>
         <button type="button" class="juno-seg__opt" value="portrait" aria-pressed="false">Portrait</button>

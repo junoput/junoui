@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-juno-style="orbit" data-juno-palette="flight" data-juno-mode="dark">
+<html lang="en" data-juno-instant-layout="subtree" data-juno-style="orbit" data-juno-palette="flight" data-juno-mode="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -19,9 +19,10 @@
   <script defer src="../../../dist/icons/inline-classic.js"></script>
   <script defer src="../../../dist/js/viewport.js"></script>
   <script defer src="./style.js"></script>
+  <script defer src="../rail.js"></script>
   <script defer src="./app.js"></script>
 </head>
-<body class="juno-frame juno-frame--screen juno-frame--side-rail" data-juno-viewport>
+<body class="juno-frame juno-frame--screen juno-frame--side-rail" data-juno-viewport data-juno-auto-rail>
   <header class="juno-frame__header juno-line">
     <h1><svg viewBox="0 0 36 36" width="27" height="27" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="3" transform="rotate(34 18 18)"><ellipse cx="18" cy="18" rx="14.5" ry="15.6"/><ellipse cx="18" cy="18" rx="9.2" ry="15.6"/><ellipse cx="18" cy="18" rx="3.4" ry="15.6"/></g></svg>Flight log</h1>
     <button id="style" class="juno-btn juno-btn--sm juno-btn--ghost" type="button"><svg class="juno-icon" width="18" height="18" aria-hidden="true"><use href="#juno-i-swatches"/></svg><span>Try Ink</span></button>

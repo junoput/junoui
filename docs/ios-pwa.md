@@ -204,10 +204,9 @@ junoui is a stylesheet. Everything below is outside what CSS can reach.
 
 **#3 is the one that catches people**, because it is silent in both directions:
 miss it and the app letterboxes with a correct stylesheet installed, ship it and
-nothing confirms it worked except a screenshot of the device. Rows 2, 3 and 8
-are specified in full — declarations, status-bar-style semantics, the exact
-letterbox predicate — in
-[the consumer `<head>` contract](./ios-conformance.md#becoming-a-home-screen-web-app-the-consumer-head-contract).
+nothing confirms it worked except a screenshot of the device. See the [Home Screen declarations](./ios-conformance.md#becoming-a-home-screen-web-app-the-consumer-head-contract)
+for rows 2 and 3. Use the [letterbox check](./ios-conformance.md#the-letterbox-flag-data-juno-letterboxed)
+for row 8. It clears the flag in landscape.
 
 ---
 

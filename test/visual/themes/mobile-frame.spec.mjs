@@ -3,7 +3,11 @@ import { readFile } from 'node:fs/promises';
 
 const fit = '/themes/showcase/device/fit/';
 const mobile = '/themes/showcase/starter/mobile/';
-test.use({ viewport: { width: 375, height: 670 }, hasTouch: true, reducedMotion: 'reduce' });
+test.use({
+  viewport: { width: 375, height: 670 },
+  hasTouch: true,
+  contextOptions: { reducedMotion: 'reduce' },
+});
 
 async function geometry(page) {
   return page.evaluate(() => {
@@ -168,6 +172,16 @@ test('visual viewport enhancement fits the keyboard, retains focus and releases 
   await resize(367, 60);
   aligned(await geometry(page), { top: 60, bottom: 243 });
   await expect(page.locator('#drift')).toHaveText('0 / 0 px');
+  for (const [height, offset] of [
+    [-33554432, 0],
+    [367, NaN],
+  ]) {
+    await resize(height, offset);
+    expect(await page.locator('body').getAttribute('data-juno-keyboard')).toBeNull();
+    aligned(await geometry(page), { top: 0, bottom: 0 });
+    await resize(367, 60);
+    aligned(await geometry(page), { top: 60, bottom: 243 });
+  }
   await resize(250, 106, 2);
   await expect(page.locator('body')).not.toHaveAttribute('data-juno-keyboard', '');
   aligned(await geometry(page), { top: 0, bottom: 0 });
@@ -289,6 +303,71 @@ test('Flight log reopens offline and scopes the worker to its own folder', async
   await context.setOffline(false);
   await offline.goto(fit);
   expect(await offline.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
+});
+
+test('Fit keeps camera buttons in the pane with the Safari bars expanded', async ({ page }) => {
+  await page.setViewportSize({ width: 874, height: 296 });
+  await page.goto(fit + '#rotation');
+  const before = await geometry(page);
+  await page.getByText('Rotation readings').tap();
+  const controls = page.locator('#mark-side button');
+  await expect(controls).toHaveCount(2);
+  for (const button of await controls.all()) {
+    await expect(button).toBeInViewport({ ratio: 1 });
+    const box = await button.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+  await controls.last().tap();
+  await expect(page.locator('#side-result')).toHaveText('Right edge recorded.');
+  await expect(page.locator('#side-result')).toBeInViewport({ ratio: 1 });
+  const after = await geometry(page);
+  expect(after.top).toBe(before.top);
+  expect(after.bottom).toBe(before.bottom);
+  expect(after.document).toEqual([0, 0, 0, 0]);
+  expect(after.overflow).toEqual([0, 0, 0, 0]);
+});
+
+test('Fit records both camera edges when only the orientation angle changes', async ({ page }) => {
+  await page.addInitScript(() => {
+    const rotation = new EventTarget();
+    rotation.type = 'landscape-primary';
+    rotation.angle = 90;
+    Object.defineProperty(screen, 'orientation', { value: rotation });
+    Object.defineProperty(window, 'orientation', { get: () => (rotation.angle === 90 ? 90 : -90) });
+  });
+  await page.setViewportSize({ width: 874, height: 402 });
+  await page.goto(fit + '#rotation');
+  await page.getByText('Rotation readings').click();
+  await expect(page.locator('#screenAngle')).toHaveText('90°');
+  await expect(page.locator('#windowAngle')).toHaveText('90°');
+  await expect(page.locator('#direction')).toBeInViewport({ ratio: 1 });
+  await page.getByRole('button', { name: 'Left', exact: true }).click();
+  await expect(page.locator('#side-result')).toContainText('Left');
+  await page.evaluate(() => {
+    screen.orientation.angle = 270;
+    screen.orientation.type = 'landscape-secondary';
+    screen.orientation.dispatchEvent(new Event('change'));
+  });
+  await expect(page.locator('#screenAngle')).toHaveText('270°');
+  await expect(page.locator('#windowAngle')).toHaveText('-90°');
+  await expect(page.locator('#side-result')).toBeEmpty();
+  await page.getByRole('button', { name: 'Right', exact: true }).click();
+  await expect(page.locator('#side-result')).toContainText('Right');
+  await page.setViewportSize({ width: 402, height: 874 });
+  await expect(page.locator('#mark-side')).toBeHidden();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Save measurements' }).click();
+  const samples = JSON.parse(await readFile(await (await download).path(), 'utf8'));
+  const sides = samples.filter((s) => s.reason.startsWith('camera-'));
+  expect(sides).toMatchObject([
+    { reason: 'camera-left', screenType: 'landscape-primary', screenAngle: 90, windowAngle: 90 },
+    {
+      reason: 'camera-right',
+      screenType: 'landscape-secondary',
+      screenAngle: 270,
+      windowAngle: -90,
+    },
+  ]);
 });
 
 test('orientation prompt preserves the task on rotation and releases a granted lock', async ({

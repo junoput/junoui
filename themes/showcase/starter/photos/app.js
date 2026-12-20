@@ -184,17 +184,15 @@
     });
   }
 
-  // A system status bar can extend a flat page colour. Match the top
-  // of the visible crop so the strip joins the photo. Only sample the
-  // bundled, same-origin examples. User files retain the neutral edge.
-  const systemBar = !document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  // Safari may extend the page colour around the camera. Match the visible
+  // crop in either entry point. Only bundled examples go through canvas.
   const edgeTheme = document.querySelector('meta[name="theme-color"]');
   function setEdge(color = '#101114') {
-    document.documentElement.style.setProperty('--photo-edge', color);
+    const style = document.documentElement.style;
+    if (style.getPropertyValue('--photo-edge') !== color) style.setProperty('--photo-edge', color);
     if (edgeTheme && edgeTheme.content !== color) edgeTheme.content = color;
   }
   function matchEdge() {
-    if (!systemBar) return;
     const photo = photos[index];
     const img = photo.image;
     const w = viewer.clientWidth,
@@ -344,6 +342,67 @@
     glyph(id('fit'), fitting ? 'arrows-out' : 'bounding-box');
   });
 
+  const params = new URLSearchParams(location.search);
+  // The photo stays mounted when the action row moves. A preview URL can
+  // demonstrate either layout without overwriting the installed preference.
+  const bottom = id('bottom');
+  const layoutKey = 'junoui:landscape-actions';
+  const requested = params.get('actions');
+  if (requested === 'bottom' || requested === 'side') bottom.checked = requested === 'bottom';
+  else {
+    try {
+      bottom.checked = localStorage.getItem(layoutKey) === 'bottom';
+    } catch {
+      /* optional */
+    }
+  }
+  function positionActions() {
+    for (const group of [controls, filters])
+      group.toggleAttribute('data-juno-bottom-actions', bottom.checked);
+  }
+  positionActions();
+  bottom.addEventListener('change', () => {
+    positionActions();
+    if (window !== window.top) return;
+    try {
+      localStorage.setItem(layoutKey, bottom.checked ? 'bottom' : 'side');
+    } catch {
+      /* The choice is still usable for this visit. */
+    }
+  });
+
+  // An explicit library link opens a bundled photo. Ignore unknown keys.
+  const entry = photos.findIndex((photo) => photo.key === params.get('photo'));
+  const libraryButton = id('library');
+  if (entry >= 0) {
+    label(libraryButton, 'Back to Landscapes');
+    glyph(libraryButton, 'caret-left');
+    libraryButton.removeAttribute('aria-expanded');
+    libraryButton.removeAttribute('aria-controls');
+  }
+  function toggleLibrary() {
+    if (entry < 0) return library(grid.hidden);
+    const destination = new URL('./library.html', location.href);
+    const referrer = document.referrer && new URL(document.referrer);
+    if (
+      history.length > 1 &&
+      referrer &&
+      referrer.origin === destination.origin &&
+      referrer.pathname === destination.pathname
+    ) {
+      history.back();
+      return;
+    }
+    // A direct link or new tab has no previous library entry.
+    if (location.pathname.endsWith('/system.html'))
+      destination.searchParams.set('status', 'system');
+    destination.searchParams.set('style', document.documentElement.dataset.junoStyle);
+    if (params.get('size') === 'large') destination.searchParams.set('size', 'large');
+    if (requested === 'bottom' || requested === 'side')
+      destination.searchParams.set('actions', bottom.checked ? 'bottom' : 'side');
+    destination.hash = photos[index].key || photos[entry].key;
+    location.replace(destination.href);
+  }
   function filter(only) {
     favoritesOnly = only;
     activeButton(id('all'), !only);
@@ -359,9 +418,11 @@
     grid.scrollTop = 0;
   }
   function library(open, at = index) {
-    id('library').setAttribute('aria-expanded', String(open));
-    label(id('library'), open ? 'Close library' : 'Open library');
-    glyph(id('library'), open ? 'x' : 'squares-four');
+    if (entry < 0) {
+      libraryButton.setAttribute('aria-expanded', String(open));
+      label(libraryButton, open ? 'Close library' : 'Open library');
+      glyph(libraryButton, open ? 'x' : 'squares-four');
+    }
     grid.hidden = filters.hidden = !open;
     viewer.hidden = controls.hidden = strip.hidden = open;
     if (open) {
@@ -377,7 +438,7 @@
       photos[at].slide.focus({ preventScroll: true });
     }
   }
-  id('library').addEventListener('click', () => library(grid.hidden));
+  libraryButton.addEventListener('click', toggleLibrary);
   id('all').addEventListener('click', () => filter(false));
   id('favorites').addEventListener('click', () => filter(true));
   document.addEventListener('keydown', (event) => {
@@ -386,7 +447,7 @@
     if (event.key === 'Escape') {
       if (viewer.hidden) library(false);
       else if (header.hidden) chrome(true);
-      else library(true);
+      else toggleLibrary();
       return;
     }
     if (viewer.hidden) return;
@@ -453,7 +514,7 @@
     if (photos.length > start) library(false, start);
     if (failed) announce('Some files could not be opened on this device.');
   });
-  show(0, false);
+  show(Math.max(entry, 0), false);
   if ('serviceWorker' in navigator && isSecureContext && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker
       .register('./sw.js')

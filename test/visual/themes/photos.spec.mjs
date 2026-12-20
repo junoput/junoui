@@ -2,7 +2,11 @@ import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
 const route = '/themes/showcase/starter/photos/';
-test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, reducedMotion: 'reduce' });
+test.use({
+  viewport: { width: 375, height: 812 },
+  hasTouch: true,
+  contextOptions: { reducedMotion: 'reduce' },
+});
 
 async function edges(page, insets) {
   return page.evaluate(({ top, right, bottom, left }) => {
@@ -128,6 +132,14 @@ test('a local file can be viewed and saved without a network upload or a persist
   page.on('request', (r) => {
     if (r.method() !== 'GET') requests.push(r.method());
   });
+  await page.addInitScript(() => {
+    const draw = CanvasRenderingContext2D.prototype.drawImage;
+    window.sampledLocalPhoto = false;
+    CanvasRenderingContext2D.prototype.drawImage = function (source, ...args) {
+      if (source.src?.startsWith('blob:')) window.sampledLocalPhoto = true;
+      return draw.call(this, source, ...args);
+    };
+  });
   await page.goto(route);
   const image = await readFile('themes/showcase/starter/photos/images/forest.jpg');
   const name = 'Personal <example>.jpg';
@@ -137,6 +149,9 @@ test('a local file can be viewed and saved without a network upload or a persist
   const photo = page.locator('#viewer button[tabindex="0"] img');
   await expect(photo).toHaveAttribute('src', /^blob:/);
   await expect(photo).toBeInViewport();
+  await expect(photo).toHaveJSProperty('complete', true);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#101114');
+  expect(await page.evaluate(() => window.sampledLocalPhoto)).toBe(false);
   await page.locator('#heart').click();
   await page.locator('#info').click();
   const pending = page.waitForEvent('download');
@@ -171,6 +186,11 @@ test('the offline viewer caches the supplied gallery and no personal files', asy
         .evaluate((image) => image.naturalWidth),
     )
     .toBeGreaterThan(500);
+  await page.goto(route + 'library.html');
+  await page.getByRole('link', { name: 'Tide line' }).click();
+  await expect(page.locator('#title')).toHaveText('Tide line');
+  await page.getByRole('button', { name: 'Back to Landscapes' }).click();
+  await expect(page.getByRole('link', { name: 'Tide line' })).toBeVisible();
   await page.goto('/themes/showcase/starter/photos/system.html');
   await expect(page.locator('meta[name="apple-mobile-web-app-title"]')).toHaveAttribute(
     'content',
@@ -180,6 +200,8 @@ test('the offline viewer caches the supplied gallery and no personal files', asy
   await page.locator('#files').setInputFiles('themes/showcase/starter/mobile/icon-192.png');
   await expect(page.locator('#title')).toHaveText('icon-192.png');
   await page.evaluate(async () => {
+    const rail = await caches.match(new URL('../../../dist/js/rail-edge.js', location.href));
+    if (!rail?.ok) throw Error('Missing offline rail module');
     for (const name of await caches.keys()) {
       const entries = await (await caches.open(name)).keys();
       if (

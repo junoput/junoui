@@ -86,6 +86,7 @@ test('the standalone scaffold only owns layout', () => {
     new Set([
       '--juno-frame-width',
       '--juno-frame-rail-width',
+      '--juno-rail-inset',
       '--juno-hit-inset',
       '--juno-frame-gap',
       '--juno-tools-width',
@@ -121,6 +122,8 @@ test('the temporary phone preview is limited to the explicit demo files under on
   const path = 'showcase/starter/photos/';
   assert.equal(file(prefix + path), path + 'index.html');
   assert.equal(file(prefix + path + 'system.html?checked=true'), path + 'system.html');
+  for (const name of ['library.html', 'library.js', 'library-layout.css', 'library-theme.css'])
+    assert.equal(file(prefix + path + name), path + name);
   for (const invalid of [
     '/' + path,
     '/another/' + path,
@@ -136,6 +139,22 @@ test('the temporary phone preview is limited to the explicit demo files under on
   ]) {
     assert.equal(file(invalid), undefined, invalid);
   }
+});
+
+test('Clock test isolates the system status bar on a static page', () => {
+  const prefix = '/junoui-test/';
+  const dir = 'showcase/device/clock/';
+  const file = deviceFile(prefix + dir, prefix);
+  assert.equal(file, dir + 'index.html');
+  assert.equal(deviceFile(prefix + dir + 'manifest.webmanifest', prefix), undefined);
+  const html = readFileSync('themes/' + file, 'utf8');
+  assert.match(html, /<h1>Clock test<\/h1>/);
+  assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);
+  assert.match(html, /name="viewport" content="[^"]*viewport-fit=cover/);
+  assert.doesNotMatch(
+    html,
+    /apple-mobile-web-app-status-bar-style|<(?:script|link)\b|@import|url\(/i,
+  );
 });
 
 for (const [entry, translucent] of apps) {
@@ -196,8 +215,16 @@ test('the starter contains local assets, permissions and the shipping viewport c
     for (const name of [
       'index.html',
       'blank.html',
+      'guide.html',
+      'guide.css',
+      'settings/index.html',
+      'settings/layout.css',
+      'settings/theme.css',
+      'settings/form.js',
+      'settings/app.js',
       'photos/index.html',
       'photos/system.html',
+      'photos/library.html',
       'mobile/index.html',
       'photos/CREDITS.md',
       'theme/Phosphor-LICENSE.txt',
@@ -206,8 +233,38 @@ test('the starter contains local assets, permissions and the shipping viewport c
     ]) {
       assert.ok(files.get(name)?.uncompressedSize > 0, name);
     }
-    for (const name of ['viewport.js', 'visual-viewport.js', 'visual-viewport.d.ts']) {
+    for (const name of [
+      'viewport.js',
+      'visual-viewport.js',
+      'visual-viewport.d.ts',
+      'rail-edge.js',
+      'rail-edge.d.ts',
+    ]) {
       assert.equal(await read(name), readFileSync('dist/js/' + name, 'utf8'));
+    }
+    assert.equal(await read('scaffold.css'), readFileSync('dist/css/juno-scaffold.css', 'utf8'));
+    for (const name of [
+      'photos/app.js',
+      'photos/layout.css',
+      'photos/rail.css',
+      'photos/theme.css',
+      'photos/library-layout.css',
+      'photos/library-theme.css',
+      'photos/library.js',
+    ]) {
+      assert.equal(await read(name), readFileSync('themes/showcase/starter/' + name, 'utf8'));
+    }
+    for (const name of [
+      'photos/index.html',
+      'photos/system.html',
+      'photos/library.html',
+      'mobile/index.html',
+    ]) {
+      assert.match(await read(name), /<html [^>]*data-juno-instant-layout="subtree"/, name);
+    }
+    assert.match(await read('rail.js'), /import\('\.\/rail-edge\.js'\)/);
+    for (const app of ['mobile', 'photos']) {
+      assert.ok((await read(app + '/sw.js')).includes("'../rail-edge.js'"));
     }
     for (const name of files.keys()) {
       assert.ok(!name.startsWith('/') && !name.split('/').includes('..'), name);

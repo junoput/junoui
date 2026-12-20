@@ -11,6 +11,10 @@ h1 { font-size:1.25rem; font-weight:590; letter-spacing:-.035em; margin-inline-e
 .juno-btn { --juno-btn-size:44px; }
 .tools,.caption { justify-content:space-between; flex-wrap:wrap; }
 .tools { margin-block:1.5rem; }
+.device-tools { margin-inline-start:auto; }
+.device-tools button { min-inline-size:44px; }
+.model[hidden] { display:none; }
+#flip:disabled { cursor:default; opacity:.45; }
 .model { position:relative; }
 .model select { min-block-size:44px; padding:0 2.125rem 0 .875rem; border-radius:var(--juno-radius-control); font:inherit; color:var(--juno-data); border:1px solid var(--juno-border); background:var(--juno-s0); appearance:none; cursor:pointer; }
 .model .juno-icon { position:absolute; right:.625rem; pointer-events:none; }
@@ -38,22 +42,43 @@ h1 { font-size:1.25rem; font-weight:590; letter-spacing:-.035em; margin-inline-e
 }
 .screen { position:absolute; inset:0; border-radius:var(--curve,44px); overflow:hidden; isolation:isolate; }
 iframe { position:absolute; inset:0; border:none; width:100%; height:100%; }
+/* The measured system install retained its launch tint between photos. */
+[data-system-bar] .screen { background:#6a7eb1; }
+[data-system-bar] #photos { top:var(--status-height); height:calc(100% - var(--status-height)); }
 .screen::before,.screen::after { content:""; background:#09090b; pointer-events:none; position:absolute; z-index:1; }
 .screen::before { top:50%; left:0; width:30px; height:202px; transform:translateY(-50%); border-radius:0 22px 22px 0; }
 [data-portrait] .screen::before { left:50%; top:0; width:202px; height:30px; transform:translateX(-50%); border-radius:0 0 22px 22px; }
 [data-island] .screen::before { left:14px; width:36px; height:126px; border-radius:22px; background:black; }
 [data-island][data-portrait] .screen::before { left:50%; top:14px; width:126px; height:36px; }
+[data-camera-right]:not([data-portrait]) .screen::before { left:auto; right:0; transform:translateY(-50%) scaleX(-1); }
+[data-camera-right][data-island]:not([data-portrait]) .screen::before { right:14px; }
 .screen::after { bottom:6px; left:50%; width:134px; height:5px; border-radius:10px; background:#fff; mix-blend-mode:difference; transform:translateX(-50%); }
 .caption { margin-block-start:1rem; color:var(--juno-label); font-size:.875rem; }
 .caption output { font-variant-numeric:tabular-nums; }
 @media (width < 600px) {
-  header { flex-wrap:wrap; gap:.375rem; padding-block-end:.875rem; }
-  h1 { order:1; flex-basis:100%; font-size:1.5rem; }
-  .back { margin-inline-end:auto; }
+  body { padding-block:max(env(safe-area-inset-top,0px),.75rem) max(env(safe-area-inset-bottom,0px),.75rem); }
+  header { flex-wrap:wrap; gap:.375rem; padding-block-end:.625rem; }
+  h1 { font-size:clamp(1rem,4.7vw,1.25rem); }
+  .back { inline-size:44px; justify-content:center; gap:0; font-size:0; }
   .back::after { content:none; }
-  .tools { margin-block:1rem; }
-  .juno-seg,.device-tools { inline-size:100%; }
+  #open { padding-inline:.625rem; font-size:.875rem; }
+  .tools { margin-block:.75rem; gap:.5rem; }
+  .stage { padding-block:1rem; }
+  .juno-seg,.device-tools,#placement,#status-choice { inline-size:100%; }
+  .juno-seg label { flex:1; justify-content:center; }
+  .tools:has(#spacing:not([hidden])) :is(#spacing,#placement) { flex:1 1 10rem; }
+  .device-tools { gap:.375rem; }
+  .device-tools button { padding-inline:.6rem; }
   .device-tools > * { flex:auto; }
   .model select { width:100%; }
   .caption { gap:.25rem; }
+}
+
+@media (width < 380px) {
+  #open .juno-icon { display:none; }
+}
+
+@media (width < 450px) {
+  .device-tools button { flex:none; inline-size:44px; }
+  .device-tools button span { display:none; }
 }

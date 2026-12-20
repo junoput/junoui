@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-const { fit } = JSON.parse(readFileSync('docs/research/iphone.json', 'utf8'));
+const { devices, fit, landscapeCamera, safariCamera, systemInstall, statusColorTrial } = JSON.parse(
+  readFileSync('docs/research/iphone.json', 'utf8'),
+);
 const phone = fit.find((r) => r.device === 'phone' && r.name === 'landscape');
 const island = fit.find((r) => r.device === 'simulator' && r.name === 'landscape');
 const safari = fit.find((r) => r.name === 'safariLandscape');
@@ -11,7 +13,7 @@ const flight = '/themes/showcase/starter/mobile/';
 test.use({
   viewport: { width: 375, height: 812 },
   hasTouch: true,
-  reducedMotion: 'reduce',
+  contextOptions: { reducedMotion: 'reduce' },
   serviceWorkers: 'block',
 });
 
@@ -245,6 +247,433 @@ test('the phone preview changes orientation and profile without reloading either
     await expect(page.locator('#device')).toBeInViewport({ ratio: 0.99 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
+});
+
+// Replay the installed 17 Pro observations. A half turn fires a change
+// event without requiring a resize or unequal physical safe insets.
+async function phoneAngles(page, legacy = false) {
+  await page.addInitScript(
+    ({ turn, legacy }) => {
+      Object.defineProperty(navigator, 'standalone', { value: true });
+      const screenData = new EventTarget();
+      screenData.type = turn.screenType;
+      screenData.angle = turn.screenAngle;
+      Object.defineProperty(screen, 'orientation', { value: legacy ? undefined : screenData });
+      Object.defineProperty(window, 'orientation', { value: turn.windowAngle, writable: true });
+    },
+    { turn: landscapeCamera.turns[0], legacy },
+  );
+}
+
+async function flipTo(page, turn) {
+  await page.evaluate(({ screenAngle, screenType, windowAngle }) => {
+    window.orientation = windowAngle;
+    if (screen.orientation) {
+      screen.orientation.angle = screenAngle;
+      screen.orientation.type = screenType;
+      screen.orientation.dispatchEvent(new Event('change'));
+    } else window.dispatchEvent(new Event('orientationchange'));
+  }, turn);
+}
+
+test('a browser tab keeps physical safe areas when the reported angle is stale', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const orientation = Object.assign(new EventTarget(), { angle: 90, type: 'landscape-primary' });
+    Object.defineProperty(screen, 'orientation', { value: orientation });
+    Object.defineProperty(window, 'orientation', { value: 90, writable: true });
+  });
+  await page.goto(photos + '?actions=bottom');
+  const stage = page.locator('body');
+  // Even a host with a compact rail preference cannot trust the camera
+  // side in this test. Preserve both physical insets through a half turn.
+  await stage.evaluate((el) => el.style.setProperty('--juno-rail-inset', '16px'));
+  // Replay the 874 × 296 tab at both physical camera positions. The
+  // measured flip changed neither JS reading and delivered no event.
+  await turn(page, safari);
+  expect(safariCamera.layout).toEqual(safari.visible);
+  for (const observation of [safariCamera.before, safariCamera.after]) {
+    expect(await page.evaluate(() => [screen.orientation.angle, window.orientation])).toEqual([
+      observation.screenAngle,
+      observation.windowAngle,
+    ]);
+    await expect(stage).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+    const controls = await targets(
+      page,
+      '#library,#add,.controls button,#strip [aria-current]',
+      safari,
+    );
+    for (const control of controls) {
+      const space =
+        observation.camera === 'left' ? control.left : safari.visible[0] - control.right;
+      expect(space).toBeGreaterThanOrEqual(62);
+    }
+  }
+  // A taller browser with a narrow-rail preference stays safe too.
+  await turn(page, island);
+  const safety = async () => {
+    await expect(stage).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+    const thumb = page.locator('#strip');
+    await expect
+      .poll(async () => {
+        const { x, width } = await thumb.boundingBox();
+        return Math.min(x, island.visible[0] - x - width);
+      })
+      .toBe(80);
+    await targets(page, '#library,#add,.controls button,#strip [aria-current]', island);
+  };
+  await safety();
+  await page.evaluate(() => {
+    window.orientation = -90;
+    window.dispatchEvent(new Event('orientationchange'));
+    screen.orientation.dispatchEvent(new Event('change'));
+  });
+  await safety();
+});
+
+test('tab placement follows a turn through portrait and pageshow without tightening either edge', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const orientation = Object.assign(new EventTarget(), { angle: 90, type: 'landscape-primary' });
+    Object.defineProperty(screen, 'orientation', { value: orientation });
+    Object.defineProperty(window, 'orientation', { value: 90, writable: true });
+  });
+  await page.route('**/starter/**/index.html*', async (route) => {
+    const response = await route.fetch();
+    const body = (await response.text()).replace(
+      'data-juno-auto-rail',
+      'data-juno-auto-rail="placement"',
+    );
+    await route.fulfill({ response, body });
+  });
+  for (const [url, rail, buttons] of [
+    [
+      photos + 'index.html?actions=bottom',
+      '#strip',
+      '#library,#add,.controls button,#strip [aria-current]',
+    ],
+    [flight + 'index.html', 'footer nav', 'nav a'],
+  ]) {
+    await page.goto(url);
+    const frame = page.locator('body');
+    await frame.evaluate((el) => el.style.setProperty('--juno-rail-inset', '16px'));
+    async function check(edge) {
+      await expect(frame).toHaveAttribute('data-juno-rail-edge', edge);
+      await expect(frame).toHaveAttribute('data-juno-rail-source', 'tab');
+      const box = await page.locator(rail).boundingBox();
+      const distance = edge === 'right' ? island.visible[0] - box.x - box.width : box.x;
+      expect(distance).toBeGreaterThanOrEqual(62);
+      expect(distance).toBeLessThan(110);
+      await targets(page, buttons, island);
+    }
+    await turn(page, island);
+    await check('right');
+    await turn(page, upright);
+    await expect(frame).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+    await expect(frame).not.toHaveAttribute('data-juno-rail-source', /.+/);
+    await flipTo(page, landscapeCamera.turns[1]);
+    await turn(page, island);
+    await check('left');
+    await page.evaluate(() => {
+      screen.orientation.angle = window.orientation = 90;
+      window.dispatchEvent(new Event('pageshow'));
+    });
+    await check('right');
+    // Safari may leave the old angle after the hardware has moved. The
+    // opposite side may now be obstructed, so both insets still apply.
+    await page.evaluate(() => window.dispatchEvent(new Event('resize')));
+    await check('right');
+  }
+});
+
+test('conflicting installed angles restore the safe fallback until the readings agree', async ({
+  page,
+}) => {
+  await phoneAngles(page);
+  await page.goto(photos + '?actions=bottom');
+  await turn(page, island);
+  const body = page.locator('body');
+  await expect(body).toHaveAttribute('data-juno-rail-edge', 'right');
+  await page.evaluate(() => {
+    window.orientation = -90;
+    window.dispatchEvent(new Event('orientationchange'));
+  });
+  await expect(body).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+  await flipTo(page, landscapeCamera.turns[1]);
+  await expect(body).toHaveAttribute('data-juno-rail-edge', 'left');
+});
+
+test('a direct half turn moves the photo rail and preserves the physical bottom action row', async ({
+  page,
+}) => {
+  await phoneAngles(page);
+  await page.goto(photos + 'index.html?actions=bottom');
+  await page.locator('#next').click();
+  await expect(page.locator('#title')).toHaveText('Tide line');
+  const actions = page.locator('.controls');
+  const selected = page.locator('#strip [aria-current]');
+  for (const dir of ['ltr', 'rtl']) {
+    await turn(page, island, dir);
+    let last;
+    for (const sample of landscapeCamera.turns) {
+      await flipTo(page, sample);
+      const right = sample.camera === 'left';
+      await expect(page.locator('body')).toHaveAttribute(
+        'data-juno-rail-edge',
+        right ? 'right' : 'left',
+      );
+      await expect(actions).toHaveCSS('flex-direction', 'row');
+      const boxes = await targets(
+        page,
+        '#library,#add,#strip [aria-current],.controls button',
+        island,
+      );
+      const {
+        visible: [width, height],
+        safe: [, , bottom],
+      } = island;
+      for (const item of boxes.slice(0, 3)) expect(item.left > width / 2).toBe(right);
+      await expect(selected).toBeInViewport({ ratio: 1 });
+      const row = await actions.boundingBox();
+      expect(row.x + row.width / 2).toBe(width / 2);
+      expect(height - row.y - row.height).toBe(bottom + 8);
+      if (last) expect(row).toEqual(last);
+      last = row;
+      await expect(page.locator('#title')).toHaveText('Tide line');
+      await page.locator('#library').click();
+      await targets(page, '#library,#add,.filters button,#grid button', island);
+      await page.keyboard.press('Escape');
+    }
+  }
+  await turn(page, upright);
+  await expect(page.locator('body')).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+  await expect(page.locator('#strip')).toHaveCSS('flex-direction', 'row');
+  await expect(page.locator('#title')).toHaveText('Tide line');
+});
+
+test('bottom actions are optional, keep 44px targets on short screens and survive reopening', async ({
+  page,
+}) => {
+  await phoneAngles(page);
+  await page.goto(photos);
+  await turn(page, phone);
+  const controls = page.locator('.controls');
+  await expect(controls).toHaveCSS('flex-direction', 'column');
+  await page.locator('#info').click();
+  await page.getByText('Bottom actions in landscape').click();
+  await page.getByRole('button', { name: 'Close details' }).click();
+  await expect(controls).toHaveCSS('flex-direction', 'row');
+  await page.reload();
+  await expect(controls).toHaveCSS('flex-direction', 'row');
+  for (const sample of [
+    phone,
+    safari,
+    { visible: [568, 236], safe: [0, 0, 0, 0] },
+    { visible: [480, 230], safe: [0, 44, 20, 44] },
+  ]) {
+    await turn(page, sample);
+    await targets(page, '#library,#add,.controls button', sample);
+    await expect(controls).toHaveCSS('flex-direction', 'row');
+    expect(await controls.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  }
+  await page.goto(photos + '?actions=side');
+  await expect(controls).toHaveCSS('flex-direction', 'column');
+});
+
+test('legacy angles move flight and library navigation independently of text direction', async ({
+  page,
+}) => {
+  await phoneAngles(page, true);
+  for (const [url, selector] of [
+    [flight, 'footer'],
+    [photos + 'library.html', 'nav'],
+  ]) {
+    await page.goto(url);
+    for (const dir of ['ltr', 'rtl']) {
+      await turn(page, island, dir);
+      for (const sample of landscapeCamera.turns) {
+        await flipTo(page, sample);
+        const rail = await page.locator(selector).boundingBox();
+        expect(rail.x > island.visible[0] / 2).toBe(sample.camera === 'left');
+        await targets(page, selector + ' a, ' + selector + ' button', island);
+        if (selector === 'nav') {
+          const title = await page.locator('h1').boundingBox();
+          expect(title.x > island.visible[0] / 2).toBe(sample.camera === 'right');
+        }
+      }
+    }
+    await flipTo(page, { windowAngle: 0 });
+    await expect(page.locator('body')).not.toHaveAttribute('data-juno-rail-edge', /.+/);
+  }
+});
+
+test('the preview flips both phone profiles and switches layout without remounting the photo', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1170, height: 860 });
+  await page.goto(photos + '../../landscape.html?phone=17');
+  const gallery = page.frameLocator('#photos');
+  await gallery.locator('#next').click();
+  await expect(gallery.locator('#title')).toHaveText('Tide line');
+  for (const profile of ['island', 'notch']) {
+    await page.getByLabel('Screen size').selectOption(profile);
+    for (const edge of ['right', 'left']) {
+      await expect(gallery.locator('body')).toHaveAttribute('data-juno-rail-edge', edge);
+      await expect(page.locator('output')).toContainText(
+        edge === 'left' ? 'Camera right' : 'Camera left',
+      );
+      await page.getByRole('button', { name: 'Flip' }).click();
+    }
+  }
+  await page.getByLabel('Landscape actions').selectOption('side');
+  await expect(gallery.locator('.controls')).toHaveCSS('flex-direction', 'column');
+  await page.getByLabel('Landscape actions').selectOption('bottom');
+  await expect(gallery.locator('.controls')).toHaveCSS('flex-direction', 'row');
+  await page.getByRole('button', { name: 'Rotate' }).click();
+  await expect(page.getByRole('button', { name: 'Flip' })).toBeDisabled();
+  await expect(gallery.locator('#title')).toHaveText('Tide line');
+});
+
+test('the status bar comparison moves the photo controls without reloading the viewer', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1180, height: 900 });
+  await page.goto(photos + '../../landscape.html?orientation=portrait&status=system');
+  const image = page.frameLocator('#photos');
+  const bar = page.getByLabel('Portrait status bar');
+  const read = () =>
+    page.locator('#photos').evaluate((frame) => {
+      const button = frame.contentDocument.getElementById('library').getBoundingClientRect();
+      return {
+        height: frame.contentWindow.innerHeight,
+        strip: frame.offsetTop,
+        top: frame.offsetTop + button.top,
+      };
+    });
+  await expect(bar).toHaveValue('system');
+  await expect(page.locator('#open')).toHaveAttribute(
+    'href',
+    /photos\/system\.html\?actions=bottom/,
+  );
+  await expect.poll(read).toEqual({ height: 768, strip: 44, top: 52 });
+  await image.locator('#next').click();
+  await expect(image.locator('#title')).toHaveText('Tide line');
+  await bar.selectOption('edge');
+  await expect.poll(read).toEqual({ height: 812, strip: 0, top: 76 });
+  await expect(page.locator('#open')).toHaveAttribute('href', /photos\/\?actions=bottom/);
+  await bar.selectOption('system');
+  await page.getByLabel('Screen size').selectOption('island');
+  const [, height] = systemInstall.freshIcon.visible;
+  const strip = devices[systemInstall.device].screen[1] - height;
+  await expect.poll(read).toEqual({ height, strip, top: strip + 8 });
+  await expect(image.locator('body')).toHaveCSS('--juno-safe-top', '0px');
+  const tint = await page.locator('.screen').evaluate((el) => getComputedStyle(el).backgroundColor);
+  await image.locator('#next').click();
+  await expect(image.locator('#title')).toHaveText('Cloud level');
+  await expect(page.locator('.screen')).toHaveCSS('background-color', tint);
+  const rgb = statusColorTrial.withInitialColor.match(/[a-f0-9]{2}/gi).map((v) => parseInt(v, 16));
+  expect(tint).toBe('rgb(' + rgb.join(', ') + ')');
+  await image.locator('#prev').click();
+  await page.getByRole('button', { name: 'Rotate' }).click();
+  await expect(bar).toBeHidden();
+  await expect(page.getByLabel('Landscape actions')).toBeVisible();
+  await expect.poll(read).toEqual({ height: 402, strip: 0, top: 8 });
+  await expect(image.locator('#title')).toHaveText('Tide line');
+  await page.getByRole('button', { name: 'Rotate' }).click();
+  await expect(bar).toHaveValue('system');
+  await expect.poll(read).toEqual({ height: 812, strip: 62, top: 70 });
+  for (const [width, height] of [
+    [390, 844],
+    [375, 670],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect(page.locator('#device')).toBeInViewport({ ratio: 0.99 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
+test('a measured inset moves only the centred rail on the selected phone', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 890 });
+  await page.goto(photos + '../../landscape.html?phone=17&inset=20');
+  const inset = page.getByLabel('Rail spacing');
+  const flip = page.getByRole('button', { name: 'Flip' });
+  for (const id of ['photos', 'flight']) {
+    if (id === 'flight') await page.getByText('Flight log', { exact: true }).click();
+    const frame = page.frameLocator('#' + id);
+    const rail = frame.locator(id === 'photos' ? '#strip' : 'nav');
+    for (const gap of [20, 16, 'safe']) {
+      await inset.selectOption(String(gap));
+      const expected = gap === 'safe' ? (id === 'photos' ? 80 : 70) : gap;
+      for (const edge of ['right', 'left']) {
+        // A size container can finish layout on the frame after the attribute changes.
+        await expect
+          .poll(() =>
+            rail.evaluate((el, edge) => {
+              const box = el.getBoundingClientRect();
+              return edge === 'left' ? box.left : innerWidth - box.right;
+            }, edge),
+          )
+          .toBe(expected);
+        const metrics = await rail.evaluate((el, edge) => {
+          const rect = (node) => node.getBoundingClientRect();
+          const gap = (box) => (edge === 'left' ? box.left : innerWidth - box.right);
+          const inside = (node) => {
+            const box = rect(node);
+            return box.top >= rect(el).top && box.bottom <= rect(el).bottom;
+          };
+          const buttons = Array.from(el.querySelectorAll('button,a')).filter(inside);
+          const hit = buttons.every((node) => {
+            const { x, y, width, height } = rect(node);
+            return (
+              width >= 44 &&
+              height >= 44 &&
+              y >= 62 &&
+              y + height <= innerHeight - 62 &&
+              [0.12, 0.5, 0.88].every((f) =>
+                node.contains(document.elementFromPoint(x + width * f, y + height / 2)),
+              )
+            );
+          });
+          const style = getComputedStyle(document.body);
+          const physical = ['left', 'right', 'bottom'].map((k) =>
+            style.getPropertyValue('--juno-safe-' + k),
+          );
+          const corners = Array.from(document.querySelectorAll('#library,#add'), (node) =>
+            gap(rect(node)),
+          );
+          const actions = document.querySelector('.controls');
+          return {
+            physical,
+            hit,
+            count: buttons.length,
+            corners,
+            bottom: actions && innerHeight - rect(actions).bottom,
+          };
+        }, edge);
+        expect(metrics.physical).toEqual(['62px', '62px', '20px']);
+        expect(metrics.count).toBeGreaterThanOrEqual(3);
+        expect(metrics.hit).toBe(true);
+        if (id === 'photos') {
+          expect(metrics.corners).toEqual([82, 82]);
+          expect(metrics.bottom).toBe(28);
+        }
+        await flip.click();
+      }
+    }
+  }
+  await inset.selectOption('16');
+  await page.getByLabel('Screen size').selectOption('notch');
+  await expect(inset).toBeHidden();
+  const frame = page.frameLocator('#flight');
+  await expect(frame.locator('body')).toHaveCSS('--juno-rail-inset', '');
+  await expect
+    .poll(() =>
+      frame.locator('nav').evaluate((el) => innerWidth - el.getBoundingClientRect().right),
+    )
+    .toBe(52);
 });
 
 test('a vertical swipe on thumbnails and a horizontal swipe on the photo stay independent', async ({

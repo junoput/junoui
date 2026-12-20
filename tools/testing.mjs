@@ -30,6 +30,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
  *  the guard report components that have no defect. */
 const CLASS_RE = /(?<![-\w])juno-{1,2}[a-z0-9]+(?:[-_]{1,2}[a-z0-9]+)*/g;
 
+// Exclude only a literal event type in the first argument position. A
+// callback, event detail or JSX class can use that same spelling elsewhere.
+const EVENT_TYPE_RE =
+  /\b(?:new\s+(?:(?:window|globalThis)\.)?(?:Custom)?Event|(?:add|remove)EventListener)\s*\(\s*(["'`])juno-[a-z0-9-]+\1(?=\s*[,)])/g;
+
 /** The manifest this build ships. */
 export function loadJunoClasses() {
   return JSON.parse(readFileSync(join(HERE, '..', 'dist', 'classes.json'), 'utf8'));
@@ -49,7 +54,7 @@ export function stripComments(source) {
 }
 
 /**
- * `juno-*` class names appearing in a source file, comments excluded.
+ * `juno-*` class candidates, excluding comments and literal DOM event types.
  *
  * Matches anywhere in the code rather than parsing JSX: a class reaches the
  * DOM through a template literal, a ternary or a helper as often as through a
@@ -57,7 +62,8 @@ export function stripComments(source) {
  * would skip the conditional ones — which is exactly where a typo hides.
  */
 export function junoClassesIn(source) {
-  return [...new Set([...stripComments(source).matchAll(CLASS_RE)].map((m) => m[0]))].sort();
+  const code = stripComments(source).replace(EVENT_TYPE_RE, ' ');
+  return [...new Set([...code.matchAll(CLASS_RE)].map((m) => m[0]))].sort();
 }
 
 /** Minimal glob: supports `**`, `*` and `?`. No braces, no negation — a

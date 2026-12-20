@@ -20,6 +20,7 @@ function changeStyle() {
     name === 'ink'
       ? '../dist/junoui-starter.zip'
       : '../dist/previews/junoui-starter-' + name + '.zip';
+  document.querySelector('[data-library]').href = './starter/photos/library.html?style=' + name;
   document.querySelector('[data-photos]').href = './starter/photos/?style=' + name;
   document.querySelector('[data-system]').href = './starter/photos/system.html?style=' + name;
   document.querySelector('[data-flight]').href = './starter/mobile/?style=' + name;

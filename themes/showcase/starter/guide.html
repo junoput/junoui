@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en" data-juno-style="ink" data-juno-palette="mono" data-juno-mode="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Screen architecture and roadmap · junoui</title>
+  <link rel="stylesheet" href="../../dist/css/juno-scaffold.css">
+  <link rel="stylesheet" href="../../dist/css/juno-fonts.css">
+  <link rel="stylesheet" href="../../dist/css/juno.css">
+  <link rel="stylesheet" href="./guide.css">
+  <script defer src="../../dist/icons/inline-classic.js"></script>
+</head>
+<body class="juno-frame">
+  <header class="juno-frame__header">
+    <div class="brand">
+      <svg width="31" height="31" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="2.5" transform="rotate(34 18 18)">
+          <ellipse cx="18" cy="18" rx="14.5" ry="15.6"/>
+          <ellipse cx="18" cy="18" rx="9.2" ry="15.6"/>
+          <ellipse cx="18" cy="18" rx="3.4" ry="15.6"/>
+        </g>
+      </svg>
+      junoui
+    </div>
+    <nav aria-label="Guide">
+      <a href="#architecture">Architecture</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+  </header>
+  <main class="juno-frame__main">
+    <section id="architecture" aria-labelledby="title">
+      <div class="layers">
+        <h1 id="title">Anatomy of<br> a screen</h1>
+        <p class="intro">One album editor, four layers. Open a layer to see which files to change.</p>
+
+        <details name="layer" open>
+          <summary>
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-layout"/></svg>
+            Structure
+          </summary>
+          <code>index.html + layout.css</code>
+          <p>The scaffold positions the header, main pane and actions. In compact landscape, Save moves to the side. The form stays in place in the keyboard order.</p>
+        </details>
+        <details name="layer">
+          <summary>
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-hand-tap"/></svg>
+            Interaction
+          </summary>
+          <code>form.js</code>
+          <p>Rename the album, choose Revert and press Escape. Focus returns to Revert with the draft intact. The form also handles validation, saving and retry.</p>
+        </details>
+        <details name="layer">
+          <summary>
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-swatches"/></svg>
+            Appearance
+          </summary>
+          <code>theme.css + ../theme.js</code>
+          <p>Choose Orbit in the editor, then Scaffold only. The same HTML uses a different palette and typeface, then native controls. Your changes stay put.</p>
+        </details>
+        <details name="layer">
+          <summary>
+            <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-code"/></svg>
+            Application
+          </summary>
+          <code>app.js</code>
+          <p>Pick another cover and save it. Only this sample album changes. Replace its local storage and preview code with your product’s own data.</p>
+        </details>
+      </div>
+
+      <figure class="live">
+        <figcaption>
+          <fieldset class="juno-seg" aria-label="Example layout">
+            <label class="juno-seg__opt"><input type="radio" name="layout" value="portrait" checked><span>Portrait</span></label>
+            <label class="juno-seg__opt"><input type="radio" name="layout" value="landscape"><span>Landscape</span></label>
+          </fieldset>
+          <a href="settings/index.html">Open editor <svg class="juno-icon" aria-hidden="true"><use href="#juno-i-arrow-up-right"/></svg></a>
+        </figcaption>
+        <div class="stage">
+          <iframe title="Album settings example" src="settings/index.html"></iframe>
+        </div>
+      </figure>
+    </section>
+
+    <section id="roadmap" aria-labelledby="plan">
+      <div class="heading">
+        <h2 id="plan">Roadmap</h2>
+        <p class="intro">12–19 engineering days for one person, plus review and device access.</p>
+      </div>
+      <div class="route" aria-label="Delivery sequence" role="group">
+        <div class="stage-step">
+          <span>01</span>
+          <h3>Contracts</h3>
+          <small>1–2 days</small>
+          <p>Define the four layers and keyboard conventions.</p>
+        </div>
+        <div class="stage-step">
+          <span>02</span>
+          <h3>Settings</h3>
+          <small>2–3 days</small>
+          <p>Verify save, retry and discard across themes.</p>
+        </div>
+        <div class="parallel">
+          <div class="stage-step">
+            <span>03</span>
+            <h3>Photos</h3>
+            <small>3–4 days</small>
+            <p>Keep the same tile in view after zoom and rotation.</p>
+          </div>
+          <div class="stage-step">
+            <span>04</span>
+            <h3>Flight log &amp; forms</h3>
+            <small>2–4 days</small>
+            <p>Keep the draft and keyboard order on a style change.</p>
+          </div>
+        </div>
+        <div class="stage-step">
+          <span>05</span>
+          <h3>App pilot</h3>
+          <small>2–3 days</small>
+          <p>Use the package with an existing app and its own theme.</p>
+        </div>
+        <div class="stage-step">
+          <span>06</span>
+          <h3>Release</h3>
+          <small>2–3 days</small>
+          <p>Check real phones, upgrades and rollback.</p>
+        </div>
+      </div>
+      <p class="scope">This starter covers the first two steps. Photos and Flight log can be reviewed in parallel before the app pilot.</p>
+    </section>
+  </main>
+  <footer class="juno-frame__footer">
+    <strong>Explore the examples</strong>
+    <nav aria-label="Starter examples">
+      <a href="photos/index.html">Photos</a>
+      <a href="mobile/index.html">Flight log</a>
+      <a href="index.html">Print studio</a>
+    </nav>
+  </footer>
+</body>
+</html>

@@ -271,6 +271,32 @@
       "fieldVisible": true
     }
   ],
+  "landscapeCamera": {
+    "device": "simulator",
+    "context": "Separate photo client launched from the Home Screen",
+    "screen": [402, 874],
+    "layout": [874, 402],
+    "safe": [0, 62, 20, 62],
+    "turns": [
+      { "camera": "left", "screenAngle": 90, "screenType": "landscape-primary", "windowAngle": 90 },
+      {
+        "camera": "right",
+        "screenAngle": 270,
+        "screenType": "landscape-secondary",
+        "windowAngle": -90
+      }
+    ]
+  },
+  "safariCamera": {
+    "device": "simulator",
+    "context": "Separate photo client in a Safari tab, direct landscape half turn",
+    "runs": 2,
+    "layout": [874, 296],
+    "safe": [0, 62, 20, 62],
+    "before": { "camera": "left", "screenAngle": 90, "windowAngle": 90 },
+    "after": { "camera": "right", "screenAngle": 90, "windowAngle": 90 },
+    "events": { "orientationchange": 0, "screenChange": 0, "resize": 0, "visualViewportResize": 0 }
+  },
   "heightTrial": [
     {
       "name": "before",
@@ -422,6 +448,72 @@
       "hit": true
     }
   ],
+  "systemInstall": {
+    "device": "simulator",
+    "context": "Separate photo client, system-managed Home Screen bar in portrait",
+    "freshIcon": {
+      "visible": [402, 812],
+      "safeTop": 0,
+      "safeBottom": 34,
+      "controlTopInPage": 4,
+      "controlsSharp": true,
+      "retainedLaunchColor": true
+    },
+    "previousIcon": { "safeTop": 62, "configuredClearance": 12, "controlTopInPage": 78 }
+  },
+  "installedSignIn": {
+    "date": "2026-12-19",
+    "device": "simulator",
+    "method": "XCUITest",
+    "context": "Photo app with a fresh Home Screen icon",
+    "package": "0.11.0-internal.11",
+    "safariVisible": [402, 714],
+    "statusBar": "system",
+    "visible": [402, 812],
+    "controlTopInPage": 4,
+    "appBlur": false,
+    "keyboard": {
+      "visibleHeight": 436,
+      "steps": [
+        { "action": "Sign in", "focus": "Issuer", "offsetTop": 5, "errorY": [249, 269] },
+        { "action": "Return", "focus": "Client ID", "offsetTop": 94, "errorY": [333, 353] }
+      ],
+      "heightAfterDismissal": 812
+    },
+    "landscape": {
+      "visible": [874, 402],
+      "railAtChargingPort": true,
+      "railGap": { "leftTurn": 20, "rightTurn": 20 }
+    },
+    "returnToPortrait": {
+      "reservedOutsidePage": 62,
+      "controlsInPlace": true,
+      "missingAt30Seconds": ["clock", "signal"]
+    }
+  },
+  "plainStatusControl": {
+    "date": "2026-12-19",
+    "device": "simulator",
+    "method": "XCUITest",
+    "context": "Clock test, fresh Home Screen icon, static HTML without scripts or manifest",
+    "statusBar": "system",
+    "visible": [402, 812],
+    "webViewTop": 62,
+    "turns": ["landscapeLeft", "landscapeRight", "portrait"],
+    "indicators": ["clock", "Wi-Fi", "battery"],
+    "visibleAtLaunch": true,
+    "missingAtSecondsAfterReturn": [6, 32],
+    "visibleAfterHomeAndTap": false,
+    "visibleAfterFreshProcess": true,
+    "pixelComparison": {
+      "baseline": "Loaded portrait launch",
+      "samples": ["6s", "32s", "Home then tap"],
+      "firstPageRow": 186,
+      "darkPagePixelsWhereRgbSumBelow500": 28559,
+      "changedAbovePagePerSample": 5902,
+      "changedInsidePagePerSample": 0
+    }
+  },
   "statusColorTrial": {
     "device": "simulator",
     "home": true,

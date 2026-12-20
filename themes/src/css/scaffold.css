@@ -57,8 +57,13 @@ html:has(> body.juno-frame--screen) {
   overscroll-behavior: none;
 }
 
-.juno-frame--screen {
+/* An existing shell or toolbar can read the same top inset without
+ * adopting a frame. This attribute only sets a custom property. */
+.juno-frame--screen, [data-juno-status-inset] {
   --juno-frame-top: var(--juno-safe-top, env(safe-area-inset-top, 0px));
+}
+
+.juno-frame--screen {
   --juno-frame-bottom: var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px));
 
   /* Fast taps on the whole app, including unstyled HTML controls. Keep
@@ -81,6 +86,13 @@ html:has(> body.juno-frame--screen) {
  * the extra height to the reported top inset so an older icon with an
  * opaque status bar cannot gain a scrollable strip. */
 @media (display-mode: standalone) and (orientation: portrait) {
+  /* iOS can retain an old icon's translucent mode after the page drops
+   * the meta tag. An explicit clearance still works on a marked host.
+   * Leave system-bar installs and unconfigured hosts at their raw inset. */
+  [data-juno-status-inset] {
+    --juno-frame-top: calc(var(--juno-safe-top, env(safe-area-inset-top, 0px)) + clamp(0px, var(--juno-status-clearance, 0px), var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+  }
+
   @supports (height: 100lvh) {
     html:has(> body.juno-frame--screen):has(meta[name="apple-mobile-web-app-status-bar-style"][content="black-translucent"]) {
       block-size: min(100lvh, 100dvh + env(safe-area-inset-top, 0px));
@@ -89,11 +101,15 @@ html:has(> body.juno-frame--screen) {
     /* A system blur can extend below the reported inset (WebKit 301994).
      * Keep important content clear. Leave full-bleed artwork edge to edge.
      * A zero top inset must not create a gap on an opaque install. */
-    :where(html:has(meta[name="apple-mobile-web-app-status-bar-style"][content="black-translucent"])) .juno-frame--screen {
-      --juno-frame-top: calc(var(--juno-safe-top, env(safe-area-inset-top, 0px)) + min(var(--juno-status-clearance, 1.5rem), var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+    :where(html:has(meta[name="apple-mobile-web-app-status-bar-style"][content="black-translucent"])) {
+      &[data-juno-status-inset], & :is(.juno-frame--screen, [data-juno-status-inset]) {
+        --juno-frame-top: calc(var(--juno-safe-top, env(safe-area-inset-top, 0px)) + clamp(0px, var(--juno-status-clearance, 1.5rem), var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+      }
 
       /* Count any remaining gap only once toward bottom clearance. */
-      --juno-frame-bottom: max(0px, var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)) - clamp(0px, 100lvh - 100dvh, var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+      & .juno-frame--screen {
+        --juno-frame-bottom: max(0px, var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)) - clamp(0px, 100lvh - 100dvh, var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+      }
     }
   }
 }
@@ -112,6 +128,21 @@ html:has(> body.juno-frame--screen) {
   overflow: hidden auto;
   overscroll-behavior: contain;
   padding-block: clamp(1rem, 4%, 3rem);
+}
+
+/* A fixed photo viewer can leave a dark strip on return to the library
+ * in Safari. Opt in on the viewer alone. Installed windows and every
+ * other screen keep their existing positioning and keyboard offsets. */
+@media (display-mode: browser) {
+  @supports (height: 100dvh) and (overflow: clip) {
+    [data-juno-tab-viewer] {
+      position: relative;
+      inset: auto;
+      box-sizing: border-box;
+      block-size: 100dvh;
+      overflow: clip;
+    }
+  }
 }
 
 /* Full-bleed variant for photos, maps and video. Media fills the entire
@@ -184,6 +215,15 @@ html:has(> body.juno-frame--screen) {
       / var(--juno-frame-rail-width, 5.75rem) minmax(0, 1fr);
   }
 
+  /* A host can supply a physical edge even if the two safe insets match.
+   * Reverse just the grid tracks when the rail is opposite inline start. */
+  .juno-frame--screen.juno-frame--side-rail:not(.juno-frame--bleed):has(> .juno-frame__footer:not([hidden])):is([data-juno-rail-edge="right"]:dir(ltr), [data-juno-rail-edge="left"]:dir(rtl)) {
+    grid-template:
+      "header rail" auto
+      "main rail" minmax(0, 1fr)
+      / minmax(0, 1fr) var(--juno-frame-rail-width, 5.75rem);
+  }
+
   .juno-frame--side-rail:not(.juno-frame--bleed) > .juno-frame__header { grid-area: header; }
   .juno-frame--side-rail:not(.juno-frame--bleed) > .juno-frame__main { grid-area: main; }
 
@@ -224,6 +264,103 @@ html:has(> body.juno-frame--screen) {
     padding-left: calc(1rem + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
     padding-right: calc(1rem + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
     overflow: visible;
+  }
+
+  /* Leave the side open for vertical navigation. A marked group of
+   * actions stays centred above the physical home indicator. */
+  .juno-frame--side-rail.juno-frame--bleed > .juno-frame__footer > [data-juno-bottom-actions] {
+    position: absolute;
+    inset-block-end: calc(0.5rem + var(--juno-frame-bottom, 0px));
+    left: calc(0.5rem + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
+    right: calc(0.5rem + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
+    margin-inline: auto;
+    inline-size: fit-content;
+    display: flex;
+    flex-direction: row;
+    max-block-size: none;
+    overflow: auto hidden;
+  }
+}
+
+/* Only an app that has verified the unobstructed physical edge should
+ * set --juno-rail-inset. Tab hints never enable compact spacing. Reserve
+ * both corners on a short or editing screen.
+ * The fallback is identical to the standard 0.5rem inner rail padding. */
+@media (orientation: landscape) and (width >= 480px) and (height >= 375px) and ((height <= 560px) or (pointer: coarse)) {
+  .juno-frame--screen.juno-frame--side-rail:not(.juno-frame--bleed, [data-juno-keyboard], [data-juno-rail-source="tab"]):has(> .juno-frame__footer:not([hidden])) {
+    &[data-juno-rail-edge="left"] {
+      padding-left: max(0px, var(--juno-rail-inset, calc(var(--juno-safe-left, env(safe-area-inset-left, 0px)) + 0.5rem)) - 0.5rem);
+    }
+
+    &[data-juno-rail-edge="right"] {
+      padding-right: max(0px, var(--juno-rail-inset, calc(var(--juno-safe-right, env(safe-area-inset-right, 0px)) + 0.5rem)) - 0.5rem);
+    }
+  }
+}
+
+/* Let the document scroll from the first paint. The three grid items
+ * share one cell. Only the media determines the height of a long page.
+ * Keep both sticky boxes narrow so the page is visible around the tools. */
+.juno-frame--feed:not(.juno-frame--screen) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  overflow: visible;
+  padding: 0;
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > :is(.juno-frame__header, .juno-frame__main, .juno-frame__footer) {
+  grid-area: 1 / 1;
+  margin: 0;
+  padding: 0;
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > .juno-frame__main {
+  position: relative;
+  inline-size: 100%;
+  overflow: visible;
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > :is(.juno-frame__header, .juno-frame__footer) {
+  position: sticky;
+  z-index: 1;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  padding-left: calc(0.75rem + var(--juno-safe-left, env(safe-area-inset-left, 0px)));
+  padding-right: calc(0.75rem + var(--juno-safe-right, env(safe-area-inset-right, 0px)));
+  pointer-events: none;
+}
+
+.juno-frame--feed > :is(.juno-frame__header, .juno-frame__footer) :is(a, button, input, select, label, summary) {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > .juno-frame__header {
+  place-self: start;
+  inset-block-start: calc(0.5rem + var(--juno-frame-top, var(--juno-safe-top, env(safe-area-inset-top, 0px))));
+}
+
+.juno-frame--feed:not(.juno-frame--screen) > .juno-frame__footer {
+  place-self: end center;
+  inset-block-end: calc(0.5rem + var(--juno-safe-bottom, env(safe-area-inset-bottom, 0px)));
+}
+
+@media (orientation: landscape) and (width >= 480px) and ((height <= 560px) or (pointer: coarse)) {
+  .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen) > .juno-frame__footer {
+    place-self: start end;
+    inset-block: calc(0.5rem + var(--juno-frame-top, var(--juno-safe-top, env(safe-area-inset-top, 0px)))) auto;
+  }
+
+  /* Keep the title on the opposite edge when the rail crosses it. */
+  .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen)[data-juno-rail-edge="right"] > .juno-frame__header,
+  .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen)[data-juno-rail-edge="left"] > .juno-frame__footer {
+    justify-self: left;
+  }
+
+  .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen)[data-juno-rail-edge="left"] > .juno-frame__header,
+  .juno-frame--feed.juno-frame--side-rail:not(.juno-frame--screen)[data-juno-rail-edge="right"] > .juno-frame__footer {
+    justify-self: right;
   }
 }
 

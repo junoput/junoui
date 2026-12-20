@@ -1,0 +1,57 @@
+/* Replace this sheet and the other data-theme links to bring your own look. */
+html { background: var(--juno-s0); }
+header { border-block-end: 1px solid var(--juno-border); }
+footer { border-block-start: 1px solid var(--juno-border); }
+header h1, dialog h2 {
+  font-size: var(--juno-font-size-20);
+  font-weight: 620;
+  letter-spacing: -.035em;
+}
+h1 .juno-icon { --juno-icon-size: 1.4rem; color: var(--juno-active); }
+@media (width < 28rem) {
+  header h1 { font-size: var(--juno-font-size-16); }
+}
+#theme-control, #count, [role="status"], dialog p {
+  color: var(--juno-label);
+  font-size: var(--juno-font-size-14);
+}
+#theme, #name { font-size: var(--juno-font-size-16); }
+#preview, dialog { border-radius: var(--juno-radius-panel); }
+#preview { background: var(--juno-s2); }
+#album-title { font-size: var(--juno-font-size-20); font-weight: 570; letter-spacing: -.03em; }
+#settings fieldset { border: none; }
+.covers label { position: relative; cursor: pointer; }
+.covers img { border-radius: var(--juno-radius-control); }
+.covers input { position: absolute; opacity: 0; }
+.covers input:checked + img { outline: 2px solid var(--juno-active); outline-offset: 2px; }
+.covers label:has(:checked)::after {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset-block-end: .35rem;
+  inset-inline-end: .35rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  background: var(--juno-active);
+  color: var(--juno-s0);
+  border-radius: 50%;
+  font-size: .875rem;
+  font-weight: 680;
+}
+.covers input:focus-visible + img { outline: 3px dashed var(--juno-active); outline-offset: 3px; }
+#settings .juno-switch { border-block-start: 1px solid var(--juno-border); }
+#settings .juno-switch__track { flex-shrink: 0; }
+[role="status"][data-result="failed"] { color: var(--juno-warning); }
+[role="status"][data-result="saved"] { color: var(--juno-nominal); }
+dialog {
+  border: 1px solid var(--juno-border);
+  color: var(--juno-data);
+  background: var(--juno-s1);
+  box-shadow: var(--juno-shadow-panel);
+}
+dialog::backdrop { background: color-mix(in srgb, var(--juno-s0) 70%, transparent); }
+@media (forced-colors: active) {
+  .covers input { position: static; opacity: 1; }
+  .covers input:focus-visible + img { outline-color: Highlight; }
+}

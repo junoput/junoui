@@ -19,14 +19,12 @@ async function homeScreen(page, sample) {
   const { largeHeight } = sample;
   const devtools = await page.context().newCDPSession(page);
   await orient(page, devtools, sample);
-  // Playwright cannot request a standalone window. Activate that media
-  // condition in stylesheet responses, leaving all layout rules intact.
+  // Replay one display mode at a time. Leave actual layout rules intact.
   await page.route('**/*.css', async (route) => {
     const response = await route.fetch();
-    let css = (await response.text()).replace(
-      /\(display-mode:\s*standalone\)/g,
-      '(min-width: 1px)',
-    );
+    let css = (await response.text())
+      .replace(/\(display-mode:\s*browser\)/g, '(max-width: 0px)')
+      .replace(/\(display-mode:\s*standalone\)/g, '(min-width: 1px)');
     if (largeHeight) css = css.replaceAll('100lvh', largeHeight + 'px');
     await route.fulfill({ response, body: css });
   });
@@ -46,7 +44,7 @@ async function checkHeader(page, y) {
   await button.click({ trial: true });
 }
 
-test.use({ serviceWorkers: 'block', reducedMotion: 'reduce' });
+test.use({ serviceWorkers: 'block', contextOptions: { reducedMotion: 'reduce' } });
 
 test.beforeEach(({ browserName }) => {
   test.skip(browserName !== 'chromium', 'Requires Chromium safe area overrides');
@@ -63,6 +61,7 @@ for (const [device, record] of Object.entries(readings.devices)) {
       const [top, right, bottom, left] = wide.safe;
       const devtools = await homeScreen(page, upright);
       await page.goto(photos);
+      await expect(page.locator('body')).toHaveCSS('position', 'fixed');
       await page.locator('#next').click();
       await orient(page, devtools, wide);
       const viewer = page.locator('#viewer');
@@ -152,16 +151,15 @@ test('the system status bar keeps controls high without an extra inset or a fade
   await expect.poll(color).toMatch(/^#[0-9a-f]{6}$/);
   const first = await color();
   const edge = await page.evaluate(() => {
-    const band = getComputedStyle(document.body, '::before');
+    const body = getComputedStyle(document.body);
     return [
-      band.position,
-      band.width,
-      band.height,
-      band.backgroundColor === getComputedStyle(document.body).backgroundColor,
+      getComputedStyle(document.body, '::before').content,
+      body.position,
+      body.backgroundColor === getComputedStyle(document.documentElement).backgroundColor,
       document.documentElement.offsetHeight,
     ];
   });
-  expect(edge).toEqual(['fixed', width + 'px', '16px', true, height]);
+  expect(edge).toEqual(['none', 'fixed', true, height]);
   expect(await page.locator('#viewer').boundingBox()).toEqual({ x: 0, y: 0, width, height });
   await page.locator('#next').click();
   await expect.poll(color).not.toBe(first);
@@ -197,29 +195,32 @@ test('Fit compares the same title at the inset and clear of it on an installed p
   expect(await page.evaluate(() => [window.scrollX, window.scrollY])).toEqual([0, 0]);
 });
 
-test('a slow first photo already has a solid sky colour while the image loads', async ({
-  page,
-}) => {
-  const sample = readings.photos.find((s) => s.home && s.statusBar === 'system');
-  await homeScreen(page, sample);
-  let release;
-  const ready = new Promise((resolve) => {
-    release = resolve;
+for (const file of ['index.html', 'system.html']) {
+  test(file + ' has the sky colour before the opening image loads', async ({ page }) => {
+    const sample =
+      file === 'system.html'
+        ? readings.photos.find((s) => s.home && s.statusBar === 'system')
+        : readings.fit.find((s) => s.name === 'initialHome');
+    await homeScreen(page, sample);
+    let release;
+    const ready = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/images/matterhorn.jpg', async (route) => {
+      await ready;
+      await route.continue();
+    });
+    try {
+      await page.goto(photos + file, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('#viewer img').first()).toHaveJSProperty('complete', false);
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(106, 126, 177)');
+      await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#6a7eb1');
+    } finally {
+      release();
+    }
+    await page.waitForLoadState('load');
+    await page.locator('#library').click();
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 17, 20)');
+    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#101114');
   });
-  await page.route('**/images/matterhorn.jpg', async (route) => {
-    await ready;
-    await route.continue();
-  });
-  try {
-    await page.goto(photos + 'system.html', { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#viewer img').first()).toHaveJSProperty('complete', false);
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(106, 126, 177)');
-    await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#6a7eb1');
-  } finally {
-    release();
-  }
-  await page.waitForLoadState('load');
-  await page.locator('#library').click();
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(16, 17, 20)');
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#101114');
-});
+}

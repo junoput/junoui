@@ -442,116 +442,56 @@ Consumer obligations, both silent if missed:
 
 ### How to know it is fixed upstream
 
-In standalone, `window.innerHeight === screen.height` **and
-`100lvh === 100dvh`**, for a document that **cannot** scroll — that is the case
-that still misbehaves. When that holds, the unlock is dead weight and can be
-removed. Until then it is harmless where it does not apply, because the gate
-excludes every non-iOS and non-installed context.
+In a fresh portrait install of a full-width test page that cannot scroll, compare
+`window.innerHeight` with the screen’s longer dimension. Also compare `100lvh`
+and `100dvh`. Test without the scroll workaround and with the same status bar
+setting. A single corrected page after an orientation change is inconclusive.
 
 ### The letterbox flag: `data-juno-letterboxed`
 
-The unlock above _prevents_ the letterbox. Nothing above lets a page **react to
-it happening anyway**, and it does happen — to a page whose first-parse copy of
-the unlock is missing, whose `body::after` is taken, or which is not a junoui
-page at all. So junoui fixes the name of that fact, once, here.
+When a portrait app occupies the top of the screen and leaves the home indicator
+**outside the window**, the reported bottom inset can reserve the same space
+twice. In that case the host app can set `data-juno-letterboxed` on `html`.
+The attribute is boolean. Remove it to restore the normal inset. Writing
+`data-juno-letterboxed="false"` still turns it on.
 
-**The contract, in four lines:**
+JunoUI’s [base stylesheet](./safe-area.md) sets `--juno-safe-bottom` to zero
+while the attribute is present. The top and both sides keep their physical
+insets. The host chooses when to set the flag. The scaffold and
+`bindViewport()` leave it alone.
 
-|                 |                                                                                                      |
-| --------------- | ---------------------------------------------------------------------------------------------------- |
-| Attribute       | `data-juno-letterboxed`, boolean (present or absent — the value is never read)                       |
-| Element         | the root element, `<html>`                                                                           |
-| Who sets it     | **the app.** junoui ships no JS for this; see below                                                  |
-| What it asserts | this window is in standalone display mode **and** is shorter than the screen it is on. Nothing else. |
+**Use one check at launch and on rotation.** For a full-width phone app that
+exhibits this measured portrait gap, use the [tested example](./research/letterbox.js)
+once in the document head after the base stylesheet. Inline it if you need
+the result before first paint. The layout width must match the short edge of
+the screen. The missing height must match a positive `--juno-safe-top` in CSS
+pixels. A one-pixel tolerance accommodates rounding. Update on resize,
+`orientationchange`, `pageshow` and visual viewport resize. The keyboard can
+change the visual height alone.
 
-**The predicate, so two consumers compute the same answer:**
+| Window on a 402 × 874 screen                               | Flag  | Bottom inset  |
+| ---------------------------------------------------------- | ----- | ------------- |
+| Installed portrait, 402 × 812 with the measured bottom gap | Set   | 0px           |
+| Fresh system icon, 402 × 812 with zero top inset           | Clear | 34px          |
+| Installed portrait, 402 × 874                              | Clear | 34px          |
+| Installed landscape, 874 × 402, either rotation            | Clear | 20px          |
+| Safari tab, 402 × 714                                      | Clear | Browser value |
 
-```js
-const SLACK_PX = 1;
+In the [iOS 26.3 rotation check](./research/iphone.md#home-screen-rotation-and-bottom-clearance),
+`screen.height` stayed at **874** while the window height became **402**.
+A height-only comparison would have dropped a valid landscape inset.
+The example also clears the flag when the screen size is unknown or the window
+uses only part of the screen width.
 
-const standalone =
-  matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+**Verify where the gap is.** A reserved system status bar above a full-height
+app can produce the same dimensions as a missing strip below it. Keep the
+normal insets for a system bar or a window whose position is unknown.
+The full-bleed photo starter handles its own portrait compensation. Avoid
+applying this correction twice.
 
-function isLetterboxed({ standalone, innerHeight, screenHeight }) {
-  if (!standalone) return false;
-  if (!screenHeight || !innerHeight) return false; // the browser is not telling us
-  return innerHeight < screenHeight - SLACK_PX;
-}
-```
-
-Each guard earns its place:
-
-- **Standalone is part of the question, not an optimisation.** In a browser tab
-  the window is legitimately shorter than the screen — that is where the
-  toolbars are — and `env(safe-area-inset-*)` reads `0` there anyway, so
-  flagging a tab would be both wrong and pointless.
-- **One pixel of slack**, because the comparison is between two integers from
-  different APIs describing the same screen; an exact test is brittle for no
-  benefit.
-- **A zero guard**, because `screen.height === 0` means the browser is not
-  answering, and "shorter than nothing" is not a verdict.
-
-**Watch it; do not sample it once.** The window corrects itself to the full
-height unprompted, between **6 seconds and 43 minutes** after navigation, and
-then holds for the life of that document. Re-evaluate on
-`visualViewport.resize` — the event that fired for all seven observed
-corrections — plus `window.resize` and `orientationchange`, because rotation
-changes both dimensions and only the latter is guaranteed to report it.
-
-**What CSS may key off it — one thing.** Inside the 812 px window
-`env(safe-area-inset-bottom)` still reports **34**, but the home indicator is at
-screen y 840–874, _outside_ the window. A layout that correctly honours the
-inset is reserving room for something that is not in the view, on an edge
-already 62 px clear of the glass. So the sanctioned use is to zero the bottom
-inset, and only the bottom inset:
-
-```css
-:root {
-  --app-safe-bottom: env(safe-area-inset-bottom, 0px);
-}
-html[data-juno-letterboxed] {
-  --app-safe-bottom: 0px;
-}
-```
-
-Do **not** key the top inset off it, and do not use it to disable the unlock.
-The 62 px top strip is genuinely reserved by the window manager; only the bottom
-inset is a phantom.
-
-**What junoui does with it today: nothing, and that is deliberate.** junoui's
-own clearances and the nine other `env(safe-area-inset-bottom)` call sites read
-the raw `env()` — eleven in all, across `base.css` (2), `dock.css` (3),
-`pillbar.css` (3), `modal.css`, `drawer.css` and `toast.css` — so a junoui app
-in a letterboxed window over-reserves at the bottom regardless of what the app
-sets: an `env()` inside a component's `calc()` is not overridable from app CSS.
-Fixing that means routing every bottom call site through a single
-`--juno-safe-bottom` indirection, which is a CSS change across six files with a
-visual-regression pass of its own. It is tracked as
-ticket 20260815-039, and doing it by halves is worse than not doing it: convert
-the clearance tokens but not `dock.css`'s margin and the bar moves while its
-clearance does not.
-
-**Why no junoui JS module.** junoui already ships two JS entry points
-(`icons/inline`, `icons/install`), so a third would not be unprecedented. It is
-still wrong here: the module is ~30 lines with no junoui-specific content — it
-reads two DOM globals and writes an attribute — and shipping it would put a
-workaround into the public API, with a semver commitment, a release, and a test,
-for a defect whose entire purpose is to be deleted when WebKit fixes the window.
-A **name** costs nothing and is free to delete. Re-open this decision if the
-flag ever gates junoui's own CSS (20260815-039): a rule junoui ships with no
-supported way to satisfy it would be worse than either half alone.
-
-**It is not an upstream-fix detector.** The test in the previous section needs a
-document that _cannot_ scroll; the unlock makes the document scroll, so a
-correctly integrated junoui app reads `false` while the bug is very much alive.
-The flag catches residual cases, not the platform.
-
-**Prior art, and why the name is fixed now rather than later.** nexora sets
-`data-nx-letterboxed` from `web/src/letterbox.ts` — that module's predicate is
-the one reproduced above, and it predates this contract. New consumers use
-`data-juno-letterboxed`. The cost of leaving it unnamed is that the next
-consumer invents a third spelling for the same fact and none of the three CSS
-rules can ever move into junoui.
+Earlier measurements on a 16 Pro found that the window sometimes expanded
+during the session, between 6 seconds and 43 minutes after navigation. The
+visual viewport resize event fired for all seven observed corrections.
 
 - Sources: nexora `CLAUDE.md` §15, entry dated 2026-08-13; the four-mode testbed
   `web/public/expansion-demo.html` (kept as a standing rig); 201 device readings

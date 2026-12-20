@@ -35,6 +35,25 @@ form { display: flex; gap: .5rem; }
 form .juno-input { font-size: max(16px, 1rem); flex: 1 1 auto; }
 form .juno-btn { flex: none; white-space: nowrap; }
 form .juno-btn, form .juno-input, section button.juno-btn { min-block-size: 44px; }
+#direction { margin-block-end: .5rem; }
+#direction summary {
+  font-weight: 550;
+  line-height: 1.4;
+  padding-block: .75rem;
+  min-block-size: 44px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.readings { display: grid; gap: .5rem; }
+.readings p:not(:empty) { margin-block-start: 0; }
+#mark-side [role="group"] { display: flex; gap: .5rem; direction: ltr; margin-block: .375rem; }
+#mark-side button { margin-block-start: 0; padding-inline: .5rem; }
+#side-result { min-block-size: 1.5em; color: var(--juno-active); }
+@container (min-width: 27rem) {
+  .readings { grid-template-columns: 38% 1fr; gap: 1rem; }
+  .readings dl { font-size: .875rem; }
+  .readings dl > div { padding-block: .375rem; }
+}
 /* Measure the browser's actual values in an isolated, zero-sized box. */
 #probes { position: absolute; inset: 0 auto auto 0; overflow: hidden; inline-size: 0; block-size: 0; visibility: hidden; pointer-events: none; }
 #probes i { display: block; }
@@ -46,6 +65,7 @@ form .juno-btn, form .juno-input, section button.juno-btn { min-block-size: 44px
 @media (height < 500px) {
   body.juno-frame--screen > :is(header.juno-frame__header,footer.juno-frame__footer) { padding-block: .25rem; }
   header h1 { min-block-size: 1.75rem; }
+  #rotation > p:not(:empty), #rotation .juno-orientation p { margin-block-start: .5rem; }
 }
 
 #rotation .juno-seg { display: flex; }

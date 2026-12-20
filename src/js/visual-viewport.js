@@ -1,25 +1,12 @@
+import { createFocusReveal } from './focus-reveal.js';
+
 // Standalone viewport measurement for an existing shell. Use the document
 // element for portals mounted alongside the app. Focus assistance is opt-in.
 const bindings = new WeakMap();
 const noop = () => {};
 
-// Only scroll an actual pane inside the binding. scrollIntoView() can also
-// move the page, horizontally pan the shell or reposition a sibling portal.
-function revealWithin(root, field, top, bottom) {
-  const doc = root.ownerDocument;
-  for (let pane = field.parentElement; pane && root.contains(pane); pane = pane.parentElement) {
-    if (pane === doc.body || pane === doc.documentElement) break;
-    if (pane.scrollHeight <= pane.clientHeight) continue;
-    const style = doc.defaultView.getComputedStyle(pane);
-    if (!['auto', 'scroll', 'overlay'].includes(style.overflowY)) continue;
-    const start = pane.getBoundingClientRect().top + pane.clientTop;
-    const from = Math.max(start, top);
-    const to = Math.min(start + pane.clientHeight, bottom);
-    const rect = field.getBoundingClientRect();
-    if (to <= from || rect.height > to - from) continue;
-    const delta = Math.min(0, rect.top - from) || Math.max(0, rect.bottom - to);
-    if (delta) pane.scrollBy({ top: delta, behavior: 'instant' });
-  }
+function validBounds(height, offsetTop) {
+  return Number.isFinite(height) && height > 0 && Number.isFinite(offsetTop);
 }
 
 function observe(root, view, viewport) {
@@ -53,9 +40,7 @@ function observe(root, view, viewport) {
   const height = property('--juno-viewport-height');
   const offset = property('--juno-viewport-offset');
   let pending = null;
-  let revealFrame = null;
-  let focused = null;
-  let previousHeight;
+  let reveal;
   let revealers = 0;
   const markers = new Map();
 
@@ -64,10 +49,9 @@ function observe(root, view, viewport) {
     marker.owned = false;
   }
 
-  function cancelReveal() {
-    if (revealFrame !== null) view.cancelAnimationFrame(revealFrame);
-    revealFrame = null;
-    focused = null;
+  function clearAssist() {
+    reveal?.reset();
+    for (const [name, marker] of markers) clearMarker(name, marker);
   }
 
   function assist(visible, top) {
@@ -81,30 +65,14 @@ function observe(root, view, viewport) {
         field.matches(
           'textarea:enabled:not([readonly]), input:enabled:not([readonly], [type=button], [type=submit], [type=checkbox], [type=radio], [type=range], [type=file], [type=reset], [type=color], [type=image])',
         ));
+    if (!editing) return clearAssist();
     for (const [name, marker] of markers) {
-      if (!editing) clearMarker(name, marker);
-      else if (!root.hasAttribute(name)) {
+      if (!root.hasAttribute(name)) {
         root.setAttribute(name, '');
         marker.owned = true;
       }
     }
-    if (!editing || !revealers) return cancelReveal();
-    // A scroll or a pan is not a new focus request. Never pull a field
-    // back into view when someone scrolls the form to read another line.
-    if (field === focused && previousHeight === visible) return;
-    cancelReveal();
-    focused = field;
-    previousHeight = visible;
-    revealFrame = view.requestAnimationFrame(() => {
-      revealFrame = null;
-      if (
-        root.ownerDocument.activeElement !== field ||
-        viewport.height !== visible ||
-        !(Math.abs(viewport.scale - 1) < 0.01)
-      )
-        return;
-      revealWithin(root, field, top, top + visible);
-    });
+    reveal?.update(field, visible, top);
   }
 
   function update() {
@@ -114,11 +82,12 @@ function observe(root, view, viewport) {
     if (!(Math.abs(viewport.scale - 1) < 0.01)) {
       height();
       offset();
-      assist();
-      return;
+      return clearAssist();
     }
     const { height: visible, offsetTop } = viewport;
-    if (!Number.isFinite(visible) || visible <= 0 || !Number.isFinite(offsetTop)) return;
+    // Keep the last good CSS rectangle through a bad rotation sample, but
+    // discard keyboard state so the same field can be revealed on recovery.
+    if (!validBounds(visible, offsetTop)) return clearAssist();
     const gap = view.innerHeight - visible;
     const top = Math.max(0, gap >= 0 ? Math.min(gap, offsetTop) : offsetTop);
     height(visible + 'px');
@@ -144,7 +113,7 @@ function observe(root, view, viewport) {
       root.addEventListener('focusin', schedule);
       root.addEventListener('focusout', schedule);
     }
-    if (revealFocus) revealers++;
+    if (revealFocus && revealers++ === 0) reveal = createFocusReveal(root, schedule, clearAssist);
     if (keyboardAttribute) {
       const marker = markers.get(keyboardAttribute) ?? { count: 0, owned: false };
       marker.count++;
@@ -152,7 +121,10 @@ function observe(root, view, viewport) {
     }
     schedule();
     return () => {
-      if (revealFocus && --revealers === 0) cancelReveal();
+      if (revealFocus && --revealers === 0) {
+        reveal.stop();
+        reveal = undefined;
+      }
       if (keyboardAttribute) {
         const marker = markers.get(keyboardAttribute);
         if (--marker.count === 0) {

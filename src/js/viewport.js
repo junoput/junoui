@@ -1,3 +1,5 @@
+import { createFocusReveal } from './focus-reveal.js';
+
 // Optional enhancement for a full-screen app. iOS may pan the visual
 // viewport over an unchanged layout viewport when the keyboard appears.
 (() => {
@@ -10,6 +12,7 @@
     let pending = 0;
     let settle;
     let applied = false;
+    const reveal = createFocusReveal(frame, schedule, fit, true);
 
     function fit() {
       pending = 0;
@@ -27,9 +30,13 @@
       // retracts. Focus can return to body before the viewport expands.
       if (
         !unzoomed ||
+        !Number.isFinite(viewport.height) ||
+        viewport.height <= 0 ||
+        !Number.isFinite(viewport.offsetTop) ||
         (!editing && !applied) ||
         viewport.height >= document.documentElement.clientHeight - 1
       ) {
+        reveal.reset();
         if (applied) {
           frame.style.removeProperty('--juno-viewport-height');
           frame.style.removeProperty('--juno-viewport-offset');
@@ -53,15 +60,8 @@
       if (!applied) frame.setAttribute('data-juno-keyboard', '');
       applied = true;
 
-      // Scroll only the content pane. scrollIntoView() can also pan the page.
-      if (!editing) return;
-      const main = field.closest('.juno-frame__main');
-      if (!main) return;
-      const bounds = main.getBoundingClientRect();
-      const rect = field.getBoundingClientRect();
-      if (rect.height > bounds.height) return;
-      if (rect.bottom > bounds.bottom) main.scrollTop += rect.bottom - bounds.bottom;
-      else if (rect.top < bounds.top) main.scrollTop -= bounds.top - rect.top;
+      if (editing) reveal.update(field, viewport.height, Math.max(0, viewport.offsetTop));
+      else reveal.reset();
     }
 
     function schedule() {

@@ -19,11 +19,13 @@ const types = {
 const icons = 'apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest index.html';
 const files = new Set();
 for (const [dir, names] of [
+  ['showcase/device/clock', 'index.html'],
   ['showcase/device/fit', icons + ' fit.css fit.js'],
-  ['showcase/starter', 'offline.js'],
+  ['showcase/starter', 'offline.js rail.js'],
   [
     'showcase/starter/photos',
-    icons + ' system.html system.webmanifest layout.css theme.css app.js sw.js',
+    icons +
+      ' system.html system.webmanifest layout.css rail.css theme.css app.js sw.js library.html library-layout.css library-theme.css library.js',
   ],
   [
     'showcase/starter/photos/images',
@@ -36,7 +38,7 @@ for (const [dir, names] of [
     'inter-latin.woff2 inter-latin-ext.woff2 b612-mono-400.woff2 b612-mono-700.woff2 b612-400.woff2 b612-700.woff2',
   ],
   ['dist/icons', 'inline-classic.js'],
-  ['dist/js', 'viewport.js'],
+  ['dist/js', 'viewport.js rail-edge.js'],
 ])
   for (const name of names.split(' ')) files.add(dir + '/' + name);
 
@@ -78,9 +80,11 @@ export async function servePhone(address, port) {
     const base = 'http://' + host + prefix + 'showcase/';
     console.log('Temporary junoui preview on this network. Press Ctrl+C to stop.');
     console.log('Screen check    ' + base + 'device/fit/');
+    console.log('Photos · scroll ' + base + 'starter/photos/library.html');
     console.log('Photos · edge   ' + base + 'starter/photos/');
     console.log('Photos · system ' + base + 'starter/photos/system.html');
     console.log('Flight log      ' + base + 'starter/mobile/');
+    console.log('Clock test      ' + base + 'device/clock/');
   });
   return server;
 }
