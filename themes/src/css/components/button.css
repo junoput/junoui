@@ -2,8 +2,18 @@
  * --quiet for tertiary actions and --icon for a named square button.
  * [aria-busy] preserves the button's size and replaces the label visually.
  * The app must also prevent repeat activation while pending. */
+
+/* Animate hover feedback independently of the disabled background. When a
+ * button becomes usable its label and fill must switch in the same frame. */
+@property --juno-btn-fill {
+  syntax: '<color>';
+  inherits: false;
+  initial-value: transparent;
+}
+
 .juno-btn {
   --juno-role: var(--juno-active);
+  --juno-btn-fill: var(--juno-role);
   --juno-btn-size: max(var(--juno-control-height), var(--juno-size-tap-min));
 
   position: relative;
@@ -26,30 +36,32 @@
   border: var(--juno-border-width-1) solid transparent;
   border-radius: var(--juno-radius-action);
   cursor: pointer;
-  background: var(--juno-role);
+  background: var(--juno-btn-fill);
   color: var(--juno-s0);
   transition:
-    background-color var(--juno-motion-duration-quick),
+    --juno-btn-fill var(--juno-motion-duration-quick),
     border-color var(--juno-motion-duration-quick),
     transform var(--juno-motion-duration-base) var(--juno-motion-ease-spring),
     box-shadow var(--juno-motion-duration-quick);
 }
 
-.juno-btn:hover { background: color-mix(in srgb, var(--juno-role) 90%, var(--juno-s0)); }
+.juno-btn:hover { --juno-btn-fill: color-mix(in srgb, var(--juno-role) 90%, var(--juno-s0)); }
 
 .juno-btn--ghost {
+  --juno-btn-fill: var(--juno-s1);
+
   border-color: var(--juno-border);
-  background: var(--juno-s1);
   color: var(--juno-data);
 }
 
 .juno-btn--quiet {
-  background: transparent;
+  --juno-btn-fill: transparent;
+
   color: var(--juno-data);
 }
 
 .juno-btn--ghost:hover,
-.juno-btn--quiet:hover { background: var(--juno-s2); }
+.juno-btn--quiet:hover { --juno-btn-fill: var(--juno-s2); }
 .juno-btn--ghost:hover { border-color: var(--juno-border-strong); }
 
 .juno-btn--sm {
